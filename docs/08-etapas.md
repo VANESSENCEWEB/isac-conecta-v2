@@ -1,0 +1,160 @@
+# 08 · Etapas de construção
+
+**Como usar este arquivo:**
+- Faça **uma etapa por vez**, na ordem.
+- Cada etapa tem um objetivo, o que você vai aprender, as tarefas e o critério de "pronto quando".
+- Marque `[x]` quando terminar e faça um commit no fim de cada etapa.
+- **Etapas 0 a 9 = MVP.** As etapas 10 a 12 são o nível 2 e a entrega final.
+
+---
+
+## Etapa 0 · Preparação
+**Objetivo:** ter tudo instalado e as contas prontas.
+**Você aprende:** o que é Node, npm, Vite e variáveis de ambiente.
+
+- [ ] Instalar o Node.js LTS e conferir com `node -v`
+- [ ] Criar o projeto: `npm create vite@latest . -- --template react`, depois `npm install` e `npm run dev`
+- [ ] Criar o projeto no Supabase (região São Paulo) e anotar a URL e a chave anon
+- [ ] Criar o `.env` a partir do `.env.example` e conferir que o `.env` aparece no `.gitignore`
+- [ ] Instalar `@supabase/supabase-js` e `react-router-dom`
+- [ ] Criar `src/lib/supabase.js` (o cliente)
+
+**Pronto quando:** `npm run dev` abre a página do Vite, e o `git status` **não** mostra o `.env`.
+
+---
+
+## Etapa 1 · Base visual
+**Objetivo:** o projeto com a cara do Figma.
+**Você aprende:** componentes, props e variáveis CSS.
+
+- [ ] `src/styles/tokens.css` com os tokens do [06](06-telas-e-design.md)
+- [ ] Fontes Bricolage Grotesque e DM Sans (Google Fonts)
+- [ ] Componentes `Botao`, `SeloStatus`, `ChipOrdenacao`, `ChipFiltro`, `Alerta`
+- [ ] Página `/componentes` (só para desenvolvimento) mostrando todas as variações lado a lado
+
+**Pronto quando:** a página `/componentes` parece a página Componentes do Figma.
+
+---
+
+## Etapa 2 · Vitrine e Detalhe com dados falsos
+**Objetivo:** as telas principais funcionando sem banco.
+**Você aprende:** listas com `.map()`, `useState`, filtros em JavaScript.
+
+- [ ] `src/dados/anunciosFalsos.js` com uns 10 anúncios iguais aos do Figma
+- [ ] Componentes `Cabecalho`, `Categoria`, `CardAnuncio`, `NavegacaoInferior`
+- [ ] Tela Vitrine: categorias, Em destaque, Perto de você, ordenação
+- [ ] Busca por palavra e filtro por categoria funcionando nos dados falsos
+- [ ] Tela Detalhe, com o botão de WhatsApp
+- [ ] Estados: carregando, sem resultados e erro
+
+**Pronto quando:** dá para navegar Vitrine → Detalhe → voltar, filtrando e buscando.
+
+---
+
+## Etapa 3 · Rotas e perfis
+**Objetivo:** cada perfil vê a sua navegação.
+**Você aprende:** React Router, contexto e rota protegida.
+
+- [ ] Rotas do [03](03-arquitetura.md) com React Router
+- [ ] `useSessao()` (por enquanto com um seletor de perfil "falso" para testar)
+- [ ] `NavegacaoInferior` mudando conforme o perfil
+- [ ] `<RotaProtegida>` e a tela "Entre para publicar"
+- [ ] Termos e Política como páginas
+
+**Pronto quando:** ao trocar o perfil falso, a barra de baixo e o acesso às rotas mudam.
+
+---
+
+## Etapa 4 · Banco de dados
+**Objetivo:** dados reais no Supabase, protegidos.
+**Você aprende:** tabelas, relacionamentos e RLS.
+
+- [ ] `supabase/migrations/001_tabelas.sql` (tabelas do [04](04-banco-de-dados.md))
+- [ ] `002_rls.sql` (todas as regras)
+- [ ] `seed.sql` com os dados da demo
+- [ ] Rodar no SQL Editor do Supabase
+- [ ] Testar as regras de segurança do [07](07-seguranca-e-lgpd.md) (seção Banco)
+
+**Pronto quando:** pela chave anon só aparecem os anúncios `ativo`, e o Security Advisor não mostra erros.
+
+---
+
+## Etapa 5 · Cadastro e login
+**Objetivo:** contas reais com telefone e senha.
+**Você aprende:** autenticação e sessão.
+
+- [ ] `services/auth.js`: `cadastrar`, `entrar`, `sair` (o truque do e-mail técnico do [04](04-banco-de-dados.md))
+- [ ] Gatilho que cria o `perfis` com `aceitou_termos_em` e `versao_termos`
+- [ ] Telas Entrar e Cadastro, com validação e mensagens de erro claras
+- [ ] `useSessao()` real, com o papel vindo de `perfis`
+
+**Pronto quando:** dá para cadastrar, sair, entrar de novo, e o perfil aparece certo.
+
+---
+
+## Etapa 6 · Vitrine real
+**Objetivo:** a Vitrine lendo do banco.
+**Você aprende:** consultas com filtros, paginação e `useEffect`.
+
+- [ ] `services/anuncios.js`: `buscarAnuncios({ busca, categoria, bairro, ordem, pagina })`
+- [ ] Trocar os dados falsos pelos reais na Vitrine e no Detalhe
+- [ ] "Ver mais anúncios" (20 por vez)
+- [ ] Favoritos (só logado)
+
+**Pronto quando:** a Vitrine mostra os anúncios do `seed`, e os filtros funcionam no banco.
+
+---
+
+## Etapa 7 · Publicar com IA ⭐ (o coração do projeto)
+**Objetivo:** do texto bagunçado ao anúncio na moderação.
+**Você aprende:** Edge Functions, chamar uma API de IA e validar JSON.
+
+- [ ] Edge Function `classificar-anuncio` (ver [05](05-motor-de-ia.md))
+- [ ] *Secret* `LLM_API_KEY` configurado no Supabase (**não** no `.env` do front)
+- [ ] Telas Entrada (colar texto e importar `.txt`), Processando, Revisão e Confirmação
+- [ ] Gravar como `pendente`, com o aceite de responsabilidade
+- [ ] `docs/exemplos-ia.md` com 20 mensagens de teste
+
+**Pronto quando:** colar 3 mensagens gera os cards certos e eles aparecem como Pendente em Meus anúncios.
+
+---
+
+## Etapa 8 · Meus anúncios
+**Objetivo:** o morador acompanha e corrige o que publicou.
+
+- [ ] Lista por status, com o `SeloStatus`
+- [ ] Retorno Ajuste e Recusado, com o motivo e a mensagem
+- [ ] Editar (volta para `pendente`), Encerrar e Excluir com confirmação
+- [ ] Perfil: sair e excluir a conta
+
+**Pronto quando:** o ciclo pendente → ajuste → editar → pendente funciona.
+
+---
+
+## Etapa 9 · Moderação
+**Objetivo:** a equipe do ISAC decide o que vai ao ar.
+
+- [ ] Entrar da equipe (confere `papel = moderador`)
+- [ ] Fila, Análise e a folha de Motivo (com gravação no `moderacao_log`)
+- [ ] Denúncias: Edge Function `denunciar`, lista, manter ou retirar, e RN09 (3 denúncias = sai do ar)
+- [ ] Usuários (suspender) e Categorias (ligar e desligar)
+
+**Pronto quando:** um anúncio aprovado aparece na Vitrine, e um recusado mostra o motivo para o dono.
+
+🎯 **Aqui o MVP está completo.**
+
+---
+
+## Etapa 10 · Comércio (nível 2)
+- [ ] Área do comércio, Contratar destaque (Pix **simulado**, selo "Ambiente de teste"), Em análise / Ativado com comprovante, Status e Renovar
+- [ ] Pedir selo e Acompanhar o selo; aprovação na tela Pedidos de selo do moderador
+- [ ] Card e Detalhe com o selo "Destaque" e "Verificado"
+
+## Etapa 11 · Painel de impacto (nível 2)
+- [ ] Uma *view* SQL com os números somados
+- [ ] Tela do Painel com a barra até R$ 2.000 e as categorias mais procuradas
+
+## Etapa 12 · Entrega
+- [ ] Rodar todo o [07](07-seguranca-e-lgpd.md) e o [09](09-testes-e-demo.md)
+- [ ] Publicar na Vercel (variáveis configuradas no painel da Vercel)
+- [ ] Ensaiar o roteiro da demo

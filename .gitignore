@@ -1,0 +1,21 @@
+# Dependências e build
+node_modules/
+dist/
+.vite/
+
+# Variáveis de ambiente (NUNCA subir)
+.env
+.env.*
+!.env.example
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
