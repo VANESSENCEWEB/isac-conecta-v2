@@ -1,0 +1,2 @@
+Peças visuais reutilizáveis (Botao, CardAnuncio, SeloStatus).
+Não chamam o Supabase. Entram na Etapa 1.

@@ -12,12 +12,12 @@
 **Objetivo:** ter tudo instalado e as contas prontas.
 **Você aprende:** o que é Node, npm, Vite e variáveis de ambiente.
 
-- [ ] Instalar o Node.js LTS e conferir com `node -v`
-- [ ] Criar o projeto: `npm create vite@latest . -- --template react`, depois `npm install` e `npm run dev`
+- [x] Instalar o Node.js LTS e conferir com `node -v`
+- [x] Criar o projeto: `npm create vite@latest . -- --template react`, depois `npm install` e `npm run dev`
 - [ ] Criar o projeto no Supabase (região São Paulo) e anotar a URL e a chave anon
-- [ ] Criar o `.env` a partir do `.env.example` e conferir que o `.env` aparece no `.gitignore`
-- [ ] Instalar `@supabase/supabase-js` e `react-router-dom`
-- [ ] Criar `src/lib/supabase.js` (o cliente)
+- [x] Criar o `.env` a partir do `.env.example` e conferir que o `.env` aparece no `.gitignore`
+- [x] Instalar `@supabase/supabase-js` e `react-router-dom`
+- [x] Criar `src/lib/supabase.js` (o cliente)
 
 **Pronto quando:** `npm run dev` abre a página do Vite, e o `git status` **não** mostra o `.env`.
 
