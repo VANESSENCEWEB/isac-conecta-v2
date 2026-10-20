@@ -27,10 +27,10 @@
 **Objetivo:** o projeto com a cara do Figma.
 **Você aprende:** componentes, props e variáveis CSS.
 
-- [ ] `src/styles/tokens.css` com os tokens do [06](06-telas-e-design.md)
-- [ ] Fontes Bricolage Grotesque e DM Sans (Google Fonts)
-- [ ] Componentes `Botao`, `SeloStatus`, `ChipOrdenacao`, `ChipFiltro`, `Alerta`
-- [ ] Página `/componentes` (só para desenvolvimento) mostrando todas as variações lado a lado
+- [x] `src/styles/tokens.css` com os tokens do [06](06-telas-e-design.md)
+- [x] Fontes Bricolage Grotesque e DM Sans (Google Fonts)
+- [x] Componentes `Botao`, `SeloStatus`, `ChipOrdenacao`, `ChipFiltro`, `Alerta`
+- [x] Página `/componentes` (só para desenvolvimento) mostrando todas as variações lado a lado
 
 **Pronto quando:** a página `/componentes` parece a página Componentes do Figma.
 

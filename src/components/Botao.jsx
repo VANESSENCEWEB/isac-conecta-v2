@@ -1,0 +1,63 @@
+import './Botao.css'
+
+// Desenha a seta que acompanha o texto do botão.
+// Não recebe argumentos.
+// Devolve o ícone, na cor do texto do botão.
+function IconeSeta() {
+  return (
+    <svg className="botao__icone" viewBox="0 0 20 20" aria-hidden="true">
+      <path
+        d="M4 10h10M10 5l5 5-5 5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+// Monta a classe CSS a partir do tipo e do estado.
+// Recebe o tipo (primario, destaque, secundario, link, perigo, perigo-contorno),
+// se está desabilitado e se a amostra deve parecer pressionada.
+// Devolve a string de classes.
+function classesDoBotao(tipo, desabilitado, pressionado) {
+  const classes = ['botao', `botao--${tipo}`]
+
+  if (desabilitado) {
+    classes.push('botao--desabilitado')
+  }
+
+  if (pressionado && !desabilitado) {
+    classes.push('botao--pressionado')
+  }
+
+  return classes.join(' ')
+}
+
+// Botão das telas. O tipo muda a cor; o estado desabilitado fica cinza com contorno.
+// Recebe o tipo, o texto (children), se mostra a seta, se está desabilitado,
+// se a amostra está pressionada, o tipo do botão HTML e o que fazer no clique.
+// Devolve o elemento button.
+export default function Botao({
+  tipo = 'primario',
+  children,
+  icone = false,
+  desabilitado = false,
+  pressionado = false,
+  type = 'button',
+  onClick,
+}) {
+  return (
+    <button
+      className={classesDoBotao(tipo, desabilitado, pressionado)}
+      type={type}
+      disabled={desabilitado}
+      onClick={onClick}
+    >
+      {children}
+      {icone ? <IconeSeta /> : null}
+    </button>
+  )
+}

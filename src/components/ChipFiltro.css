@@ -1,0 +1,49 @@
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-left: var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background: color-mix(in srgb, var(--cor-acao-principal) 8%, transparent);
+  color: var(--cor-acao-principal);
+}
+
+.chip-filtro__texto {
+  font-family: var(--fonte-texto);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.chip-filtro__remover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.chip-filtro__x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--raio-pilula);
+  background: color-mix(in srgb, var(--cor-acao-principal) 12%, transparent);
+}
+
+.chip-filtro__x svg {
+  width: 12px;
+  height: 12px;
+}
+
+.chip-filtro__remover:focus-visible {
+  outline: 2px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
