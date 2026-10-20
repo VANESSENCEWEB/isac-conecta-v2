@@ -1,5 +1,5 @@
 .detalhe__aviso {
-  padding: 0 var(--espaco-5) var(--espaco-3);
+  padding: 0 var(--lado, var(--espaco-5)) var(--espaco-3);
 }
 
 .detalhe__galeria {
@@ -67,14 +67,14 @@
 }
 
 .detalhe__copia {
-  margin: 8px var(--espaco-5) 0;
+  margin: 8px var(--lado, var(--espaco-5)) 0;
   color: var(--cor-texto-secundario);
   font-size: 13px;
 }
 
 .detalhe__resumo,
 .detalhe__bloco {
-  padding: 20px var(--espaco-5) 0;
+  padding: 20px var(--lado, var(--espaco-5)) 0;
 }
 
 .detalhe__linha {
@@ -330,7 +330,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px var(--espaco-5);
+  padding: 14px var(--lado, var(--espaco-5));
   border-top: 1px solid var(--cor-borda-padrao);
   background: var(--cor-fundo-superficie);
 }
@@ -362,7 +362,7 @@
 }
 
 .detalhe__vazio {
-  padding: 32px var(--espaco-5);
+  padding: 32px var(--lado, var(--espaco-5));
 }
 
 .detalhe__vazio h1 {
@@ -387,4 +387,47 @@
 .detalhe__whatsapp:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 3px;
+}
+
+/* No desktop a foto fica ao lado do texto e acompanha a rolagem. */
+@media (min-width: 900px) {
+  .detalhe {
+    display: grid;
+    grid-template-columns: minmax(320px, 1.1fr) minmax(320px, 0.9fr);
+    column-gap: 32px;
+    align-items: start;
+    padding: 8px var(--lado, 32px) 32px;
+  }
+
+  .detalhe__galeria {
+    position: sticky;
+    top: 96px;
+    height: min(460px, 70vh);
+    overflow: hidden;
+    border-radius: 26px;
+  }
+
+  .detalhe__texto .detalhe__copia {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .detalhe__texto .detalhe__resumo,
+  .detalhe__texto .detalhe__bloco {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .detalhe__contato {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+    border: 1px solid var(--cor-borda-padrao);
+    border-radius: 24px;
+  }
+
+  .detalhe__whatsapp {
+    flex: 0 1 420px;
+    max-width: 420px;
+    margin-left: auto;
+  }
 }

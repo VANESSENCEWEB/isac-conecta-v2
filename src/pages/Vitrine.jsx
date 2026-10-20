@@ -456,8 +456,8 @@ function VitrineCheia({
   )
 }
 
-// Faixa horizontal das categorias, com setas para rolar.
-// Recebe a categoria ativa, o clique, a função de rolar e a referência da faixa.
+// Faixa horizontal das categorias, com setas só quando ainda há o que rolar.
+// Recebe a categoria ativa e o que fazer ao escolher uma.
 // Devolve a faixa.
 function FaixaCategorias({ categoria, onCategoria }) {
   const faixaRef = useRef(null)
@@ -477,6 +477,30 @@ function FaixaCategorias({ categoria, onCategoria }) {
     setPodeEsquerda(faixa.scrollLeft > 8)
     setPodeDireita(faixa.scrollLeft + faixa.clientWidth < faixa.scrollWidth - 8)
   }
+
+  // Mede a faixa depois que ela é desenhada e de novo se a janela muda de tamanho.
+  // Assim a seta da direita some quando todas as categorias cabem na tela.
+  useEffect(() => {
+    const faixa = faixaRef.current
+
+    if (!faixa) {
+      return undefined
+    }
+
+    const quadro = window.requestAnimationFrame(atualizarSetas)
+    const observador = new ResizeObserver(() => {
+      window.requestAnimationFrame(atualizarSetas)
+    })
+
+    observador.observe(faixa)
+    window.addEventListener('resize', atualizarSetas)
+
+    return () => {
+      window.cancelAnimationFrame(quadro)
+      observador.disconnect()
+      window.removeEventListener('resize', atualizarSetas)
+    }
+  }, [])
 
   // Move a faixa para o lado.
   // Recebe -1 (esquerda) ou 1 (direita).

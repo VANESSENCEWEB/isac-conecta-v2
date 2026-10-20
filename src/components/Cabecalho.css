@@ -1,32 +1,37 @@
 .cabecalho {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: var(--espaco-4) var(--espaco-5) var(--espaco-3);
-  background: var(--cor-fundo-pagina);
-}
-
-.cabecalho__topo {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "logo anunciar menu"
+    "busca busca busca";
   align-items: center;
-  gap: var(--espaco-2);
+  gap: 14px var(--espaco-2);
+  padding: var(--espaco-4) var(--lado, var(--espaco-5)) var(--espaco-3);
+  background: var(--cor-fundo-pagina);
 }
 
 .cabecalho__logo {
   display: flex;
+  grid-area: logo;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   height: 44px;
-  margin-right: auto;
+  justify-self: start;
 }
 
 .cabecalho__logo img {
   display: block;
-  height: 44px;
   width: auto;
+  max-width: 100%;
+  height: 44px;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .cabecalho__anunciar {
   display: inline-flex;
+  grid-area: anunciar;
   align-items: center;
   gap: 6px;
   min-height: 44px;
@@ -59,6 +64,7 @@
 
 .cabecalho__menu {
   display: inline-flex;
+  grid-area: menu;
   align-items: center;
   justify-content: center;
   width: 44px;
@@ -78,6 +84,7 @@
 
 .cabecalho__busca {
   display: flex;
+  grid-area: busca;
   align-items: center;
   gap: 10px;
   height: 52px;
@@ -159,4 +166,20 @@
 .cabecalho__filtros:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 3px;
+}
+
+/* A partir do tablet, logo, busca, Anunciar e menu ficam na mesma linha. */
+@media (min-width: 768px) {
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    grid-template-columns: auto minmax(180px, 1fr) auto auto;
+    grid-template-areas: "logo busca anunciar menu";
+    column-gap: 16px;
+  }
+
+  .cabecalho__anunciar {
+    white-space: nowrap;
+  }
 }

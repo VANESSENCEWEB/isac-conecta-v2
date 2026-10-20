@@ -76,3 +76,20 @@
   outline: 2px solid var(--cor-acao-principal);
   outline-offset: 3px;
 }
+
+/* No desktop os grupos ficam em duas colunas. O título ocupa a linha inteira. */
+@media (min-width: 768px) {
+  .pagina-componentes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+    align-items: start;
+    max-width: 960px;
+  }
+
+  .pagina-componentes__olho,
+  .pagina-componentes > h1,
+  .pagina-componentes__ultimo {
+    grid-column: 1 / -1;
+  }
+}

@@ -178,60 +178,63 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
         </button>
         <span className="detalhe__contador">1 / {Math.max(anuncio.fotos.length, 1)}</span>
       </section>
-      {copia ? <p className="detalhe__copia">{copia}</p> : null}
+      {/* No desktop este bloco fica na coluna da direita, ao lado da foto. */}
+      <div className="detalhe__texto">
+        {copia ? <p className="detalhe__copia">{copia}</p> : null}
 
-      <section className="detalhe__resumo">
-        <div className="detalhe__linha">
-          <span className={`detalhe__selo detalhe__selo--${categoria.circulo}`}>{categoria.selo}</span>
-          <span className="detalhe__quando">{formatarQuando(anuncio.horasAtras)}</span>
-        </div>
-        <h1>{anuncio.titulo}</h1>
-        <p className="detalhe__preco">
-          {preco.principal}
-          {preco.sufixo}
-        </p>
-        <p className="detalhe__meta">
-          <IconePino />
-          {anuncio.bairro} · {anuncio.cidade}
-        </p>
-        <p className="detalhe__meta">
-          <IconePessoa />
-          Anunciado por {anuncio.apelido} · {anuncio.bairro}
-        </p>
-      </section>
+        <section className="detalhe__resumo">
+          <div className="detalhe__linha">
+            <span className={`detalhe__selo detalhe__selo--${categoria.circulo}`}>{categoria.selo}</span>
+            <span className="detalhe__quando">{formatarQuando(anuncio.horasAtras)}</span>
+          </div>
+          <h1>{anuncio.titulo}</h1>
+          <p className="detalhe__preco">
+            {preco.principal}
+            {preco.sufixo}
+          </p>
+          <p className="detalhe__meta">
+            <IconePino />
+            {anuncio.bairro} · {anuncio.cidade}
+          </p>
+          <p className="detalhe__meta">
+            <IconePessoa />
+            Anunciado por {anuncio.apelido} · {anuncio.bairro}
+          </p>
+        </section>
 
-      <section className="detalhe__bloco">
-        {anuncio.verificado ? (
-          <CartaoVerificado anuncio={anuncio} />
-        ) : anuncio.origem === 'importado' ? (
-          <CartaoGrupo anuncio={anuncio} onAviso={onAviso} />
-        ) : null}
-      </section>
+        <section className="detalhe__bloco">
+          {anuncio.verificado ? (
+            <CartaoVerificado anuncio={anuncio} />
+          ) : anuncio.origem === 'importado' ? (
+            <CartaoGrupo anuncio={anuncio} onAviso={onAviso} />
+          ) : null}
+        </section>
 
-      <section className="detalhe__bloco">
-        <h2>Descrição</h2>
-        <p>{anuncio.descricao}</p>
-        <dl className="detalhe__ficha">
-          {anuncio.detalhes.map((item) => (
-            <div key={item.rotulo}>
-              <dt>{item.rotulo}</dt>
-              <dd>{item.valor}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+        <section className="detalhe__bloco">
+          <h2>Descrição</h2>
+          <p>{anuncio.descricao}</p>
+          <dl className="detalhe__ficha">
+            {anuncio.detalhes.map((item) => (
+              <div key={item.rotulo}>
+                <dt>{item.rotulo}</dt>
+                <dd>{item.valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <section className="detalhe__bloco detalhe__seguranca">
-        <AlertaSeguranca />
-        <p className="detalhe__responsabilidade">
-          <IconeAviso />
-          <span>{AVISO_RESPONSABILIDADE}</span>
-        </p>
-        <button className="detalhe__denunciar" type="button" onClick={() => onAviso('A denúncia entra numa etapa seguinte.')}>
-          <IconeBandeira />
-          Denunciar anúncio
-        </button>
-      </section>
+        <section className="detalhe__bloco detalhe__seguranca">
+          <AlertaSeguranca />
+          <p className="detalhe__responsabilidade">
+            <IconeAviso />
+            <span>{AVISO_RESPONSABILIDADE}</span>
+          </p>
+          <button className="detalhe__denunciar" type="button" onClick={() => onAviso('A denúncia entra numa etapa seguinte.')}>
+            <IconeBandeira />
+            Denunciar anúncio
+          </button>
+        </section>
+      </div>
 
       <section className="detalhe__contato">
         <p>

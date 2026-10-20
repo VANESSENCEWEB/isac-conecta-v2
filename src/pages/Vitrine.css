@@ -1,13 +1,13 @@
 .vitrine__aviso {
-  padding: 0 var(--espaco-5) var(--espaco-3);
+  padding: 0 var(--lado, var(--espaco-5)) var(--espaco-3);
 }
 
 .vitrine__saudacao,
 .vitrine__faixa,
 .vitrine__bloco,
 .estado {
-  padding-right: var(--espaco-5);
-  padding-left: var(--espaco-5);
+  padding-right: var(--lado, var(--espaco-5));
+  padding-left: var(--lado, var(--espaco-5));
 }
 
 .vitrine__saudacao {
@@ -82,7 +82,7 @@
   display: flex;
   gap: 14px;
   overflow-x: auto;
-  padding: 0 var(--espaco-5) 8px;
+  padding: 0 var(--lado, var(--espaco-5)) 8px;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
@@ -183,9 +183,9 @@
 .vitrine__carrossel {
   display: flex;
   gap: 14px;
-  margin-right: calc(var(--espaco-5) * -1);
-  margin-left: calc(var(--espaco-5) * -1);
-  padding: 0 var(--espaco-5) 6px;
+  margin-right: calc(var(--lado, var(--espaco-5)) * -1);
+  margin-left: calc(var(--lado, var(--espaco-5)) * -1);
+  padding: 0 var(--lado, var(--espaco-5)) 6px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -252,7 +252,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 18px var(--espaco-5) 8px;
+  padding: 18px var(--lado, var(--espaco-5)) 8px;
   text-align: center;
 }
 
@@ -281,8 +281,8 @@
 }
 
 .estado .vitrine__categorias {
-  margin-right: calc(var(--espaco-5) * -1);
-  margin-left: calc(var(--espaco-5) * -1);
+  margin-right: calc(var(--lado, var(--espaco-5)) * -1);
+  margin-left: calc(var(--lado, var(--espaco-5)) * -1);
   padding-top: 0;
 }
 
@@ -377,7 +377,7 @@
 }
 
 .painel-filtro {
-  margin: 0 var(--espaco-5) var(--espaco-3);
+  margin: 0 var(--lado, var(--espaco-5)) var(--espaco-3);
   padding: var(--espaco-4);
   border: 1px solid var(--cor-borda-padrao);
   border-radius: 20px;
@@ -454,5 +454,32 @@
   .esqueleto__foto,
   .esqueleto__linha {
     animation: none;
+  }
+}
+
+/* Tablet e desktop: título maior, lista em duas colunas, botões sem esticar a página. */
+@media (min-width: 768px) {
+  .vitrine__titulo {
+    font-size: 40px;
+    line-height: 44px;
+  }
+
+  .vitrine__lista,
+  .esqueleto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .vitrine__lista > *,
+  .esqueleto__card {
+    min-width: 0;
+  }
+
+  .vitrine__mais,
+  .estado__mensagem .botao--largo {
+    max-width: 360px;
+    margin-right: auto;
+    margin-left: auto;
   }
 }

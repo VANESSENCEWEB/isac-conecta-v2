@@ -76,3 +76,15 @@
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 3px;
 }
+
+/* A partir do tablet a pílula sai de cima dos cards e fica abaixo do cabeçalho. */
+@media (min-width: 768px) {
+  .nav-inferior {
+    position: static;
+    bottom: auto;
+    left: auto;
+    width: min(640px, 100%);
+    margin: 0 auto 12px;
+    transform: none;
+  }
+}
