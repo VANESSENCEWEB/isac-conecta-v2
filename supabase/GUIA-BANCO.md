@@ -9,6 +9,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 | `migrations/001_tabelas.sql` | Cria as 12 tabelas e as regras de formato de cada coluna (tamanho do título, preço não negativo, status válidos…) |
 | `migrations/002_funcoes_e_gatilhos.sql` | Regras que o banco aplica sozinho: cria o perfil no cadastro, devolve o anúncio editado para a moderação, tira do ar com 3 denúncias… |
 | `migrations/003_rls.sql` | A segurança: quem pode ler e quem pode mudar cada tabela |
+| `migrations/004_funcoes_fora_da_api.sql` | Move as funções de apoio para o schema `privado`, que a API não publica (zera 6 avisos do Security Advisor) |
 | `seed.sql` | Os dados da demo: 6 categorias, 12 contas, 10 anúncios ativos, 3 pendentes, 2 destaques |
 | `testes/rls_testes.sql` | 31 testes que tentam burlar a segurança e mostram OK ou FALHOU |
 
@@ -18,14 +19,22 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 2. Cole o conteúdo de `migrations/001_tabelas.sql` e clique em **Run**. Deve aparecer "Success".
 3. Faça o mesmo com `002_funcoes_e_gatilhos.sql`.
 4. Depois com `003_rls.sql`.
-5. Depois com `seed.sql`.
-6. Por último, `testes/rls_testes.sql`. Aparece uma tabela com 31 linhas. **Todas precisam dizer OK.**
+5. Depois com `004_funcoes_fora_da_api.sql`.
+6. Depois com `seed.sql`.
+7. Por último, `testes/rls_testes.sql`. Aparece uma tabela com 31 linhas. **Todas precisam dizer OK.**
+
+> Já rodou o seed antes da 004? Sem problema: rode a 004 agora e os testes de novo. As duas ordens foram testadas.
+
+**Avisos do SQL Editor** (todos esperados):
+- No 001, "creates tables without enabling RLS": clique em **Run and enable RLS**. O 003 liga de novo, sem erro.
+- No seed, "destructive operations": clique em **Run query**. O `drop` só apaga a função temporária do próprio seed.
+- Nos testes, os dois avisos juntos: clique em **Run without RLS**. A `resultado_testes` é temporária e some no fim.
 
 Se algum passo der erro, pare e me mande a mensagem. Não rode o próximo.
 
 Depois, no painel:
 - **Authentication → Sign In / Providers → Email:** desligue **Confirm email**. O e-mail do login é técnico (`81999999999@tel.isacconecta.app`) e não recebe nada (decisão D05).
-- **Advisors → Security Advisor:** rode e veja se aparece algum aviso vermelho. Se aparecer, me mande o print.
+- **Advisors → Security Advisor:** deve mostrar **0 errors** e só **1 warning**: "Leaked password protection disabled". Essa checagem de senhas vazadas só existe nos planos pagos do Supabase; no plano Free ela fica desligada mesmo.
 
 ## As ideias principais, em português
 
@@ -106,4 +115,4 @@ update public.perfis_privados set papel = 'moderador' where telefone = 'SEU-TELE
 
 ## Como eu testei antes de te entregar
 
-Rodei os 4 arquivos num PostgreSQL 16 local que imita o Supabase (os papéis `anon` e `authenticated`, o `auth.uid()` e a tabela `auth.users`). Depois rodei os 31 testes. Todos deram OK, e o banco ficou igual depois dos testes. Rodar o `seed.sql` duas vezes também não duplica nada.
+Rodei os arquivos num PostgreSQL 16 local que imita o Supabase (os papéis `anon` e `authenticated`, o `auth.uid()` e a tabela `auth.users`). Depois rodei os 31 testes. Todos deram OK, e o banco ficou igual depois dos testes. Rodar o `seed.sql` duas vezes também não duplica nada.
