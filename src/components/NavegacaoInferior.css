@@ -81,6 +81,7 @@
 @media (min-width: 768px) {
   .nav-inferior {
     position: static;
+    z-index: auto;
     bottom: auto;
     left: auto;
     width: min(640px, 100%);

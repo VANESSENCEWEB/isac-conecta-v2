@@ -401,7 +401,7 @@
 
   .detalhe__galeria {
     position: sticky;
-    top: 96px;
+    top: 168px;
     height: min(460px, 70vh);
     overflow: hidden;
     border-radius: 26px;

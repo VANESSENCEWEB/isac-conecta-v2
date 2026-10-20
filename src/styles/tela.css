@@ -8,24 +8,18 @@
 }
 
 /* Tablet e desktop: a página cresce, com teto de 1120 px.
-   A barra entra na ordem da página: topo, navegação, avisos, miolo. */
+   O topo (cabeçalho + navegação) fica grudado e o miolo rola por baixo. */
 @media (min-width: 768px) {
   .tela {
     --lado: 32px;
-    display: flex;
-    flex-direction: column;
     width: min(calc(100% - 48px), 1120px);
     padding-bottom: 40px;
   }
 
-  .tela > .cabecalho { order: 1; }
-  .tela > .nav-inferior { order: 2; }
-
-  .tela > .vitrine__aviso,
-  .tela > .detalhe__aviso,
-  .tela > .painel-filtro { order: 3; }
-
-  .tela > .vitrine,
-  .tela > .detalhe,
-  .tela > .detalhe__vazio { order: 4; }
+  .topo-pagina {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--cor-fundo-pagina);
+  }
 }

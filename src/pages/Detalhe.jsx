@@ -98,13 +98,21 @@ export default function Detalhe() {
 
   return (
     <div className="tela">
-      <Cabecalho
-        busca={busca}
-        onBusca={setBusca}
-        onFiltros={() => navigate('/?painel=1')}
-        onAnunciar={avisarProximaEtapa}
-        onMenu={avisarProximaEtapa}
-      />
+      <div className="topo-pagina">
+        <Cabecalho
+          busca={busca}
+          onBusca={setBusca}
+          onFiltros={() => navigate('/?painel=1')}
+          onAnunciar={avisarProximaEtapa}
+          onMenu={avisarProximaEtapa}
+        />
+        <NavegacaoInferior
+          ativo="vitrine"
+          onBuscar={focarBusca}
+          onPublicar={avisarProximaEtapa}
+          onEntrar={avisarProximaEtapa}
+        />
+      </div>
 
       {aviso ? (
         <div className="detalhe__aviso">
@@ -131,13 +139,6 @@ export default function Detalhe() {
           <Link to="/">Voltar para a vitrine</Link>
         </main>
       )}
-
-      <NavegacaoInferior
-        ativo="vitrine"
-        onBuscar={focarBusca}
-        onPublicar={avisarProximaEtapa}
-        onEntrar={avisarProximaEtapa}
-      />
     </div>
   )
 }

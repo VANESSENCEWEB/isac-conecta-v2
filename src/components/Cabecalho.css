@@ -171,9 +171,6 @@
 /* A partir do tablet, logo, busca, Anunciar e menu ficam na mesma linha. */
 @media (min-width: 768px) {
   .cabecalho {
-    position: sticky;
-    top: 0;
-    z-index: 4;
     grid-template-columns: auto minmax(180px, 1fr) auto auto;
     grid-template-areas: "logo busca anunciar menu";
     column-gap: 16px;

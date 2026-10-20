@@ -204,13 +204,21 @@ export default function Vitrine() {
 
   return (
     <div className="tela">
-      <Cabecalho
-        busca={busca}
-        onBusca={setBusca}
-        onFiltros={() => setPainelAberto((aberto) => !aberto)}
-        onAnunciar={avisarProximaEtapa}
-        onMenu={avisarProximaEtapa}
-      />
+      <div className="topo-pagina">
+        <Cabecalho
+          busca={busca}
+          onBusca={setBusca}
+          onFiltros={() => setPainelAberto((aberto) => !aberto)}
+          onAnunciar={avisarProximaEtapa}
+          onMenu={avisarProximaEtapa}
+        />
+        <NavegacaoInferior
+          ativo="vitrine"
+          onBuscar={focarBusca}
+          onPublicar={avisarProximaEtapa}
+          onEntrar={avisarProximaEtapa}
+        />
+      </div>
 
       {aviso ? (
         <div className="vitrine__aviso">
@@ -266,13 +274,6 @@ export default function Vitrine() {
           />
         )}
       </main>
-
-      <NavegacaoInferior
-        ativo="vitrine"
-        onBuscar={focarBusca}
-        onPublicar={avisarProximaEtapa}
-        onEntrar={avisarProximaEtapa}
-      />
     </div>
   )
 }
