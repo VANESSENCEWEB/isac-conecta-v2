@@ -34,6 +34,17 @@
   --cor-desabilitado-borda: #9ca3a0;
   --cor-desabilitado-texto: #8a918e;
 
+  /* Botões primário, destaque e secundário */
+  --cor-botao-verde: #14532d;
+  --cor-botao-verde-hover: color-mix(in oklch, #14532d 88%, black);
+  --cor-botao-verde-active: color-mix(in oklch, #14532d 75%, black);
+  --cor-botao-laranja: #c2410c;
+  --cor-botao-laranja-hover: color-mix(in oklch, #c2410c 90%, black);
+  --cor-botao-laranja-active: color-mix(in oklch, #c2410c 78%, black);
+  --sombra-botao: 0 4px 12px oklch(0.2 0.02 150 / 0.12);
+  --sombra-botao-hover: 0 8px 20px oklch(0.2 0.02 150 / 0.18);
+  --transicao-botao: 160ms ease;
+
   /* Fontes */
   --fonte-titulo: "Bricolage Grotesque", sans-serif;
   --fonte-texto: "DM Sans", sans-serif;
