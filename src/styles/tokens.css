@@ -1,0 +1,69 @@
+:root {
+  /* Fundo e superfície */
+  --cor-fundo-pagina: #fbf6ee;
+  --cor-fundo-superficie: #ffffff;
+  --cor-borda-padrao: #ede5d8;
+
+  /* Ações */
+  --cor-acao-principal: #0f4d3a;
+  --cor-acao-principal-pressionado: #0a3528;
+  --cor-acao-publicar: #ff7a59;
+  --cor-acao-publicar-pressionado: #f2603c;
+  --cor-destaque-selo: #ffc845;
+
+  /* Texto */
+  --cor-texto-principal: #14231d;
+  --cor-texto-secundario: #5b6b63;
+  --cor-texto-inverso: #ffffff;
+  --cor-texto-link: #c93f27;
+
+  /* Status: fundo claro e texto escuro da mesma família */
+  --cor-status-pendente-fundo: #e6f0f7;
+  --cor-status-pendente-texto: #1d5b85;
+  --cor-status-ajuste-fundo: #fff3d6;
+  --cor-status-ajuste-texto: #7a5200;
+  --cor-status-ativo-fundo: #e3f2e8;
+  --cor-status-ativo-texto: #1f7a45;
+  --cor-status-recusado-fundo: #fbe6e1;
+  --cor-status-recusado-texto: #a3321e;
+  --cor-status-encerrado-fundo: #ecebe6;
+  --cor-status-encerrado-texto: #5b6b63;
+
+  /* Botão desabilitado */
+  --cor-desabilitado-fundo: #e5e5e0;
+  --cor-desabilitado-borda: #9ca3a0;
+  --cor-desabilitado-texto: #8a918e;
+
+  /* Botões primário, destaque e secundário */
+  --cor-botao-verde: #14532d;
+  --cor-botao-verde-hover: color-mix(in oklch, #14532d 88%, black);
+  --cor-botao-verde-active: color-mix(in oklch, #14532d 75%, black);
+  --cor-botao-laranja: #c2410c;
+  --cor-botao-laranja-hover: color-mix(in oklch, #c2410c 90%, black);
+  --cor-botao-laranja-active: color-mix(in oklch, #c2410c 78%, black);
+  --sombra-botao: 0 4px 12px oklch(0.2 0.02 150 / 0.12);
+  --sombra-botao-hover: 0 8px 20px oklch(0.2 0.02 150 / 0.18);
+  --transicao-botao: 160ms ease;
+
+  /* Fontes */
+  --fonte-titulo: "Bricolage Grotesque", sans-serif;
+  --fonte-texto: "DM Sans", sans-serif;
+
+  /* Espaços (base 4) e cantos */
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-5: 20px;
+  --espaco-6: 24px;
+  --raio-card: 22px;
+  --raio-campo: 16px;
+  --raio-pilula: 999px;
+
+  /* Texto/Botão e Rótulo/Selo, copiados do Figma */
+  --tamanho-botao: 16px;
+  --altura-linha-botao: 20px;
+  --tamanho-selo: 11px;
+  --altura-linha-selo: 14px;
+  --espaco-letras-selo: 0.66px;
+}

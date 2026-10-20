@@ -1,0 +1,51 @@
+.selo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-pilula);
+  font-family: var(--fonte-texto);
+  font-size: var(--tamanho-selo);
+  font-weight: 700;
+  line-height: var(--altura-linha-selo);
+  letter-spacing: var(--espaco-letras-selo);
+  white-space: nowrap;
+}
+
+.selo-status__bolinha {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--raio-pilula);
+  background: currentColor;
+}
+
+.selo-status--pendente {
+  background: var(--cor-status-pendente-fundo);
+  color: var(--cor-status-pendente-texto);
+  border-color: var(--cor-status-pendente-texto);
+}
+
+.selo-status--ajuste {
+  background: var(--cor-status-ajuste-fundo);
+  color: var(--cor-status-ajuste-texto);
+  border-color: var(--cor-status-ajuste-texto);
+}
+
+.selo-status--ativo {
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-status-ativo-texto);
+  border-color: var(--cor-status-ativo-texto);
+}
+
+.selo-status--recusado {
+  background: var(--cor-status-recusado-fundo);
+  color: var(--cor-status-recusado-texto);
+  border-color: var(--cor-status-recusado-texto);
+}
+
+.selo-status--encerrado {
+  background: var(--cor-status-encerrado-fundo);
+  color: var(--cor-status-encerrado-texto);
+  border-color: var(--cor-status-encerrado-texto);
+}

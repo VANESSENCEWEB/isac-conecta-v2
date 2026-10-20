@@ -1,0 +1,3 @@
+Edge Functions (classificar-anuncio e denunciar).
+A chave da IA fica como secret no Supabase, nunca no .env do front.
+Entram na Etapa 7.

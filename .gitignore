@@ -1,7 +1,9 @@
 # Dependências e build
 node_modules/
 dist/
+dist-ssr/
 .vite/
+*.local
 
 # Variáveis de ambiente (NUNCA subir)
 .env
