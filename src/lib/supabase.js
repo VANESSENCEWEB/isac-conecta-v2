@@ -6,8 +6,18 @@ let clienteCriado = null
 // Lê uma variável do arquivo .env. O Vite só enxerga as que começam com VITE_.
 // Recebe o nome da variável, por exemplo "VITE_SUPABASE_URL".
 // Devolve o texto sem espaços, ou vazio se você ainda não colou o valor.
+// O nome precisa ser lido escrito no código. import.meta.env[nome] volta vazio,
+// mesmo com o .env preenchido.
 function lerVariavelDeAmbiente(nome) {
-  const valor = import.meta.env[nome]
+  let valor = ''
+
+  if (nome === 'VITE_SUPABASE_URL') {
+    valor = import.meta.env.VITE_SUPABASE_URL
+  }
+
+  if (nome === 'VITE_SUPABASE_ANON_KEY') {
+    valor = import.meta.env.VITE_SUPABASE_ANON_KEY
+  }
 
   if (typeof valor !== 'string') {
     return ''
