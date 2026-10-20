@@ -1,0 +1,298 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import Alerta from '../components/Alerta.jsx'
+import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
+import Cabecalho from '../components/Cabecalho.jsx'
+import {
+  IconeAviso,
+  IconeBandeira,
+  IconeCompartilhar,
+  IconeCoracao,
+  IconePessoa,
+  IconePino,
+  IconeVerificado,
+  IconeVoltar,
+} from '../components/Icones.jsx'
+import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
+import { useFavoritos } from '../contexto/favoritos.js'
+import { buscarCategoria } from '../dados/categorias.js'
+import { buscarAnuncioPorId } from '../dados/anunciosFalsos.js'
+import { formatarPreco } from '../utils/formatarPreco.js'
+import { formatarQuando } from '../utils/formatarQuando.js'
+import { iniciais } from '../utils/iniciais.js'
+import { montarLinkWhatsApp } from '../utils/montarLinkWhatsApp.js'
+import '../components/Botao.css'
+import './Detalhe.css'
+
+const AVISO_RESPONSABILIDADE =
+  'Este anúncio é de responsabilidade de quem publica, inclusive a veracidade e a legalidade da oferta. O ISAC só disponibiliza o espaço e não participa da negociação.'
+
+// Tela de um anúncio, ainda com os dados de exemplo.
+// Não recebe propriedades: o id vem da rota /anuncio/:id.
+// Devolve a página, ou um aviso se o id não existir.
+export default function Detalhe() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const anuncio = buscarAnuncioPorId(id)
+  const { alternarFavorito, estaFavorito } = useFavoritos()
+  const [busca, setBusca] = useState('')
+  const [aviso, setAviso] = useState('')
+  const [copia, setCopia] = useState('')
+
+  useEffect(() => {
+    const texto = busca.trim()
+
+    if (!texto) {
+      return undefined
+    }
+
+    const relogio = window.setTimeout(() => {
+      navigate(`/?q=${encodeURIComponent(texto)}`)
+    }, 400)
+
+    return () => window.clearTimeout(relogio)
+  }, [busca, navigate])
+
+  function avisarProximaEtapa() {
+    setAviso('O cadastro e a publicação entram na próxima etapa. Por enquanto, dá para ver a vitrine e o detalhe.')
+  }
+
+  function focarBusca() {
+    document.getElementById('busca')?.focus()
+  }
+
+  // Volta para a vitrine. Se a pessoa abriu o link direto, também cai na vitrine.
+  // Não recebe argumentos.
+  // Não devolve valor.
+  function voltar() {
+    if (window.history.length > 1) {
+      navigate(-1)
+      return
+    }
+
+    navigate('/')
+  }
+
+  // Compartilha o link ou copia, se o celular não tiver a folha de compartilhar.
+  // Não recebe argumentos.
+  // Não devolve valor.
+  async function compartilhar() {
+    const url = window.location.href
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: anuncio.titulo, url })
+      } catch {
+        // A pessoa fechou a folha. Não é um erro.
+      }
+      return
+    }
+
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopia('Link copiado.')
+    } catch {
+      setCopia('Não foi possível copiar o link.')
+    }
+  }
+
+  return (
+    <div className="tela">
+      <div className="topo-pagina">
+        <Cabecalho
+          busca={busca}
+          onBusca={setBusca}
+          onFiltros={() => navigate('/?painel=1')}
+          onAnunciar={avisarProximaEtapa}
+          onMenu={avisarProximaEtapa}
+        />
+        <NavegacaoInferior
+          ativo="vitrine"
+          onBuscar={focarBusca}
+          onPublicar={avisarProximaEtapa}
+          onEntrar={avisarProximaEtapa}
+        />
+      </div>
+
+      {aviso ? (
+        <div className="detalhe__aviso">
+          <Alerta tipo="informacao" titulo="Ainda não está nesta etapa">
+            {aviso}
+          </Alerta>
+        </div>
+      ) : null}
+
+      {anuncio ? (
+        <Conteudo
+          anuncio={anuncio}
+          favorito={estaFavorito(anuncio.id)}
+          onFavoritar={() => alternarFavorito(anuncio.id)}
+          onVoltar={voltar}
+          onCompartilhar={compartilhar}
+          copia={copia}
+          onAviso={setAviso}
+        />
+      ) : (
+        <main className="detalhe__vazio">
+          <h1>Não encontramos esse anúncio</h1>
+          <p>Ele pode ter saído do ar ou o link está incompleto.</p>
+          <Link to="/">Voltar para a vitrine</Link>
+        </main>
+      )}
+    </div>
+  )
+}
+
+// Miolo do detalhe: foto, preço, quem anunciou, descrição e WhatsApp.
+// Recebe o anúncio e as ações da foto e do coração.
+// Devolve o conteúdo.
+function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, copia, onAviso }) {
+  const categoria = buscarCategoria(anuncio.categoria)
+  const preco = formatarPreco(anuncio)
+  const foto = anuncio.fotos[0]
+  const link = montarLinkWhatsApp(anuncio.whatsapp, anuncio.titulo)
+
+  return (
+    <main className="detalhe">
+      <section className="detalhe__galeria">
+        {foto ? (
+          <img src={foto} alt="" />
+        ) : (
+          <span className={`detalhe__sem-foto detalhe__sem-foto--${categoria.circulo}`}>
+            <img src={categoria.icone} alt="" width="72" height="72" />
+          </span>
+        )}
+        <button className="detalhe__acao detalhe__acao--voltar" type="button" aria-label="Voltar" onClick={onVoltar}>
+          <IconeVoltar />
+        </button>
+        <button className="detalhe__acao detalhe__acao--compartilhar" type="button" aria-label="Compartilhar" onClick={onCompartilhar}>
+          <IconeCompartilhar />
+        </button>
+        <button
+          className="detalhe__acao detalhe__acao--favorito"
+          type="button"
+          aria-pressed={favorito}
+          aria-label={favorito ? 'Remover dos salvos' : 'Salvar anúncio'}
+          onClick={onFavoritar}
+        >
+          <IconeCoracao preenchido={favorito} />
+        </button>
+        <span className="detalhe__contador">1 / {Math.max(anuncio.fotos.length, 1)}</span>
+      </section>
+      {/* No desktop este bloco fica na coluna da direita, ao lado da foto. */}
+      <div className="detalhe__texto">
+        {copia ? <p className="detalhe__copia">{copia}</p> : null}
+
+        <section className="detalhe__resumo">
+          <div className="detalhe__linha">
+            <span className={`detalhe__selo detalhe__selo--${categoria.circulo}`}>{categoria.selo}</span>
+            <span className="detalhe__quando">{formatarQuando(anuncio.horasAtras)}</span>
+          </div>
+          <h1>{anuncio.titulo}</h1>
+          <p className="detalhe__preco">
+            {preco.principal}
+            {preco.sufixo}
+          </p>
+          <p className="detalhe__meta">
+            <IconePino />
+            {anuncio.bairro} · {anuncio.cidade}
+          </p>
+          <p className="detalhe__meta">
+            <IconePessoa />
+            Anunciado por {anuncio.apelido} · {anuncio.bairro}
+          </p>
+        </section>
+
+        <section className="detalhe__bloco">
+          {anuncio.verificado ? (
+            <CartaoVerificado anuncio={anuncio} />
+          ) : anuncio.origem === 'importado' ? (
+            <CartaoGrupo anuncio={anuncio} onAviso={onAviso} />
+          ) : null}
+        </section>
+
+        <section className="detalhe__bloco">
+          <h2>Descrição</h2>
+          <p>{anuncio.descricao}</p>
+          <dl className="detalhe__ficha">
+            {anuncio.detalhes.map((item) => (
+              <div key={item.rotulo}>
+                <dt>{item.rotulo}</dt>
+                <dd>{item.valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="detalhe__bloco detalhe__seguranca">
+          <AlertaSeguranca />
+          <p className="detalhe__responsabilidade">
+            <IconeAviso />
+            <span>{AVISO_RESPONSABILIDADE}</span>
+          </p>
+          <button className="detalhe__denunciar" type="button" onClick={() => onAviso('A denúncia entra numa etapa seguinte.')}>
+            <IconeBandeira />
+            Denunciar anúncio
+          </button>
+        </section>
+      </div>
+
+      <section className="detalhe__contato">
+        <p>
+          <span>Preço</span>
+          <strong>
+            {preco.principal}
+            {preco.sufixo}
+          </strong>
+        </p>
+        <a className="botao botao--primario detalhe__whatsapp" href={link} target="_blank" rel="noopener noreferrer">
+          Chamar no WhatsApp
+        </a>
+      </section>
+    </main>
+  )
+}
+
+// Cartão de quem veio do grupo e ainda não é verificado.
+// Recebe o anúncio e a função que mostra um aviso.
+// Devolve o cartão.
+function CartaoGrupo({ anuncio, onAviso }) {
+  return (
+    <article className="detalhe__cartao">
+      <span className="detalhe__marca detalhe__marca--grupo" aria-hidden="true">
+        <IconePessoa />
+      </span>
+      <div>
+        <h2>Do grupo do bairro</h2>
+        <p>{anuncio.textoOrigem}</p>
+        <button type="button" onClick={() => onAviso('Remover um anúncio do grupo entra numa etapa seguinte.')}>
+          Sou o autor, quero remover
+        </button>
+      </div>
+    </article>
+  )
+}
+
+// Cartão do comércio que o ISAC já conhece.
+// Recebe o anúncio.
+// Devolve o cartão com o selo Verificado.
+function CartaoVerificado({ anuncio }) {
+  return (
+    <article className="detalhe__cartao">
+      <span className="detalhe__marca detalhe__marca--verificado" aria-hidden="true">
+        {iniciais(anuncio.nomeAnunciante)}
+      </span>
+      <div>
+        <div className="detalhe__nome">
+          <h2>{anuncio.nomeAnunciante}</h2>
+          <span className="detalhe__selo-verificado">
+            <IconeVerificado />
+            Verificado
+          </span>
+        </div>
+        <p>Comércio verificado pelo ISAC desde {anuncio.desde}.</p>
+        <p>O selo mostra que o ISAC conhece quem anuncia. Não garante o produto ou o serviço.</p>
+      </div>
+    </article>
+  )
+}

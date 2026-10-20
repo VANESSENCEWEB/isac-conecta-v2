@@ -1,0 +1,25 @@
+/* Coluna do celular até 767 px. --lado é o respiro interno das telas. */
+.tela {
+  --lado: var(--espaco-5);
+  width: min(100%, 430px);
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 120px;
+}
+
+/* Tablet e desktop: a página cresce, com teto de 1120 px.
+   O topo (cabeçalho + navegação) fica grudado e o miolo rola por baixo. */
+@media (min-width: 768px) {
+  .tela {
+    --lado: 32px;
+    width: min(calc(100% - 48px), 1120px);
+    padding-bottom: 40px;
+  }
+
+  .topo-pagina {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--cor-fundo-pagina);
+  }
+}

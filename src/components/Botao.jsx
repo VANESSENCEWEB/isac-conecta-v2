@@ -38,7 +38,7 @@ function classesDoBotao(tipo, desabilitado, pressionado) {
 
 // Botão das telas. O tipo muda a cor; o estado desabilitado fica cinza com contorno.
 // Recebe o tipo, o texto (children), se mostra a seta, se está desabilitado,
-// se a amostra está pressionada, o tipo do botão HTML e o que fazer no clique.
+// se a amostra está pressionada, o tipo do botão HTML, uma classe extra e o clique.
 // Devolve o elemento button.
 export default function Botao({
   tipo = 'primario',
@@ -47,11 +47,14 @@ export default function Botao({
   desabilitado = false,
   pressionado = false,
   type = 'button',
+  className = '',
   onClick,
 }) {
+  const classes = [classesDoBotao(tipo, desabilitado, pressionado), className].filter(Boolean).join(' ')
+
   return (
     <button
-      className={classesDoBotao(tipo, desabilitado, pressionado)}
+      className={classes}
       type={type}
       disabled={desabilitado}
       onClick={onClick}
