@@ -1,6 +1,12 @@
 # 04 · Banco de dados (Supabase / PostgreSQL)
 
-Este é o **desenho** do banco. O SQL de verdade vai para `supabase/migrations/` na **Etapa 4**, onde será revisado e testado. Aqui ele aparece para explicar cada parte.
+Este é o **desenho** do banco. O SQL de verdade está em `supabase/migrations/` (Etapa 4), testado, e o passo a passo para rodar está em [supabase/GUIA-BANCO.md](../supabase/GUIA-BANCO.md).
+
+> **Mudanças da Etapa 4 (decisão D13):** o que é privado foi para tabelas separadas, porque o RLS protege linhas e não colunas.
+> - `perfis` ficou só com os dados públicos (`nome`, `bairro`, `verificado`). O `telefone`, o `papel`, o `suspenso_ate` e o aceite dos Termos foram para **`perfis_privados`**.
+> - `anuncios.texto_original` foi para **`anuncio_texto_original`** (dono e moderação) e `anuncios.alerta_ia` foi para **`anuncio_alerta_ia`** (só moderação).
+> - `anuncios` ganhou `cidade`, `detalhes` (lista "rótulo: valor" do Detalhe) e `destaque_ate` (a vitrine sabe que está em destaque sem ler os valores pagos).
+> - A *view* pública de perfis não foi necessária: `perfis` já é a parte pública.
 
 ## Mapa das tabelas
 
@@ -23,20 +29,27 @@ perfis ───────────────┐ 1:N
 ## Tabelas
 
 ### `perfis`
-Dados públicos e o papel de cada pessoa. É criada automaticamente quando a conta é cadastrada (gatilho em `auth.users`).
+Dados públicos (apelido, bairro e selo). É criada automaticamente quando a conta é cadastrada (gatilho em `auth.users`).
 
 | Coluna | Tipo | Observação |
 |---|---|---|
 | `id` | uuid PK | igual a `auth.users.id` |
 | `nome` | text | apelido mostrado no anúncio |
-| `telefone` | text único | só números, com DDD |
 | `bairro` | text | |
-| `papel` | text | `morador` (padrão), `comercio` ou `moderador` |
 | `verificado` | boolean | `true` quando o pedido de selo foi aprovado |
+| `criado_em` | timestamptz | `now()` |
+
+### `perfis_privados`
+Só o dono e a moderação leem. Só a moderação altera.
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `id` | uuid PK | igual a `perfis.id` |
+| `telefone` | text único | só números, com DDD (vem do e-mail técnico do cadastro) |
+| `papel` | text | `morador` (padrão), `comercio` ou `moderador` |
 | `suspenso_ate` | timestamptz | null = não está suspenso |
 | `aceitou_termos_em` | timestamptz | |
 | `versao_termos` | text | ex.: `1.0` |
-| `criado_em` | timestamptz | `now()` |
 
 ### `categorias`
 | Coluna | Tipo | Observação |
@@ -59,10 +72,11 @@ Dados públicos e o papel de cada pessoa. É criada automaticamente quando a con
 | `tipo_preco` | text | `valor`, `a_combinar`, `gratis`, `diaria`, `salario` |
 | `whatsapp` | text | só números |
 | `bairro` | text | |
+| `cidade` | text | padrão `Cabo de Santo Agostinho` |
 | `latitude`, `longitude` | numeric | opcionais, usados no "perto de você" |
+| `detalhes` | jsonb | lista `[{"rotulo","valor"}]` mostrada no Detalhe (até 8) |
 | `origem` | text | `colado` ou `importado` |
-| `texto_original` | text | o que a pessoa colou (só o dono e o moderador veem) |
-| `alerta_ia` | text | ex.: "preço muito abaixo do normal" (só o moderador vê) |
+| `destaque_ate` | timestamptz | preenchido sozinho quando um destaque é aprovado |
 | `grupo_duplicado` | uuid | anúncios iguais compartilham o mesmo valor |
 | `status` | text | `pendente`, `ajuste`, `ativo`, `recusado`, `encerrado` |
 | `motivo_moderacao` | text | motivo escolhido na lista |
@@ -70,6 +84,8 @@ Dados públicos e o papel de cada pessoa. É criada automaticamente quando a con
 | `criado_em`, `atualizado_em` | timestamptz | |
 
 ### Demais tabelas
+- **`anuncio_texto_original`:** `anuncio_id`, `texto_original`. O que a pessoa colou; só o dono e a moderação leem.
+- **`anuncio_alerta_ia`:** `anuncio_id`, `alerta`, `criado_em`. Só a moderação lê; só a Edge Function da IA grava.
 - **`anuncio_fotos`:** `id`, `anuncio_id`, `caminho` (no Storage), `ordem`. Até 4 por anúncio.
 - **`favoritos`:** `perfil_id`, `anuncio_id`, `criado_em`. A chave primária é o par.
 - **`denuncias`:** `id`, `anuncio_id`, `perfil_id` (null se for visitante), `motivo`, `detalhe`, `status` (`aberta`/`resolvida`), `criado_em`.
@@ -81,7 +97,10 @@ Dados públicos e o papel de cada pessoa. É criada automaticamente quando a con
 
 | Tabela | Quem lê | Quem cria | Quem altera / apaga |
 |---|---|---|---|
-| `perfis` | Todos veem `nome`, `bairro` e `verificado` (por uma *view* pública); cada um vê o próprio perfil completo | Gatilho do cadastro | O dono altera os próprios dados (exceto `papel`, `verificado` e `suspenso_ate`); o moderador altera tudo |
+| `perfis` | Todos | Gatilho do cadastro | O dono altera nome e bairro; o selo só a moderação |
+| `perfis_privados` | Dono e moderador | Gatilho do cadastro | Moderador |
+| `anuncio_texto_original` | Dono e moderador | Dono do anúncio | Ninguém |
+| `anuncio_alerta_ia` | Moderador | Edge Function (chave de servidor) | Ninguém |
 | `categorias` | Todos (só as ativas; o moderador vê todas) | Moderador | Moderador |
 | `anuncios` | Todos veem os `ativo`; o dono vê os próprios em qualquer status; o moderador vê todos | Logado e não suspenso, com `autor_id = auth.uid()` e `status = 'pendente'` | O dono edita os próprios, e o status volta para `pendente`; o dono pode encerrar; **só o moderador** muda para `ativo`, `ajuste` ou `recusado` |
 | `anuncio_fotos` | Igual ao anúncio | Dono do anúncio | Dono do anúncio |
@@ -91,7 +110,7 @@ Dados públicos e o papel de cada pessoa. É criada automaticamente quando a con
 | `pedidos_selo` | Dono e moderador | Comércio | Moderador |
 | `destaques` | Dono e moderador; todos veem que um anúncio "está em destaque" | Comércio | Moderador |
 
-### Exemplo de SQL (rascunho para a Etapa 4)
+### Exemplo de SQL (o rascunho original; a versão final está em `supabase/migrations/003_rls.sql`)
 
 ```sql
 -- Função de apoio: o usuário logado é moderador?
