@@ -6,6 +6,11 @@
   border-radius: var(--raio-pilula);
   background: color-mix(in srgb, var(--cor-acao-principal) 8%, transparent);
   color: var(--cor-acao-principal);
+  transition: background-color 0.15s ease;
+}
+
+.chip-filtro:hover {
+  background: color-mix(in srgb, var(--cor-acao-principal) 16%, var(--cor-fundo-superficie));
 }
 
 .chip-filtro__texto {
@@ -41,6 +46,10 @@
 .chip-filtro__x svg {
   width: 12px;
   height: 12px;
+}
+
+.chip-filtro__remover:hover .chip-filtro__x {
+  background: color-mix(in srgb, var(--cor-acao-principal) 28%, var(--cor-fundo-superficie));
 }
 
 .chip-filtro__remover:focus-visible {

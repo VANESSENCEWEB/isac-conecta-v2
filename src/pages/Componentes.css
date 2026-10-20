@@ -68,6 +68,10 @@
   cursor: pointer;
 }
 
+.pagina-componentes__limpar:hover {
+  text-decoration: underline;
+}
+
 .pagina-componentes__limpar:focus-visible {
   outline: 2px solid var(--cor-acao-principal);
   outline-offset: 3px;
