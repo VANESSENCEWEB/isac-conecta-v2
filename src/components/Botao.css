@@ -162,6 +162,10 @@
   transform: none;
 }
 
+.botao--largo {
+  max-width: none;
+}
+
 .botao--primario:disabled,
 .botao--destaque:disabled,
 .botao--secundario:disabled {

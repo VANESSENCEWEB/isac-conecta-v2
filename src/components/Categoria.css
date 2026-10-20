@@ -1,0 +1,77 @@
+.categoria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-principal);
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.categoria__anel {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 3px solid transparent;
+  border-radius: var(--raio-pilula);
+}
+
+.categoria--ativa .categoria__anel {
+  border-color: var(--cor-acao-principal);
+}
+
+.categoria__circulo {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: var(--raio-pilula);
+}
+
+.categoria__circulo img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.categoria__circulo--todos { background: var(--cor-categoria-todos); }
+.categoria__circulo--produtos { background: var(--cor-categoria-produtos-clara); }
+.categoria__circulo--servicos { background: var(--cor-categoria-servicos-clara); }
+.categoria__circulo--imoveis { background: var(--cor-categoria-imoveis-clara); }
+.categoria__circulo--vagas { background: var(--cor-categoria-vagas-clara); }
+.categoria__circulo--eventos { background: var(--cor-categoria-eventos-clara); }
+.categoria__circulo--comunitario { background: var(--cor-categoria-comunitario-clara); }
+
+.categoria__nome {
+  font-family: var(--fonte-texto);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.categoria--ativa .categoria__nome {
+  font-weight: 700;
+}
+
+.categoria__ponto {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-principal);
+}
+
+.categoria__ponto--vazio {
+  background: transparent;
+}
+
+.categoria:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 3px;
+  border-radius: 16px;
+}

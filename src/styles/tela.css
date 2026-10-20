@@ -1,0 +1,6 @@
+.tela {
+  width: min(100%, 430px);
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 120px;
+}

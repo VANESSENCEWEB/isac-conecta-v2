@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/tokens.css'
 import './styles/base.css'
+import './styles/tela.css'
 import App from './App.jsx'
 
 // Ponto de entrada da aplicação.
