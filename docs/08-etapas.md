@@ -14,7 +14,7 @@
 
 - [x] Instalar o Node.js LTS e conferir com `node -v`
 - [x] Criar o projeto: `npm create vite@latest . -- --template react`, depois `npm install` e `npm run dev`
-- [ ] Criar o projeto no Supabase (região São Paulo) e anotar a URL e a chave anon
+- [x] Criar o projeto no Supabase (região São Paulo) e anotar a URL e a chave anon
 - [x] Criar o `.env` a partir do `.env.example` e conferir que o `.env` aparece no `.gitignore`
 - [x] Instalar `@supabase/supabase-js` e `react-router-dom`
 - [x] Criar `src/lib/supabase.js` (o cliente)

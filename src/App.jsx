@@ -2,13 +2,26 @@ import { useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
+import { supabaseEstaConfigurado } from './lib/supabase.js'
 import './App.css'
+
+// Diz se o .env já tem a URL e a chave anon.
+// Não recebe argumentos e não lê o valor para mostrar na tela.
+// Devolve a frase que aparece embaixo do contador.
+function descreverConfiguracaoDoSupabase() {
+  if (supabaseEstaConfigurado()) {
+    return 'Supabase: URL e chave anon encontradas. Os valores não aparecem nesta tela.'
+  }
+
+  return 'Supabase: falta a URL ou a chave anon no arquivo .env.'
+}
 
 // Mostra a página inicial do Vite, só para confirmar que o React subiu.
 // Não recebe propriedades.
 // Devolve o conteúdo da tela, com um contador para testar o clique.
 function App() {
   const [count, setCount] = useState(0)
+  const textoDoSupabase = descreverConfiguracaoDoSupabase()
 
   return (
     <>
@@ -31,6 +44,9 @@ function App() {
         >
           Count is {count}
         </button>
+        <p className="aviso-supabase" role="status">
+          {textoDoSupabase}
+        </p>
       </section>
 
       <div className="ticks"></div>

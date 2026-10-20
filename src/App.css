@@ -1,3 +1,10 @@
+.aviso-supabase {
+  margin: 0;
+  max-width: 360px;
+  text-align: center;
+  color: var(--text-h);
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;
