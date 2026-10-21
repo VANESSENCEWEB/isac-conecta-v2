@@ -81,7 +81,7 @@ Copie para `src/styles/tokens.css`:
 | 12 | Termos de uso | 38:1018 | `/termos` | Luan |
 | 13 | Política de privacidade | 38:1125 | `/privacidade` | Luan |
 
-No desktop, a partir de 900 px, a mesma vitrine abre as categorias em linha, os destaques em três colunas e a lista em duas. A página "Desktop" do Figma ainda não tem um quadro separado.
+No desktop, a partir de 900 px, a mesma vitrine usa quase a largura da janela, com uma folga nas laterais. As categorias ficam em linha, os destaques passam sozinhos e a lista fica em duas colunas. A página "Desktop" do Figma ainda não tem um quadro separado.
 
 ### 🏠 Morador (14): página "Morador"
 | # | Tela | ID | Rota | Responsável |

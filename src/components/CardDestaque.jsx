@@ -16,16 +16,16 @@ function rotuloDaCategoria(selo) {
 }
 
 // Card do carrossel "Em destaque": foto em cima e o texto embaixo.
-// Recebe o anúncio, se está salvo e a função do coração.
+// Recebe o anúncio, se está salvo, a função do coração e se esta cópia fica fora do leitor de tela.
 // Devolve o card. O clique abre o detalhe; o coração não abre.
-export default function CardDestaque({ anuncio, favorito = false, onFavoritar }) {
+export default function CardDestaque({ anuncio, favorito = false, onFavoritar, oculto = false }) {
   const categoria = buscarCategoria(anuncio.categoria)
   const preco = formatarPreco(anuncio)
   const foto = anuncio.fotos[0]
 
   return (
-    <article className="card-destaque">
-      <Link className="card-destaque__link" to={`/anuncio/${anuncio.id}`}>
+    <article className="card-destaque" aria-hidden={oculto || undefined}>
+      <Link className="card-destaque__link" to={`/anuncio/${anuncio.id}`} tabIndex={oculto ? -1 : undefined}>
         <span className="card-destaque__foto">
           {foto ? <img src={foto} alt="" /> : null}
           <span className="card-destaque__marcas">
@@ -53,6 +53,7 @@ export default function CardDestaque({ anuncio, favorito = false, onFavoritar })
         type="button"
         aria-pressed={favorito}
         aria-label={favorito ? 'Remover dos salvos' : 'Salvar anúncio'}
+        tabIndex={oculto ? -1 : undefined}
         onClick={() => onFavoritar(anuncio.id)}
       >
         <IconeCoracao preenchido={favorito} />

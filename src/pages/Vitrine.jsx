@@ -4,7 +4,7 @@ import Alerta from '../components/Alerta.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
 import CardAnuncio from '../components/CardAnuncio.jsx'
-import CardDestaque from '../components/CardDestaque.jsx'
+import CarrosselDestaque from '../components/CarrosselDestaque.jsx'
 import Categoria from '../components/Categoria.jsx'
 import ChipFiltro from '../components/ChipFiltro.jsx'
 import { IconeBusca, IconeEstrela, IconePino, IconeSeta } from '../components/Icones.jsx'
@@ -132,8 +132,6 @@ export default function Vitrine() {
   const [painelLocal, setPainelLocal] = useState(params.get('painel') === '1')
   const painelAberto = pathname === '/buscar' || painelLocal
   const [aviso, setAviso] = useState('')
-  const [indiceDestaque, setIndiceDestaque] = useState(0)
-  const carrosselRef = useRef(null)
   const listaRef = useRef(null)
   const relogioCarregar = useRef(null)
 
@@ -201,15 +199,6 @@ export default function Vitrine() {
     setSituacao('carregando')
     window.clearTimeout(relogioCarregar.current)
     relogioCarregar.current = window.setTimeout(() => setSituacao('pronto'), 700)
-  }
-
-  // Atualiza a bolinha do carrossel conforme a rolagem.
-  // Recebe o evento de scroll.
-  // Não devolve valor.
-  function aoRolarDestaques(evento) {
-    const largura = 314
-    const indice = Math.round(evento.currentTarget.scrollLeft / largura)
-    setIndiceDestaque(indice)
   }
 
   // Fecha o painel. Em /buscar, volta para a vitrine.
@@ -312,9 +301,6 @@ export default function Vitrine() {
             categoria={categoria}
             onCategoria={(valor) => mudarFiltro(setCategoria, valor)}
             destaques={destaques}
-            indiceDestaque={indiceDestaque}
-            carrosselRef={carrosselRef}
-            onRolarDestaques={aoRolarDestaques}
             onVerTodos={() => listaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             quantidade={perto.length}
             ordem={ordem}
@@ -405,9 +391,6 @@ function VitrineCheia({
   categoria,
   onCategoria,
   destaques,
-  indiceDestaque,
-  carrosselRef,
-  onRolarDestaques,
   onVerTodos,
   quantidade,
   ordem,
@@ -465,21 +448,7 @@ function VitrineCheia({
               <IconeSeta />
             </button>
           </div>
-          <div className="vitrine__carrossel" ref={carrosselRef} onScroll={onRolarDestaques}>
-            {destaques.map((anuncio) => (
-              <CardDestaque
-                key={anuncio.id}
-                anuncio={anuncio}
-                favorito={estaFavorito(anuncio.id)}
-                onFavoritar={onFavoritar}
-              />
-            ))}
-          </div>
-          <div className="vitrine__pontos" aria-hidden="true">
-            {destaques.map((anuncio, indice) => (
-              <span key={anuncio.id} className={indice === indiceDestaque ? 'vitrine__ponto vitrine__ponto--ativo' : 'vitrine__ponto'} />
-            ))}
-          </div>
+          <CarrosselDestaque anuncios={destaques} estaFavorito={estaFavorito} onFavoritar={onFavoritar} />
         </section>
       ) : null}
 

@@ -231,39 +231,6 @@
   height: 16px;
 }
 
-.vitrine__carrossel {
-  display: flex;
-  gap: 14px;
-  margin-right: calc(var(--lado, var(--espaco-5)) * -1);
-  margin-left: calc(var(--lado, var(--espaco-5)) * -1);
-  padding: 0 var(--lado, var(--espaco-5)) 6px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.vitrine__carrossel::-webkit-scrollbar {
-  display: none;
-}
-
-.vitrine__pontos {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-
-.vitrine__ponto {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--raio-pilula);
-  background: color-mix(in srgb, var(--cor-acao-principal) 20%, transparent);
-}
-
-.vitrine__ponto--ativo {
-  width: 20px;
-  background: var(--cor-acao-principal);
-}
-
 .vitrine__faixa {
   padding-top: 14px;
 }
@@ -311,6 +278,19 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.vitrine__lista > * {
+  animation: vitrine-subir 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.vitrine__lista > *:nth-child(2) { animation-delay: 70ms; }
+.vitrine__lista > *:nth-child(3) { animation-delay: 140ms; }
+.vitrine__lista > *:nth-child(4) { animation-delay: 210ms; }
+
+@keyframes vitrine-subir {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
 
 .vitrine__mais {
@@ -537,7 +517,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .esqueleto__foto,
-  .esqueleto__linha {
+  .esqueleto__linha,
+  .vitrine__lista > * {
     animation: none;
   }
 }
@@ -569,10 +550,10 @@
   }
 }
 
-/* Desktop: a vitrine larga. As categorias cabem na linha e os destaques viram três colunas. */
+/* Desktop: a vitrine larga. As categorias cabem na linha e os destaques deslizam. */
 @media (min-width: 900px) {
   .vitrine__apresentacao {
-    max-width: 720px;
+    max-width: 920px;
     padding-top: 28px;
   }
 
@@ -593,18 +574,6 @@
   .vitrine__local {
     justify-content: flex-start;
     gap: 16px;
-  }
-
-  .vitrine__carrossel {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-  }
-
-  .vitrine__pontos {
-    display: none;
   }
 
   .vitrine__rodape {

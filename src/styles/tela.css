@@ -23,9 +23,19 @@
   }
 }
 
-/* Desktop: sem barra de baixo, o respiro do fim da página pode ser menor. */
+/* Desktop: a coluna cresce com a janela e deixa uma folga nas laterais.
+   Não encosta na borda e também não fica um bloco estreito no meio. */
 @media (min-width: 900px) {
   .tela {
+    --lado: 32px;
+    width: min(calc(100% - 80px), 1440px);
     padding-bottom: 40px;
+  }
+}
+
+/* Telas bem largas: sobe o teto e guarda um pouco mais de respiro. */
+@media (min-width: 1500px) {
+  .tela {
+    width: min(calc(100% - 120px), 1600px);
   }
 }

@@ -56,3 +56,16 @@
     padding-left: 32px;
   }
 }
+
+/* Acompanha a largura da coluna .tela no desktop. */
+@media (min-width: 900px) {
+  .seletor-perfil {
+    width: min(calc(100% - 80px), 1440px);
+  }
+}
+
+@media (min-width: 1500px) {
+  .seletor-perfil {
+    width: min(calc(100% - 120px), 1600px);
+  }
+}
