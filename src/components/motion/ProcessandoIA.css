@@ -304,6 +304,164 @@
   opacity: 0.8;
 }
 
+/* Botão "N conversas ignoradas · Conferir", dentro do painel verde */
+.conversa__conferir {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 44px; /* alvo de toque mínimo */
+  margin-top: var(--espaco-1);
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: var(--raio-pilula);
+  background: rgb(255 255 255 / 12%);
+  color: var(--cor-texto-inverso);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.conversa__conferir:hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+.conversa__conferir span {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Conversas ignoradas (lista para conferir) ---------- */
+.ignoradas {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  border: 1px solid var(--cor-borda-padrao);
+  animation: processando-entra 300ms ease-out both;
+}
+
+.ignoradas__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.ignoradas__ajuda,
+.ignoradas__nota,
+.ignoradas__vazio {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+}
+
+.ignoradas__avisos:empty {
+  display: none;
+}
+
+.ignoradas__incluida,
+.ignoradas__erro {
+  margin: 0 0 var(--espaco-1);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ignoradas__incluida {
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-status-ativo-texto);
+  animation: bolha-chip 300ms var(--mola) both;
+}
+
+.ignoradas__erro {
+  background: var(--cor-status-recusado-fundo);
+  color: var(--cor-status-recusado-texto);
+}
+
+.ignoradas__lista {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ignoradas__item {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border-radius: 14px;
+  background: var(--cor-fundo-pagina);
+  border: 1px solid var(--cor-borda-padrao);
+}
+
+.ignoradas__texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ignoradas__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.ignoradas__motivo {
+  padding: 2px 9px;
+  border-radius: var(--raio-pilula);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--cor-status-encerrado-fundo);
+  color: var(--cor-status-encerrado-texto);
+}
+
+.ignoradas__motivo--ia {
+  background: var(--cor-status-pendente-fundo);
+  color: var(--cor-status-pendente-texto);
+}
+
+.ignoradas__botao,
+.ignoradas__mais {
+  min-height: 44px;
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-pilula);
+  border: 2px solid var(--cor-acao-principal);
+  background: transparent;
+  color: var(--cor-acao-principal);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.ignoradas__botao:hover,
+.ignoradas__mais:hover {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+/* Enquanto a IA monta o card: cinza com contorno (regra do projeto para desabilitado) */
+.ignoradas__botao:disabled {
+  border-color: var(--cor-desabilitado-borda);
+  background: var(--cor-desabilitado-fundo);
+  color: var(--cor-desabilitado-texto);
+  cursor: progress;
+}
+
+.ignoradas__mais {
+  justify-self: center;
+  border-width: 1px;
+}
+
 /* ---------- Bolha de mensagem ---------- */
 .bolha {
   position: relative;

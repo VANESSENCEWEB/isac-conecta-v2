@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useReducer, useRef } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import Botao from '../Botao.jsx'
 import BolhaMensagem from './BolhaMensagem.jsx'
 import CardMontado from './CardMontado.jsx'
+import ConversasIgnoradas from './ConversasIgnoradas.jsx'
 import ContadorAnimado from './ContadorAnimado.jsx'
 import EtapasIA from './EtapasIA.jsx'
 import RoboIA from './RoboIA.jsx'
 import usePrefereMenosMovimento from './usePrefereMenosMovimento.js'
 import {
   DURACOES, FRASES_DA_ESPERA, contadoresFinais, contadoresParciais, escolherAnimados,
-  mascararTelefone, proximoQuadro, tituloDaFase,
+  juntarIncluidos, mascararTelefone, proximoQuadro, tituloDaFase,
 } from './roteiro.js'
+import { classificarTexto } from '../../services/ia.js'
 import { formatarPreco } from '../../utils/formatarPreco.js'
 import { categorias } from '../../dados/categorias.js'
 import './ProcessandoIA.css'
@@ -23,8 +25,12 @@ import './ProcessandoIA.css'
 //     erro={mensagemDeErro}       // texto, ou null
 //     onRevisar={(r) => ...}      // vai para a Revisão com o resultado
 //     onCancelar={() => ...}
-//     onTentarDeNovo={() => ...}
+//     onTentarDeNovo={() => ...}   // também é o "Analisar de novo" do final
 //   />
+//
+// "Conferir conversas ignoradas": no final, a pessoa vê o que ficou de fora e
+// pode marcar "É anúncio". A tela chama a função de novo só com aquela mensagem
+// (aoConferirIgnorada) e o card entra na lista com a etiqueta "Você incluiu".
 //
 // Fases: esperando → (chegou a resposta) → reproduzindo → checando → pronto
 //        e "erro" a qualquer momento.
@@ -65,6 +71,8 @@ function reducer(estado, acao) {
     }
     case 'concluir':
       return { ...estado, fase: 'pronto' }
+    case 'pulo':
+      return { ...estado, pulos: estado.pulos + 1 }
     case 'erro':
       return { ...estado, fase: 'erro', quadro: null }
     default:
@@ -114,6 +122,16 @@ function fraseDoLog(fase, estado, resultado, erro) {
   return `${lidas} ${lidas === '1' ? 'mensagem lida' : 'mensagens lidas'}. Tudo pronto para você revisar.`
 }
 
+// Pede para a IA montar o card de uma mensagem que a pessoa marcou como anúncio.
+// Recebe o texto da mensagem.
+// Devolve { resultado, erro }, igual ao classificarTexto.
+function conferirComAIA(texto) {
+  return classificarTexto(texto, { forcarAnuncio: true })
+}
+
+// Estado vazio da conferência das ignoradas (para cada resposta nova, começa assim)
+const CONFERENCIA_VAZIA = { incluidos: [], incluindo: [], aberta: false, erro: '' }
+
 // -----------------------------------------------------------------------------
 // COMPONENTE
 // -----------------------------------------------------------------------------
@@ -125,6 +143,7 @@ export default function ProcessandoIA({
   onTentarDeNovo,
   maxAnimados = 4,   // quantos itens reais aparecem um por um
   ritmo = 1,         // multiplica os tempos (0.5 = duas vezes mais rápido)
+  aoConferirIgnorada = conferirComAIA, // dá para trocar (na demonstração, uma IA de mentira)
 }) {
   const parado = usePrefereMenosMovimento()
   const [estado, despachar] = useReducer(reducer, ESTADO_INICIAL)
@@ -132,7 +151,47 @@ export default function ProcessandoIA({
   const { fase, quadro } = estado
 
   const animados = useMemo(() => escolherAnimados(resultado?.itens, maxAnimados), [resultado, maxAnimados])
-  const resumo = resultado?.resumo
+
+  // Conferência das ignoradas. Fica guardada junto com a resposta a que pertence ("de"):
+  // quando chega uma resposta nova, a conferência volta a ficar vazia sozinha.
+  const [guardada, setGuardada] = useState({ de: null, ...CONFERENCIA_VAZIA })
+  const conferencia = guardada.de === resultado ? guardada : { de: resultado, ...CONFERENCIA_VAZIA }
+  const final = useMemo(() => juntarIncluidos(resultado, conferencia.incluidos), [resultado, conferencia.incluidos])
+  const resumo = final?.resumo
+
+  // Muda a conferência sem perder o que já havia (a função recebe o estado atual e devolve o novo).
+  function mudarConferencia(mudanca) {
+    setGuardada((atual) => {
+      const base = atual.de === resultado ? atual : { de: resultado, ...CONFERENCIA_VAZIA }
+      return { ...base, ...mudanca(base) }
+    })
+  }
+
+  // A pessoa tocou em "É anúncio" numa mensagem ignorada.
+  // Recebe a mensagem { indice, texto }.
+  // Não devolve valor: o card novo aparece na lista quando a IA responde.
+  async function incluirIgnorada(mensagem) {
+    mudarConferencia((c) => ({ incluindo: [...c.incluindo, mensagem.indice], erro: '' }))
+
+    const { resultado: resposta, erro: falha } = await aoConferirIgnorada(mensagem.texto)
+    const item = resposta?.itens?.[0]
+
+    if (falha || !item) {
+      mudarConferencia((c) => ({
+        incluindo: c.incluindo.filter((i) => i !== mensagem.indice),
+        erro: falha || 'Não deu para montar esse anúncio. Tente de novo.',
+      }))
+      return
+    }
+
+    // O card guarda o índice da mensagem original e a marca "Você incluiu"
+    const novo = { ...item, indice: mensagem.indice, texto_original: mensagem.texto, incluido_manual: true }
+    mudarConferencia((c) => ({
+      incluindo: c.incluindo.filter((i) => i !== mensagem.indice),
+      incluidos: [...c.incluidos, novo],
+    }))
+    despachar({ tipo: 'pulo' }) // o robô comemora com um pulinho
+  }
 
   // 1. A resposta chegou, deu erro ou recomeçou (tentar de novo)
   useEffect(() => {
@@ -185,8 +244,11 @@ export default function ProcessandoIA({
       ? contadoresParciais(resumo, animados, cardsNascidos)
       : { lidas: null, anuncios: null, paraRevisar: null } // esperando ou erro: ainda não sabemos
 
-  // Cards: o mais novo em cima durante a reprodução; no fim, todos na ordem da conversa
-  const cards = fase === 'pronto' ? (resultado?.itens ?? []) : animados.slice(0, cardsNascidos).reverse()
+  // Cards: o mais novo em cima durante a reprodução; no fim, os incluídos à mão
+  // primeiro (para a pessoa ver que entraram) e depois os outros, na ordem da conversa
+  const cards = fase === 'pronto'
+    ? [...conferencia.incluidos.slice().reverse(), ...(resultado?.itens ?? [])]
+    : animados.slice(0, cardsNascidos).reverse()
   const cardsVisiveis = cards.slice(0, MAXIMO_NA_LISTA_FINAL)
   const cardsEscondidos = cards.length - cardsVisiveis.length
 
@@ -203,6 +265,8 @@ export default function ProcessandoIA({
   const totalAnuncios = resumo?.anuncios ?? 0
   const repetidos = (resultado?.itens ?? []).filter((item) => item.repetido_na_conversa).length
   const mostrarPainel = fase !== 'erro' // no erro, só a mensagem e os botões (sem painel vazio)
+  // Só dá para conferir se a função mandou a lista (versões antigas mandavam só o número)
+  const podeConferir = fase === 'pronto' && Array.isArray(resultado?.ignoradas) && (resumo?.ignoradas ?? 0) + conferencia.incluidos.length > 0
 
   return (
     <section className={`processando processando--${fase}`} aria-labelledby="processando-titulo">
@@ -297,13 +361,37 @@ export default function ProcessandoIA({
               )
             })}
 
-            {fase === 'pronto' && (resumo?.ignoradas ?? 0) > 0 ? (
+            {fase === 'pronto' && !podeConferir && (resumo?.ignoradas ?? 0) > 0 ? (
               <p className="conversa__ignoradas">
                 {resumo.ignoradas === 1 ? '1 conversa comum ignorada' : `${resumo.ignoradas.toLocaleString('pt-BR')} conversas comuns ignoradas`}
               </p>
             ) : null}
+
+            {podeConferir ? (
+              <button
+                type="button"
+                className="conversa__conferir"
+                aria-expanded={conferencia.aberta}
+                aria-controls="conversas-ignoradas"
+                onClick={() => mudarConferencia((c) => ({ aberta: !c.aberta }))}
+              >
+                {resumo.ignoradas === 1 ? '1 conversa ignorada' : `${resumo.ignoradas.toLocaleString('pt-BR')} conversas ignoradas`}
+                <span>{conferencia.aberta ? 'Fechar' : 'Conferir'}</span>
+              </button>
+            ) : null}
           </div>
         </div>
+
+        {podeConferir && conferencia.aberta ? (
+          <ConversasIgnoradas
+            ignoradas={final.ignoradas ?? []}
+            total={resumo.ignoradas}
+            incluindo={conferencia.incluindo}
+            incluidas={conferencia.incluidos}
+            erro={conferencia.erro}
+            onIncluir={incluirIgnorada}
+          />
+        ) : null}
         </>
         ) : null}
       </div>
@@ -357,7 +445,7 @@ export default function ProcessandoIA({
         {/* ---------------- AÇÕES ---------------- */}
         <div className="processando__acoes" ref={refAcoes}>
           {fase === 'pronto' && totalAnuncios > 0 ? (
-            <Botao tipo="primario" icone onClick={() => onRevisar?.(resultado)}>
+            <Botao tipo="primario" icone onClick={() => onRevisar?.(final)}>
               {totalAnuncios === 1 ? 'Revisar 1 anúncio' : `Revisar ${totalAnuncios} anúncios`}
             </Botao>
           ) : null}
@@ -371,6 +459,12 @@ export default function ProcessandoIA({
           ) : (
             <Botao tipo="secundario" onClick={() => onCancelar?.()}>Cancelar</Botao>
           )}
+
+          {fase === 'pronto' ? (
+            <button type="button" className="processando__pular" onClick={() => onTentarDeNovo?.()}>
+              {resultado?.fonte === 'local' ? 'Tentar de novo com a IA' : 'Analisar de novo'}
+            </button>
+          ) : null}
 
           {fase === 'reproduzindo' || fase === 'checando' ? (
             <button type="button" className="processando__pular" onClick={() => despachar({ tipo: 'concluir' })}>

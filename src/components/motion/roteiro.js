@@ -125,6 +125,10 @@ export function etiquetaDoItem(item) {
     return { texto: proibido ? 'Item proibido' : 'Possível golpe', tipo: 'alerta' }
   }
 
+  if (item.incluido_manual) {
+    return { texto: 'Você incluiu', tipo: 'confira' }
+  }
+
   if (item.repetido_na_conversa) {
     return { texto: 'Repetido · agrupado', tipo: 'repetido' }
   }
@@ -199,4 +203,33 @@ export function separarTrechos(texto, preco) {
   }
 
   return pedacos.filter((pedaco) => pedaco.texto !== '')
+}
+
+// Junta à resposta da IA os anúncios que a pessoa incluiu à mão ("É anúncio").
+// Recebe a resposta original e a lista de itens incluídos.
+// Devolve uma resposta nova (a original não muda): itens somados, ignoradas sem
+// as que foram incluídas e o resumo com os números certos.
+export function juntarIncluidos(resultado, incluidos) {
+  if (!resultado) {
+    return resultado
+  }
+
+  if (!incluidos?.length) {
+    return resultado
+  }
+
+  const indicesIncluidos = new Set(incluidos.map((item) => item.indice))
+  const resumo = resultado.resumo ?? {}
+
+  return {
+    ...resultado,
+    itens: [...(resultado.itens ?? []), ...incluidos],
+    ignoradas: (resultado.ignoradas ?? []).filter((mensagem) => !indicesIncluidos.has(mensagem.indice)),
+    resumo: {
+      ...resumo,
+      anuncios: (resumo.anuncios ?? 0) + incluidos.length,
+      para_revisar: (resumo.para_revisar ?? 0) + incluidos.filter((item) => item.alerta).length,
+      ignoradas: Math.max(0, (resumo.ignoradas ?? 0) - incluidos.length),
+    },
+  }
 }

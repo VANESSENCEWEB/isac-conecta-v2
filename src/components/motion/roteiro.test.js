@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  contadoresParciais, escolherAnimados, etiquetaDoItem, mascararTelefone,
+  contadoresParciais, escolherAnimados, etiquetaDoItem, juntarIncluidos, mascararTelefone,
   mascararTelefonesNoTexto, proximoQuadro, separarTrechos, tituloDaFase,
 } from './roteiro.js'
 
@@ -53,4 +53,19 @@ test('destaca o preço e o contato dentro da mensagem, sem pegar outros números
   const trechos = separarTrechos('Vendo fogão 4 bocas 250 zap 81 99900-••••', 250)
   assert.deepEqual(trechos.filter((t) => t.tipo).map((t) => [t.tipo, t.texto.trim()]), [['preco', '250'], ['contato', '81 99900-••••']])
   assert.ok(!trechos.some((t) => t.tipo === 'preco' && t.texto.includes('4')), '"4 bocas" não é preço')
+})
+
+test('"É anúncio": o item incluído entra na lista, sai das ignoradas e muda os números', () => {
+  const resultado = {
+    resumo: { mensagens_lidas: 3, anuncios: 1, para_revisar: 0, ignoradas: 2 },
+    itens: [{ indice: 0, titulo: 'Fogão' }],
+    ignoradas: [{ indice: 1, texto: 'sofá', motivo: 'conversa' }, { indice: 2, texto: 'bom dia', motivo: 'conversa' }],
+  }
+  const final = juntarIncluidos(resultado, [{ indice: 1, titulo: 'Sofá', incluido_manual: true }])
+  assert.equal(final.itens.length, 2)
+  assert.deepEqual(final.ignoradas.map((m) => m.indice), [2])
+  assert.equal(final.resumo.anuncios, 2)
+  assert.equal(final.resumo.ignoradas, 1)
+  assert.equal(resultado.itens.length, 1, 'a resposta original não pode mudar')
+  assert.equal(etiquetaDoItem(final.itens[1]).texto, 'Você incluiu')
 })
