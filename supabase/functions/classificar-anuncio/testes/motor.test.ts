@@ -211,3 +211,43 @@ test('PRIVACIDADE: conversa comum nem é enviada para a IA', async () => {
   await processarTexto(CONVERSA, config)
   assert.ok(!pedidos.join(' ').includes('cachorro caramelo'))
 })
+
+
+// -----------------------------------------------------------------------------
+// 6. CONVERSAS IGNORADAS E O MODO "É ANÚNCIO"
+// -----------------------------------------------------------------------------
+test('ignoradas: a resposta traz o que ficou de fora, com o motivo e sem o nome', async () => {
+  const resultado = await processarTexto(CONVERSA, null)
+  assert.equal(resultado.ignoradas.length, 1)
+  assert.equal(resultado.ignoradas[0].motivo, 'conversa')
+  assert.ok(resultado.ignoradas[0].texto.includes('cachorro caramelo'))
+  assert.ok(!JSON.stringify(resultado.ignoradas).includes('Maria da Silva'), 'o nome não pode voltar')
+})
+
+test('ignoradas: quando a IA lê e diz que não é anúncio, o motivo é "ia"', async () => {
+  const { config } = iaFalsa({ conteudo: JSON.stringify({ itens: [
+    { indice: 1, eh_anuncio: false },
+    { indice: 2, eh_anuncio: true, categoria: 'produtos', titulo: 'iPhone 15', preco: 900, tipo_preco: 'valor', confianca: 0.9 },
+  ] }) })
+  const resultado = await processarTexto(CONVERSA, config)
+  const fogao = resultado.ignoradas.find((ignorada) => ignorada.indice === 1)
+  assert.equal(fogao?.motivo, 'ia')
+})
+
+test('"é anúncio": uma mensagem que o pré-filtro ignoraria vira card, mesmo sem a IA', async () => {
+  const texto = 'tenho um sofá pra passar adiante\nquem quiser chama'
+  const resultado = await processarTexto(texto, null, [], { forcarAnuncio: true })
+  assert.equal(resultado.itens.length, 1, 'vira exatamente um card')
+  assert.equal(resultado.resumo.mensagens_lidas, 1, 'as duas linhas são uma mensagem só')
+  assert.ok(resultado.itens[0].confianca <= 0.4, 'confiança baixa: a Revisão pede para conferir')
+})
+
+test('"é anúncio": com a IA, ela é chamada mesmo para mensagem que o pré-filtro barraria', async () => {
+  const { config, pedidos } = iaFalsa({ conteudo: JSON.stringify({ itens: [
+    { indice: 0, eh_anuncio: true, categoria: 'produtos', titulo: 'Sofá para doação', preco: 0, tipo_preco: 'gratis', confianca: 0.8 },
+  ] }) })
+  const resultado = await processarTexto('tenho um sofá pra passar adiante', config, [], { forcarAnuncio: true })
+  assert.equal(pedidos.length, 1)
+  assert.equal(resultado.itens[0].titulo, 'Sofá para doação')
+  assert.equal(resultado.fonte, 'ia')
+})

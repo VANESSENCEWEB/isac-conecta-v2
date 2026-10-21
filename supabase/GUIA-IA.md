@@ -27,7 +27,7 @@ texto ─▶ 1. separar mensagens (tira o nome de quem escreveu)
 | `chamar-ia.ts` | Fala com a IA no "formato OpenAI" (Groq, OpenRouter, OpenAI...) |
 | `validar.ts` | Confere o que a IA devolveu |
 | `duplicados.ts` | Junta os anúncios repetidos |
-| `testes/motor.test.ts` | 35 testes automáticos (sem internet: uma "IA falsa" responde) |
+| `testes/motor.test.ts` | 39 testes automáticos (sem internet: uma "IA falsa" responde) |
 | `testes/avaliar-ia.ts` | Mede a IA de verdade nos 20 exemplos (meta: 85% na categoria) |
 
 ## Por que a Groq (decisão D14)
@@ -61,7 +61,7 @@ Depois disso, ela aparece em **Edge Functions** no painel.
 ```bash
 node --test --experimental-strip-types "supabase/functions/classificar-anuncio/testes/*.test.ts"
 ```
-Devem aparecer **35 pass, 0 fail**.
+Devem aparecer **39 pass, 0 fail**.
 
 **A IA de verdade nos 20 exemplos** (a chave fica só no terminal):
 ```bash
@@ -96,9 +96,16 @@ export async function classificarTexto(texto) {
       "grupo_duplicado": null, "repetido_na_conversa": false, "ja_publicado_id": null,
       "texto_original": "Vendo fogão 4 bocas seminovo 250 zap..."
     }
+  ],
+  "ignoradas": [
+    { "indice": 0, "texto": "Bom dia, grupo! Alguém viu um cachorro?", "motivo": "conversa" }
   ]
 }
 ```
+
+- **`ignoradas`**: as mensagens que não viraram anúncio (até 300), sem o nome de quem escreveu. `motivo: "conversa"` = o pré-filtro viu que é conversa comum; `"ia"` = a IA leu e achou que não é anúncio. A tela mostra em "Conferir conversas ignoradas".
+
+**Modo "É anúncio"**: quando a pessoa marca uma mensagem ignorada, o front chama de novo com `{ texto, forcar_anuncio: true }`. A função trata o texto inteiro como **um** anúncio, chama a IA e devolve **um** item. Se nem a IA achar anúncio, devolve o rascunho das regras com confiança baixa ("confira tudo").
 
 - **`resumo`** alimenta os contadores da tela Processando (lidas, anúncios, para revisar).
 - **`alerta`** preenchido → card com a etiqueta vermelha "Possível golpe".
