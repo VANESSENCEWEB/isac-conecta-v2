@@ -36,6 +36,8 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | 7m | Tela Processando com o robô e o motion + `services/ia.js` | Claude | `claude/motion-processando` | Pronta · Vanessa testa em `/demo-motion.html` |
 | 7b | Telas Entrada, Revisão e Confirmação, e ligar a Processando na rota `/publicar` | Cursor | `cursor/etapa-7b-publicar-dfd0` | No `main` |
 | 9c | Convites (D15): banco `005_convites.sql` e o modo convites da IA | Claude | `claude/convites` | Pronta · Vanessa roda a 005 e os testes |
+| 7c | Só o que é meu (D16): `src/utils/conversaWhatsApp.js`, migration 006 e erros claros em `src/services/ia.js` | Claude | `claude/so-o-que-e-meu` | Pronta · Vanessa roda a 006 |
+| 7d | Tela "Qual desses é você?" e WhatsApp travado na Revisão | Cursor | (depois da 7b e da 7c) | Aguardando |
 | 9d | Telas dos convites: Importar o grupo, Fila de convites e `/convite/:codigo` | Cursor | (depois da 9) | Aguardando |
 
 ## Combinados entre as frentes

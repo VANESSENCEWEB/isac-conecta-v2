@@ -1,0 +1,72 @@
+// Testes de src/utils/conversaWhatsApp.js
+// Como rodar: node --test src/utils/conversaWhatsApp.test.js
+// Nomes e telefones FICTÍCIOS, no formato real do .txt do iPhone e do Android.
+
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  filtrarPorAutor,
+  listarAutores,
+  nomeParaMostrar,
+  pareceConversaDoWhatsApp,
+} from './conversaWhatsApp.js'
+
+const IPHONE = [
+  '[21/10/2026, 14:23:59] Grupo do Bairro: ‎As mensagens temporárias foram ativadas.',
+  '[21/10/2026, 14:23:59] Grupo do Bairro: ‎Você entrou usando o link do grupo',
+  '‎[21/10/2026, 14:28:01] Fulano.: 🔥 PROMOÇÃO 🔥',
+  '',
+  'Bolo de pote 8 reais ‎<anexado: 0001-PHOTO.jpg>',
+  '[21/10/2026, 14:33:48] ~ Vanessa: Vendo pipoqueira elétrica R$ 165',
+  '[21/10/2026, 14:40:00] ~ Beltrana 🌸: bom dia',
+  '[21/10/2026, 14:52:11] ~ Sicrano: ‎~ Sicrano entrou usando o link do grupo',
+  '[21/10/2026, 15:00:00] ~ Vanessa: Faço unha em domicílio',
+  'chama no 81 99999-0000',
+].join('\n')
+
+const ANDROID = [
+  '20/10/2026 08:00 - As mensagens e as chamadas são protegidas com a criptografia de ponta a ponta.',
+  '20/10/2026 08:14 - Jéssica: Vendo fogão 4 bocas 250',
+  '20/10/2026 08:20 - +55 81 97777-0000: Faço frete',
+  '20/10/2026 09:00 - Jéssica: fogão ainda disponível',
+].join('\n')
+
+test('reconhece o .txt do WhatsApp e não confunde com texto colado', () => {
+  assert.equal(pareceConversaDoWhatsApp(IPHONE), true)
+  assert.equal(pareceConversaDoWhatsApp(ANDROID), true)
+  assert.equal(pareceConversaDoWhatsApp('Vendo fogão 4 bocas 250 zap 81 99900-1001'), false)
+})
+
+test('lista quem escreveu, de quem mais escreveu para quem menos, sem os avisos', () => {
+  const autores = listarAutores(IPHONE)
+  assert.deepEqual(
+    autores.map((autor) => [autor.nomeParaMostrar, autor.mensagens]),
+    [['Vanessa', 2], ['Beltrana 🌸', 1], ['Fulano.', 1]],
+  )
+  assert.ok(!autores.some((autor) => /Grupo do Bairro|Sicrano/.test(autor.nome)), 'avisos não são autores')
+})
+
+test('Android: o telefone aparece como nome de quem não está nos contatos', () => {
+  const autores = listarAutores(ANDROID)
+  assert.deepEqual(autores.map((autor) => autor.nome), ['Jéssica', '+55 81 97777-0000'])
+})
+
+test('filtra só as mensagens da pessoa escolhida, com as linhas de continuação', () => {
+  const minhas = filtrarPorAutor(IPHONE, '~ Vanessa')
+  assert.equal(
+    minhas,
+    '[21/10/2026, 14:33:48] ~ Vanessa: Vendo pipoqueira elétrica R$ 165\n' +
+      '[21/10/2026, 15:00:00] ~ Vanessa: Faço unha em domicílio\nchama no 81 99999-0000',
+  )
+  assert.ok(!/Fulano|Beltrana|bolo/i.test(minhas), 'nada dos outros sai do aparelho')
+})
+
+test('mensagem de várias linhas fica inteira, e quem não existe devolve vazio', () => {
+  assert.match(filtrarPorAutor(IPHONE, 'Fulano.'), /PROMOÇÃO[\s\S]*Bolo de pote/)
+  assert.equal(filtrarPorAutor(IPHONE, 'Ninguém'), '')
+})
+
+test('nome bonito: sem o "~ " e sem caracteres invisíveis', () => {
+  assert.equal(nomeParaMostrar('~ Marcone 🙏'), 'Marcone 🙏')
+  assert.equal(nomeParaMostrar('⁨Ana⁩'), 'Ana')
+})
