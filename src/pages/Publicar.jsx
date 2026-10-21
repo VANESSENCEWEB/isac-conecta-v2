@@ -42,7 +42,7 @@ function arquivoTxt(arquivo) {
 // Devolve o passo atual, dentro da casca com cabeçalho e barra.
 export default function Publicar() {
   const { bairro } = useSessao()
-  const exemploAberto = useRef(false)
+  const exemploAplicado = useRef(false)
   const [passo, setPasso] = useState('entrada')
   const [texto, setTexto] = useState('')
   const [origem, setOrigem] = useState('colado')
@@ -69,7 +69,7 @@ export default function Publicar() {
   // No npm run dev, /publicar?exemplo=1 abre a revisão com a resposta de demonstração.
   // Não chama a IA. Some no build de produção.
   useEffect(() => {
-    if (!import.meta.env.DEV || exemploAberto.current) {
+    if (!import.meta.env.DEV || exemploAplicado.current) {
       return undefined
     }
 
@@ -77,7 +77,8 @@ export default function Publicar() {
       return undefined
     }
 
-    exemploAberto.current = true
+    // O modo estrito do React liga e desliga o efeito uma vez.
+    // A marca só fica verdadeira depois que a resposta chega, senão a revisão não abre.
     let viva = true
 
     import('../components/motion/demo/respostaDeExemplo.js').then((modulo) => {
@@ -85,6 +86,7 @@ export default function Publicar() {
         return
       }
 
+      exemploAplicado.current = true
       setRascunhos(montarRascunhos(modulo.RESPOSTA_DE_EXEMPLO.itens, bairro))
       setFonte(modulo.RESPOSTA_DE_EXEMPLO.fonte || 'ia')
       setPasso('revisao')
