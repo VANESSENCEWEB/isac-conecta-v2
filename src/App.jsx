@@ -4,7 +4,10 @@ import { ProvedorSessao } from './contexto/Sessao.jsx'
 import RotaProtegida, { RotaSoVisitante } from './components/RotaProtegida.jsx'
 import SeletorPerfil from './components/SeletorPerfil.jsx'
 import Componentes from './pages/Componentes.jsx'
+import Cadastro from './pages/Cadastro.jsx'
 import Detalhe from './pages/Detalhe.jsx'
+import Entrar from './pages/Entrar.jsx'
+import Perfil from './pages/Perfil.jsx'
 import Regras from './pages/Regras.jsx'
 import TelaEtapa from './pages/TelaEtapa.jsx'
 import Vitrine from './pages/Vitrine.jsx'
@@ -16,13 +19,13 @@ const QUEM_ANUNCIA = ['morador', 'comercio']
 
 // Liga as rotas do documento de arquitetura.
 // Não recebe propriedades.
-// Devolve o roteador, a sessão de teste e a faixa para trocar o perfil.
+// Devolve o roteador e, no desenvolvimento, a faixa para simular o perfil.
 export default function App() {
   return (
     <BrowserRouter>
       <ProvedorSessao>
         <ProvedorFavoritos>
-          <SeletorPerfil />
+          {import.meta.env.DEV ? <SeletorPerfil /> : null}
           <Routes>
             <Route path="/" element={<Vitrine />} />
             <Route path="/buscar" element={<Vitrine />} />
@@ -33,11 +36,7 @@ export default function App() {
               path="/entrar"
               element={
                 <RotaSoVisitante>
-                  <TelaEtapa
-                    titulo="Entrar"
-                    etapa="5"
-                    texto="O formulário de telefone e senha entra na etapa 5. Por enquanto, use a faixa Perfil de teste."
-                  />
+                  <Entrar />
                 </RotaSoVisitante>
               }
             />
@@ -45,12 +44,7 @@ export default function App() {
               path="/cadastro"
               element={
                 <RotaSoVisitante>
-                  <TelaEtapa
-                    titulo="Criar conta"
-                    etapa="5"
-                    texto="O cadastro com nome, telefone, bairro e senha entra na etapa 5."
-                    aviso={AVISO_RESPONSABILIDADE}
-                  />
+                  <Cadastro />
                 </RotaSoVisitante>
               }
             />
@@ -123,11 +117,7 @@ export default function App() {
               path="/perfil"
               element={
                 <RotaProtegida>
-                  <TelaEtapa
-                    titulo="Perfil"
-                    etapa="8"
-                    texto="Sair e excluir a conta entram na etapa 8. O papel de verdade virá de perfis_privados.papel."
-                  />
+                  <Perfil />
                 </RotaProtegida>
               }
             />

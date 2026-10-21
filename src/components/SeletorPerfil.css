@@ -19,6 +19,12 @@
   text-transform: uppercase;
 }
 
+.seletor-perfil__nota {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .seletor-perfil div {
   display: flex;
   flex-wrap: wrap;

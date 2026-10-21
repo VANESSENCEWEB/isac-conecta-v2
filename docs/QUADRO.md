@@ -28,15 +28,15 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 |---|---|---|---|---|
 | 0 e 1 | Preparação e base visual | Cursor | `cursor/etapa-0-preparacao-0eac` | No `main` |
 | 2 | Vitrine e Detalhe com dados falsos | Cursor | `cursor/etapa-2-vitrine-dados-falsos-0eac` | No `main` |
-| 3 | Rotas e perfis | Cursor | `cursor/etapa-3-rotas-e-perfis` | Pronta · aguardando entrar no `main` |
+| 3 | Rotas e perfis | Cursor | `cursor/etapa-3-rotas-e-perfis` | No `main` |
 | 4 | Banco: tabelas, RLS, seed e testes | Claude | `claude/etapa-4-banco` | No `main` |
-| 5 | Cadastro e login | Cursor | (depois da 3 e da 4) | Aguardando |
+| 5 | Cadastro e login | Cursor | `cursor/etapa-5-cadastro-e-login` | Pronta · aguardando entrar no `main` |
 | 7a | Motor de IA: Edge Function `classificar-anuncio` | Claude | `claude/etapa-7-motor-ia` | Pronta · Vanessa cria a chave e publica |
 | 7b | Telas Entrada, Processando (motion), Revisão e Confirmação | Combinar | (depois da 5) | Aguardando |
 
 ## Combinados entre as frentes
 
-- **Cadastro (Etapa 5):** o `signUp` manda `nome`, `bairro`, `aceitou_termos: true` e `versao_termos: '1.0'` em `options.data`. O telefone vai só no e-mail técnico `TELEFONE@tel.isacconecta.app`. Exemplo em [supabase/GUIA-BANCO.md](../supabase/GUIA-BANCO.md).
+- **Cadastro (Etapa 5):** o `signUp` manda `nome`, `bairro`, `aceitou_termos: true` e `versao_termos: '1.0'` em `options.data`. O telefone vai só no e-mail técnico `TELEFONE@tel.isacconecta.app`. Quem fala com o Supabase é `src/services/auth.js`. Exemplo em [supabase/GUIA-BANCO.md](../supabase/GUIA-BANCO.md).
 - **Papel de quem está logado:** vem de `perfis_privados.papel` (não de `perfis`).
 - **Vitrine real (Etapa 6):** "Em destaque" = `anuncios.destaque_ate > agora`. O apelido e o selo vêm de `perfis(nome, verificado)`.
 - **Motion:** os componentes animados ficam em `src/components/motion/`. A tela só importa e usa.

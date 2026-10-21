@@ -1,0 +1,246 @@
+.conta {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.conta__faixa {
+  padding: 28px var(--lado, var(--espaco-5)) 52px;
+  margin-bottom: -28px;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.conta__olho {
+  margin: 0 0 8px;
+  color: var(--cor-destaque-selo);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.conta__faixa h1,
+.perfil h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 36px;
+  letter-spacing: -0.6px;
+}
+
+.conta__resumo {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.conta__formulario,
+.perfil {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px var(--lado, var(--espaco-5)) 32px;
+}
+
+.conta__formulario {
+  border-radius: 28px 28px 0 0;
+  background: var(--cor-fundo-pagina);
+}
+
+.perfil {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo label,
+.campo__rotulo,
+.perfil__dado span {
+  color: var(--cor-texto-principal);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.campo input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  font-size: 16px;
+}
+
+.campo input:focus-visible,
+.conta__aceite input:focus-visible,
+.campo__olho:focus-visible,
+.conta__linha button:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.campo__ajuda,
+.perfil__dado,
+.conta__troca,
+.conta__lembrete {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.perfil__dado strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--cor-texto-principal);
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.campo__senha {
+  position: relative;
+}
+
+.campo__senha input {
+  padding-right: 56px;
+}
+
+.campo__olho {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+}
+
+.campo__olho svg {
+  width: 22px;
+  height: 22px;
+}
+
+.campo__telefone {
+  display: flex;
+  gap: 8px;
+}
+
+.campo--ddd {
+  width: 84px;
+  flex: 0 0 84px;
+}
+
+.campo--numero {
+  flex: 1;
+  min-width: 0;
+}
+
+.conta__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.conta__linha span {
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+}
+
+.conta__linha button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-link);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.conta__nota,
+.conta__responsabilidade {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--cor-alerta-seguranca-borda);
+  border-radius: 20px;
+  background: var(--cor-alerta-seguranca-fundo);
+  color: var(--cor-alerta-seguranca-texto);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.conta__nota strong,
+.conta__responsabilidade strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--cor-acao-principal);
+}
+
+.conta__nota svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  color: var(--cor-acao-principal);
+}
+
+.conta__aceite {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--cor-texto-principal);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.conta__aceite input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex: 0 0 auto;
+  accent-color: var(--cor-acao-principal);
+}
+
+.conta__aceite a,
+.conta__troca a,
+.perfil a {
+  color: var(--cor-texto-link);
+  font-weight: 700;
+}
+
+.conta__troca {
+  font-size: 15px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.conta .botao:disabled,
+.perfil .botao:disabled {
+  background: var(--cor-desabilitado-fundo);
+  color: var(--cor-desabilitado-texto);
+  border: 2px solid var(--cor-desabilitado-borda);
+  opacity: 1;
+  box-shadow: none;
+}
+
+.aguardando-conta {
+  padding: 32px var(--lado, var(--espaco-5));
+  color: var(--cor-texto-secundario);
+}
