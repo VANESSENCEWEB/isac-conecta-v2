@@ -1,12 +1,25 @@
 import { useNavigate } from 'react-router-dom'
 import Botao from '../components/Botao.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
-import { IconeCoracao, IconeLista, IconeMais } from '../components/Icones.jsx'
+import { IconeCoracao, IconeMais } from '../components/Icones.jsx'
 import './EntreParaPublicar.css'
+
+// Prancheta do benefício "acompanhar", no mesmo traço dos outros ícones.
+// Não recebe argumentos.
+// Devolve o desenho, sem texto para o leitor de tela.
+function IconePrancheta() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="4.5" y="3.5" width="11" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M8 3.2h4.2v2.2H8V3.2Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M7.5 9.2h5M7.5 12.2h3.2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
 
 const BENEFICIOS = [
   { texto: 'Publique produtos e serviços', classe: 'coral', Icone: IconeMais },
-  { texto: 'Acompanhe seus anúncios', classe: 'teal', Icone: IconeLista },
+  { texto: 'Acompanhe seus anúncios', classe: 'teal', Icone: IconePrancheta },
   { texto: 'Salve o que gostar no bairro', classe: 'roxo', Icone: IconeCoracao },
 ]
 
