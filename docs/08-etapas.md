@@ -157,6 +157,7 @@
 - [ ] Área do comércio, Contratar destaque (Pix **simulado**, selo "Ambiente de teste"), Em análise / Ativado com comprovante, Status e Renovar
 - [ ] Pedir selo e Acompanhar o selo; aprovação na tela Pedidos de selo do moderador
 - [ ] Card e Detalhe com o selo "Destaque" e "Verificado"
+- [ ] **Melhorar com IA** (D17, só Plano Comércio): a IA sugere título, descrição e o que falta; a pessoa vê o antes e o depois e escolhe o que aceita
 
 ## Etapa 11 · Painel de impacto (nível 2)
 - [ ] Uma *view* SQL com os números somados
