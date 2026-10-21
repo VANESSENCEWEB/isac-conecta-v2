@@ -784,6 +784,21 @@
   width: 100%;
 }
 
+/* Pronto: o botão "Revisar e publicar" fica grudado no pé da tela, acima da
+   barra de baixo (72px de altura + 16px de margem), para ninguém precisar
+   rolar a lista inteira para achar o próximo passo. */
+.processando__publicar {
+  position: sticky;
+  z-index: 4;
+  bottom: calc(88px + var(--espaco-3));
+  border-radius: var(--raio-pilula);
+  box-shadow: var(--sombra-nav);
+}
+
+.processando__publicar .botao {
+  width: 100%;
+}
+
 .processando__pular {
   justify-self: center;
   min-height: 44px; /* alvo de toque mínimo */
@@ -836,6 +851,17 @@
   }
 
   .processando__acoes .botao {
+    width: auto;
+  }
+
+  /* No computador não há barra de baixo */
+  .processando__publicar {
+    grid-column: 2; /* embaixo da coluna dos cards */
+    bottom: var(--espaco-4);
+    justify-self: start;
+  }
+
+  .processando__publicar .botao {
     width: auto;
   }
 }

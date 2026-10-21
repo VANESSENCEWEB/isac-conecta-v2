@@ -1,0 +1,134 @@
+import { useRef } from 'react'
+import Alerta from '../../components/Alerta.jsx'
+import Botao from '../../components/Botao.jsx'
+import { LIMITE_DE_CARACTERES } from '../../services/ia.js'
+import { AvisoProibido, AvisoResponsabilidade } from './AvisosPublicar.jsx'
+import PassosPublicar from './PassosPublicar.jsx'
+
+// Primeiro passo: colar a mensagem ou importar o .txt do WhatsApp.
+// Recebe o texto, o que fazer ao digitar, o aviso de corte, o nome do arquivo,
+// a leitura do arquivo, a remoção do arquivo, o erro e o clique em analisar.
+// Devolve o campo, o botão de importar e o botão Processar com IA.
+export default function EntradaPublicar({
+  texto,
+  onTexto,
+  avisoCorte,
+  nomeArquivo,
+  onArquivo,
+  onTirarArquivo,
+  erro,
+  onAnalisar,
+}) {
+  const refArquivo = useRef(null)
+  const podeAnalisar = texto.trim().length >= 5
+
+  // Abre o seletor de arquivo do aparelho.
+  // Não recebe argumentos.
+  // Não devolve valor.
+  function escolherArquivo() {
+    refArquivo.current?.click()
+  }
+
+  // Lê o arquivo escolhido e entrega para a página.
+  // Recebe a mudança do input.
+  // Não devolve valor. Limpa o input para o mesmo arquivo poder entrar de novo.
+  function aoEscolher(evento) {
+    const arquivo = evento.target.files?.[0]
+    evento.target.value = ''
+
+    if (arquivo) {
+      onArquivo(arquivo)
+    }
+  }
+
+  return (
+    <section className="publicar__bloco">
+      <PassosPublicar atual="entrada" titulo="Publicar anúncio" />
+
+      <header className="publicar__intro">
+        <h1>Como você quer publicar?</h1>
+        <p>A IA lê o texto do jeito que está no grupo e monta o anúncio para você conferir.</p>
+      </header>
+
+      <div className="campo">
+        <label htmlFor="texto-anuncio">Cole a mensagem ou a conversa</label>
+        <textarea
+          id="texto-anuncio"
+          value={texto}
+          placeholder="Cole aqui, do jeito que está no WhatsApp: o que é, o preço, o bairro e o contato."
+          onChange={(evento) => onTexto(evento.target.value)}
+        />
+        <p className="campo__ajuda">
+          {texto.length.toLocaleString('pt-BR')} / {LIMITE_DE_CARACTERES.toLocaleString('pt-BR')} caracteres
+        </p>
+      </div>
+
+      <div className="publicar__importar">
+        <input
+          ref={refArquivo}
+          className="publicar__arquivo"
+          type="file"
+          accept=".txt"
+          aria-label="Arquivo .txt da conversa"
+          onChange={aoEscolher}
+        />
+        <Botao tipo="secundario" className="botao--largo" onClick={escolherArquivo}>
+          Importar conversa (.txt)
+        </Botao>
+      </div>
+
+      {nomeArquivo ? (
+        <div className="publicar__arquivo-escolhido">
+          <p>
+            <strong>{nomeArquivo}</strong>
+            <span>Texto carregado no campo acima. Você pode editar antes de analisar.</span>
+          </p>
+          <button type="button" onClick={onTirarArquivo} aria-label="Tirar o arquivo importado">
+            ×
+          </button>
+        </div>
+      ) : null}
+
+      {avisoCorte ? (
+        <Alerta tipo="atencao" titulo="O texto foi cortado">
+          {avisoCorte}
+        </Alerta>
+      ) : null}
+
+      {erro ? (
+        <Alerta tipo="erro" titulo="Não deu para continuar">
+          {erro}
+        </Alerta>
+      ) : null}
+
+      <p className="publicar__privacidade">
+        Nomes e telefones de quem não anunciou são descartados antes de ir para a IA. Só os anúncios ficam salvos.
+      </p>
+
+      <details className="publicar__exportar">
+        <summary>Como exportar a conversa do WhatsApp</summary>
+        <ol>
+          <li>Abra o grupo no WhatsApp.</li>
+          <li>Toque no nome do grupo e depois em Exportar conversa.</li>
+          <li>Escolha sem mídia. O arquivo chega como .txt.</li>
+          <li>Volte aqui e toque em Importar conversa (.txt).</li>
+        </ol>
+      </details>
+
+      <AvisoResponsabilidade />
+      <AvisoProibido />
+
+      <div className="publicar__acao">
+        <Botao
+          tipo="primario"
+          icone
+          className="botao--largo"
+          desabilitado={!podeAnalisar}
+          onClick={onAnalisar}
+        >
+          Processar com IA
+        </Botao>
+      </div>
+    </section>
+  )
+}

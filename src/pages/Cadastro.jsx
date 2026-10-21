@@ -4,38 +4,48 @@ import Alerta from '../components/Alerta.jsx'
 import Botao from '../components/Botao.jsx'
 import { Campo, CampoSenha } from '../components/Campo.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
-import { cadastrar, senhaValida, telefoneValido } from '../services/auth.js'
+import { IconeCadeado } from '../components/Icones.jsx'
+import { cadastrar } from '../services/auth.js'
+import {
+  cadastroEstaValido,
+  digitosDoTelefone,
+  erroDaConfirmacao,
+  erroDoBairro,
+  erroDoNome,
+  erroDoTelefone,
+  formatarNome,
+  limparNome,
+  mascararTelefone,
+  regrasDaSenha,
+  senhasIguais,
+} from '../utils/validarCadastro.js'
 import './Conta.css'
 
-// Confere os campos antes de criar a conta.
-// Recebe nome, DDD, número, bairro, senha, confirmação e se os termos foram aceitos.
-// Devolve uma frase de erro, ou vazio quando pode cadastrar.
-function validarCadastro({ nome, ddd, numero, bairro, senha, confirmacao, aceitou }) {
-  if (nome.trim().length < 2) {
-    return 'Escreva seu nome, com pelo menos 2 letras.'
-  }
+const ITENS_SENHA = [
+  { id: 'caracteres', texto: '8 caracteres' },
+  { id: 'letra', texto: 'uma letra' },
+  { id: 'numero', texto: 'um número' },
+]
 
-  if (!telefoneValido(ddd, numero)) {
-    return 'Use o telefone com DDD, só números.'
-  }
+// Lista ao vivo do que a senha já cumpre.
+// Recebe a senha digitada.
+// Devolve os três itens, cinza ou verdes.
+function ChecklistSenha({ senha }) {
+  const regras = regrasDaSenha(senha)
 
-  if (!bairro.trim()) {
-    return 'Informe o bairro.'
-  }
+  return (
+    <ul className="conta__regras" aria-live="polite">
+      {ITENS_SENHA.map((item) => {
+        const pronto = regras[item.id]
 
-  if (!senhaValida(senha)) {
-    return 'A senha precisa ter pelo menos 8 caracteres, com letras e números.'
-  }
-
-  if (senha !== confirmacao) {
-    return 'As senhas não são iguais.'
-  }
-
-  if (!aceitou) {
-    return 'É preciso aceitar os Termos de uso.'
-  }
-
-  return ''
+        return (
+          <li key={item.id} className={pronto ? 'conta__regra conta__regra--ok' : 'conta__regra'}>
+            {pronto ? `✓ ${item.texto}` : item.texto}
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 // Tela para criar a conta com nome, telefone, bairro e senha.
@@ -44,44 +54,100 @@ function validarCadastro({ nome, ddd, numero, bairro, senha, confirmacao, aceito
 export default function Cadastro() {
   const navigate = useNavigate()
   const [nome, setNome] = useState('')
-  const [ddd, setDdd] = useState('')
-  const [numero, setNumero] = useState('')
+  const [telefone, setTelefone] = useState('')
   const [bairro, setBairro] = useState('')
   const [senha, setSenha] = useState('')
   const [confirmacao, setConfirmacao] = useState('')
   const [aceitou, setAceitou] = useState(false)
-  const [erro, setErro] = useState('')
+  const [tocados, setTocados] = useState({})
+  const [tentouEnviar, setTentouEnviar] = useState(false)
+  const [erroServidor, setErroServidor] = useState('')
   const [enviando, setEnviando] = useState(false)
+
+  const podeCriar = cadastroEstaValido({ nome, telefone, bairro, senha, confirmacao, aceitou })
+
+  // Marca que a pessoa já saiu daquele campo, para o erro poder aparecer.
+  // Recebe o nome do campo.
+  // Não devolve valor.
+  function marcarTocado(campo) {
+    setTocados((atual) => ({ ...atual, [campo]: true }))
+  }
+
+  // Decide se o erro daquele campo já pode ser lido.
+  // Recebe o nome do campo.
+  // Devolve true depois que a pessoa saiu dele ou tentou enviar.
+  function mostrarErro(campo) {
+    return Boolean(tocados[campo] || tentouEnviar)
+  }
+
+  // Guarda o nome sem número e sem formatar no meio da digitação.
+  // Recebe o texto do campo.
+  // Não devolve valor.
+  function aoMudarNome(valor) {
+    setNome(limparNome(valor))
+    setErroServidor('')
+  }
+
+  // Arruma a caixa do nome quando a pessoa deixa o campo.
+  // Não recebe argumentos.
+  // Não devolve valor.
+  function aoSairDoNome() {
+    setNome(formatarNome(nome))
+    marcarTocado('nome')
+  }
+
+  // Aplica a máscara do celular a cada número digitado.
+  // Recebe o texto do campo.
+  // Não devolve valor.
+  function aoMudarTelefone(valor) {
+    setTelefone(mascararTelefone(valor))
+    setErroServidor('')
+  }
 
   // Cria a conta. O gatilho do banco grava o perfil sozinho.
   // Recebe o envio do formulário.
   // Não devolve valor.
   async function aoEnviar(evento) {
     evento.preventDefault()
-    const erroLocal = validarCadastro({ nome, ddd, numero, bairro, senha, confirmacao, aceitou })
+    const nomeFormatado = formatarNome(nome)
+    setNome(nomeFormatado)
+    setTentouEnviar(true)
 
-    if (erroLocal) {
-      setErro(erroLocal)
+    if (!cadastroEstaValido({
+      nome: nomeFormatado,
+      telefone,
+      bairro,
+      senha,
+      confirmacao,
+      aceitou,
+    })) {
       return
     }
 
     setEnviando(true)
-    setErro('')
+    setErroServidor('')
     const resultado = await cadastrar({
-      nome,
-      telefone: `${ddd}${numero}`,
-      bairro,
+      nome: nomeFormatado,
+      telefone: digitosDoTelefone(telefone),
+      bairro: bairro.trim(),
       senha,
     })
     setEnviando(false)
 
     if (resultado.erro) {
-      setErro(resultado.erro)
+      setErroServidor(resultado.erro)
       return
     }
 
     navigate('/')
   }
+
+  const erroNome = mostrarErro('nome') ? erroDoNome(nome) : ''
+  const erroTelefone = mostrarErro('telefone') ? erroDoTelefone(telefone) : ''
+  const erroBairro = mostrarErro('bairro') ? erroDoBairro(bairro) : ''
+  const erroConfirmacao = mostrarErro('confirmacao') ? erroDaConfirmacao(senha, confirmacao) : ''
+  const erroTermos = mostrarErro('termos') && !aceitou ? 'É preciso aceitar os Termos de uso.' : ''
+  const iguais = senhasIguais(senha, confirmacao)
 
   return (
     <CascaPagina>
@@ -93,9 +159,9 @@ export default function Cadastro() {
         </header>
 
         <form className="conta__formulario" onSubmit={aoEnviar} noValidate>
-          {erro ? (
+          {erroServidor ? (
             <Alerta tipo="erro" titulo="Não deu para criar a conta">
-              {erro}
+              {erroServidor}
             </Alerta>
           ) : null}
 
@@ -103,70 +169,73 @@ export default function Cadastro() {
             id="nome"
             rotulo="Nome completo"
             valor={nome}
-            onChange={setNome}
+            onChange={aoMudarNome}
+            onBlur={aoSairDoNome}
             placeholder="Seu nome completo"
             autoComplete="name"
-            maxLength={40}
+            erro={erroNome}
           />
 
-          <div className="campo">
-            <span className="campo__rotulo">Telefone com DDD</span>
-            <div className="campo__telefone">
-              <Campo
-                id="ddd"
-                rotulo="DDD"
-                className="campo--ddd"
-                tipo="tel"
-                valor={ddd}
-                onChange={setDdd}
-                placeholder="(81)"
-                autoComplete="tel-area-code"
-                inputMode="numeric"
-                maxLength={4}
-              />
-              <Campo
-                id="numero"
-                rotulo="Número"
-                className="campo--numero"
-                tipo="tel"
-                valor={numero}
-                onChange={setNumero}
-                placeholder="90000-0000"
-                autoComplete="tel-local"
-                inputMode="numeric"
-                maxLength={11}
-              />
-            </div>
-            <p className="campo__ajuda">Você vai usar este telefone para entrar.</p>
-          </div>
+          <Campo
+            id="telefone"
+            rotulo="Telefone com DDD"
+            tipo="tel"
+            valor={telefone}
+            onChange={aoMudarTelefone}
+            onBlur={() => marcarTocado('telefone')}
+            placeholder="(81) 9 9999-9999"
+            ajuda="Você vai usar este telefone para entrar."
+            autoComplete="tel"
+            inputMode="numeric"
+            erro={erroTelefone}
+          />
 
           <Campo
             id="bairro"
             rotulo="Bairro"
             valor={bairro}
-            onChange={setBairro}
+            onChange={(valor) => {
+              setBairro(valor)
+              setErroServidor('')
+            }}
+            onBlur={() => marcarTocado('bairro')}
             placeholder="Seu bairro"
             ajuda="O bairro aparece no seu perfil e ajuda a vizinhança a te encontrar."
             maxLength={60}
+            erro={erroBairro}
           />
 
           <CampoSenha
             id="senha"
             rotulo="Senha"
             valor={senha}
-            onChange={setSenha}
+            onChange={(valor) => {
+              setSenha(valor)
+              setErroServidor('')
+            }}
+            onBlur={() => marcarTocado('senha')}
             placeholder="Crie uma senha"
-            ajuda="Pelo menos 8 caracteres, com letras e números."
             autoComplete="new-password"
+            extra={<ChecklistSenha senha={senha} />}
           />
 
           <CampoSenha
             id="confirmacao"
             rotulo="Confirmar senha"
             valor={confirmacao}
-            onChange={setConfirmacao}
+            onChange={(valor) => {
+              setConfirmacao(valor)
+              setErroServidor('')
+            }}
+            onBlur={() => marcarTocado('confirmacao')}
             placeholder="Repita a senha"
             autoComplete="new-password"
+            erro={iguais ? '' : erroConfirmacao}
+            extra={(
+              <p className="conta__iguais" aria-live="polite">
+                {iguais ? 'As senhas são iguais ✓' : ''}
+              </p>
+            )}
           />
 
           <aside className="conta__responsabilidade">
@@ -181,28 +250,34 @@ export default function Cadastro() {
               id="termos"
               type="checkbox"
               checked={aceitou}
+              aria-invalid={erroTermos ? 'true' : undefined}
+              aria-describedby={erroTermos ? 'termos-erro' : undefined}
+              onBlur={() => marcarTocado('termos')}
               onChange={(evento) => setAceitou(evento.target.checked)}
             />
             <label htmlFor="termos">
               Li e aceito os <Link to="/termos">Termos de uso</Link> e a <Link to="/privacidade">Política de privacidade</Link>.
             </label>
           </div>
-
-          {aceitou ? null : (
-            <Alerta tipo="atencao" titulo="Aceite os termos para continuar">
-              Marque a caixa acima para liberar o botão Criar conta.
-            </Alerta>
-          )}
+          {erroTermos ? <p className="campo__erro" id="termos-erro">{erroTermos}</p> : null}
 
           <Botao
             tipo="primario"
             icone
             className="botao--largo"
             type="submit"
-            desabilitado={!aceitou || enviando}
+            desabilitado={!podeCriar || enviando}
           >
             {enviando ? 'Criando conta…' : 'Criar conta'}
           </Botao>
+
+          <aside className="conta__cadeado">
+            <IconeCadeado />
+            <p>
+              Seu telefone não aparece para ninguém: ele só vira o botão de WhatsApp nos seus anúncios. Guardamos apenas nome, telefone e bairro.{' '}
+              <Link to="/privacidade">Política de privacidade</Link>
+            </p>
+          </aside>
 
           <p className="conta__troca">
             Já tem conta? <Link to="/entrar">Entrar</Link>
