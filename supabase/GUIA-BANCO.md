@@ -11,9 +11,11 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 | `migrations/003_rls.sql` | A segurança: quem pode ler e quem pode mudar cada tabela |
 | `migrations/004_funcoes_fora_da_api.sql` | Move as funções de apoio para o schema `privado`, que a API não publica (zera 6 avisos do Security Advisor) |
 | `migrations/005_convites.sql` | Os convites: o ISAC importa o grupo e convida o dono de cada anúncio (decisão D15). Explicação no fim deste guia |
+| `migrations/006_whatsapp_da_conta.sql` | O WhatsApp do anúncio do morador é sempre o telefone da conta (decisão D16). Comércio verificado pode usar o número da loja |
 | `seed.sql` | Os dados da demo: 6 categorias, 12 contas, 10 anúncios ativos, 3 pendentes, 2 destaques |
 | `testes/rls_testes.sql` | 31 testes que tentam burlar a segurança e mostram OK ou FALHOU |
 | `testes/convites_testes.sql` | 25 testes dos convites (quem lê, quem convida, quem aceita, SAIR, prazo de 7 dias) |
+| `testes/whatsapp_testes.sql` | 4 testes do WhatsApp da conta |
 
 ## Como rodar (uma vez, na ordem)
 
@@ -25,7 +27,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 6. Depois com `seed.sql`.
 7. Por último, `testes/rls_testes.sql`. Aparece uma tabela com 31 linhas. **Todas precisam dizer OK.**
 
-> **Já rodou até o 7 antes?** Rode só a `migrations/005_convites.sql` e depois `testes/convites_testes.sql` (25 linhas, todas OK). Aparece o aviso "pg_cron indisponível"? Veja a seção Convites no fim deste guia.
+> **Já rodou até o 7 antes?** Rode só a `migrations/005_convites.sql` e depois `testes/convites_testes.sql` (25 linhas, todas OK). Depois, a `migrations/006_whatsapp_da_conta.sql` e `testes/whatsapp_testes.sql` (4 linhas, todas OK). Aparece o aviso "pg_cron indisponível"? Veja a seção Convites no fim deste guia.
 
 > Já rodou o seed antes da 004? Sem problema: rode a 004 agora e os testes de novo. As duas ordens foram testadas.
 
@@ -167,4 +169,4 @@ supabase.rpc('aceitar_convite', { p_codigo, p_aceitou: true, p_bairro: null })  
 
 ## Como eu testei antes de te entregar
 
-Rodei os arquivos num PostgreSQL 16 local que imita o Supabase (os papéis `anon` e `authenticated`, o `auth.uid()` e a tabela `auth.users`). Depois rodei os 31 testes e os 25 dos convites. Todos deram OK, e o banco ficou igual depois dos testes. Rodar o `seed.sql` duas vezes também não duplica nada.
+Rodei os arquivos num PostgreSQL 16 local que imita o Supabase (os papéis `anon` e `authenticated`, o `auth.uid()` e a tabela `auth.users`). Depois rodei os 31 testes, os 25 dos convites e os 4 do WhatsApp. Todos deram OK, e o banco ficou igual depois dos testes. Rodar o `seed.sql` duas vezes também não duplica nada.
