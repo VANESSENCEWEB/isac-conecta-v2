@@ -31,10 +31,13 @@ async function mensagemDoErro(erro) {
 }
 
 // Manda o texto para a IA.
-// Recebe o texto, do jeito que a pessoa colou ou importou.
+// Recebe:
+//   texto          → do jeito que a pessoa colou ou importou
+//   forcarAnuncio  → true quando a pessoa marcou uma mensagem ignorada como "É anúncio"
+//                    (a função trata o texto inteiro como UM anúncio)
 // Devolve { resultado, erro }: resultado é a resposta da função (ou null);
 // erro é uma frase simples para a tela (ou '').
-export async function classificarTexto(texto) {
+export async function classificarTexto(texto, { forcarAnuncio = false } = {}) {
   const limpo = String(texto || '').trim()
 
   if (limpo.length < 5) {
@@ -50,7 +53,7 @@ export async function classificarTexto(texto) {
   }
 
   const { data, error } = await obterSupabase().functions.invoke('classificar-anuncio', {
-    body: { texto: limpo },
+    body: forcarAnuncio ? { texto: limpo, forcar_anuncio: true } : { texto: limpo },
   })
 
   if (error) {
