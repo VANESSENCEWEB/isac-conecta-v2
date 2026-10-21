@@ -55,11 +55,11 @@
 **Objetivo:** cada perfil vê a sua navegação.
 **Você aprende:** React Router, contexto e rota protegida.
 
-- [ ] Rotas do [03](03-arquitetura.md) com React Router
-- [ ] `useSessao()` (por enquanto com um seletor de perfil "falso" para testar)
-- [ ] `NavegacaoInferior` mudando conforme o perfil
-- [ ] `<RotaProtegida>` e a tela "Entre para publicar"
-- [ ] Termos e Política como páginas
+- [x] Rotas do [03](03-arquitetura.md) com React Router
+- [x] `useSessao()` (por enquanto com um seletor de perfil "falso" para testar)
+- [x] `NavegacaoInferior` mudando conforme o perfil
+- [x] `<RotaProtegida>` e a tela "Entre para publicar"
+- [x] Termos e Política como páginas
 
 **Pronto quando:** ao trocar o perfil falso, a barra de baixo e o acesso às rotas mudam.
 
