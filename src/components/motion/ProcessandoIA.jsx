@@ -236,6 +236,8 @@ export default function ProcessandoIA({
   }, [fase])
 
   // ----- O que mostrar em cada fase -----
+  // A IA não foi usada porque a pessoa passou do limite do dia (D17)
+  const limiteDaIA = resultado?.limite_ia?.atingido === true
   const trabalhando = fase === 'esperando' || fase === 'reproduzindo' || fase === 'checando'
   const cardsNascidos = fase === 'reproduzindo' ? quadro.indice + (quadro.subpasso === 'card' ? 1 : 0) : animados.length
   const contadores = fase === 'pronto' || fase === 'checando'
@@ -438,7 +440,9 @@ export default function ProcessandoIA({
 
         {fase === 'pronto' && resultado?.fonte === 'local' ? (
           <p className="processando__aviso processando__aviso--local">
-            A IA estava indisponível agora: os anúncios foram montados pelas regras do app. Confira cada campo.
+            {limiteDaIA
+              ? `Você já usou as ${resultado.limite_ia.por_dia} análises com IA de hoje. Estes anúncios foram montados pelas regras do app: confira cada campo. Amanhã a IA volta.`
+              : 'A IA estava indisponível agora: os anúncios foram montados pelas regras do app. Confira cada campo.'}
           </p>
         ) : null}
 
@@ -457,7 +461,7 @@ export default function ProcessandoIA({
 
           {fase === 'pronto' ? (
             <button type="button" className="processando__pular" onClick={() => onTentarDeNovo?.()}>
-              {resultado?.fonte === 'local' ? 'Tentar de novo com a IA' : 'Analisar de novo'}
+              {resultado?.fonte === 'local' && !limiteDaIA ? 'Tentar de novo com a IA' : 'Analisar de novo'}
             </button>
           ) : null}
 
