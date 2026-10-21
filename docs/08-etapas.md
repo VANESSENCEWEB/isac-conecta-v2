@@ -112,8 +112,9 @@
 **Você aprende:** Edge Functions, chamar uma API de IA e validar JSON.
 
 - [x] Edge Function `classificar-anuncio` (ver [05](05-motor-de-ia.md) e [supabase/GUIA-IA.md](../supabase/GUIA-IA.md)), com o motor local de plano B e 35 testes
-- [ ] *Secret* `LLM_API_KEY` configurado no Supabase (**não** no `.env` do front)
-- [ ] Telas Entrada (colar texto e importar `.txt`), Processando, Revisão e Confirmação
+- [x] *Secret* `LLM_API_KEY` configurado no Supabase (**não** no `.env` do front)
+- [x] Tela Processando com o robô e o motion (`src/components/motion/`) e o serviço `src/services/ia.js`
+- [ ] Telas Entrada (colar texto e importar `.txt`), Revisão e Confirmação, ligadas à Processando
 - [ ] Gravar como `pendente`, com o aceite de responsabilidade
 - [x] `docs/exemplos-ia.md` com 20 mensagens de teste
 
