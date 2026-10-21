@@ -41,25 +41,30 @@ function IconeOlho({ aberto }) {
   )
 }
 
-// Campo de texto com rótulo e uma frase de ajuda.
-// Recebe o id, o rótulo, o valor, a mudança, o placeholder, a ajuda,
-// o autocomplete, o modo do teclado, o tamanho máximo e o tipo (text ou tel).
-// Devolve o rótulo e o campo.
+// Campo de texto com rótulo, ajuda e, se já for hora, o erro.
+// Recebe o id, o rótulo, o valor, a mudança, o que fazer ao sair, o placeholder,
+// a ajuda, o erro, um miolo extra, o autocomplete, o teclado, o tamanho e o tipo.
+// Devolve o rótulo e o campo. O erro só aparece se quem chama já decidiu mostrar.
 export function Campo({
   id,
   rotulo,
   valor,
   onChange,
+  onBlur,
   placeholder,
   ajuda,
+  erro = '',
+  extra = null,
   autoComplete,
   inputMode,
   maxLength,
   tipo = 'text',
   className = '',
 }) {
+  const idErro = `${id}-erro`
+
   return (
-    <div className={['campo', className].filter(Boolean).join(' ')}>
+    <div className={['campo', erro ? 'campo--invalido' : '', className].filter(Boolean).join(' ')}>
       <label htmlFor={id}>{rotulo}</label>
       <input
         id={id}
@@ -69,21 +74,39 @@ export function Campo({
         autoComplete={autoComplete}
         inputMode={inputMode}
         maxLength={maxLength}
+        aria-invalid={erro ? 'true' : undefined}
+        aria-describedby={erro ? idErro : undefined}
+        onBlur={onBlur}
         onChange={(evento) => onChange(evento.target.value)}
       />
+      {erro ? <p className="campo__erro" id={idErro}>{erro}</p> : null}
       {ajuda ? <p className="campo__ajuda">{ajuda}</p> : null}
+      {extra}
     </div>
   )
 }
 
 // Campo de senha com botão para mostrar o texto.
-// Recebe o id, o rótulo, o valor, a mudança, o placeholder, a ajuda e o autocomplete.
+// Recebe o id, o rótulo, o valor, a mudança, o que fazer ao sair, o placeholder,
+// a ajuda, o erro, um miolo extra (o checklist) e o autocomplete.
 // Devolve o campo e o botão do olho.
-export function CampoSenha({ id, rotulo, valor, onChange, placeholder, ajuda, autoComplete }) {
+export function CampoSenha({
+  id,
+  rotulo,
+  valor,
+  onChange,
+  onBlur,
+  placeholder,
+  ajuda,
+  erro = '',
+  extra = null,
+  autoComplete,
+}) {
   const [visivel, setVisivel] = useState(false)
+  const idErro = `${id}-erro`
 
   return (
-    <div className="campo">
+    <div className={erro ? 'campo campo--invalido' : 'campo'}>
       <label htmlFor={id}>{rotulo}</label>
       <div className="campo__senha">
         <input
@@ -92,6 +115,9 @@ export function CampoSenha({ id, rotulo, valor, onChange, placeholder, ajuda, au
           value={valor}
           placeholder={placeholder}
           autoComplete={autoComplete}
+          aria-invalid={erro ? 'true' : undefined}
+          aria-describedby={erro ? idErro : undefined}
+          onBlur={onBlur}
           onChange={(evento) => onChange(evento.target.value)}
         />
         <button
@@ -104,7 +130,9 @@ export function CampoSenha({ id, rotulo, valor, onChange, placeholder, ajuda, au
           <IconeOlho aberto={visivel} />
         </button>
       </div>
+      {erro ? <p className="campo__erro" id={idErro}>{erro}</p> : null}
       {ajuda ? <p className="campo__ajuda">{ajuda}</p> : null}
+      {extra}
     </div>
   )
 }
