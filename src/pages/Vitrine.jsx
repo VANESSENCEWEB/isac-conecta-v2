@@ -4,11 +4,10 @@ import Alerta from '../components/Alerta.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
 import CardAnuncio from '../components/CardAnuncio.jsx'
-import CardDestaque from '../components/CardDestaque.jsx'
+import CarrosselDestaque from '../components/CarrosselDestaque.jsx'
 import Categoria from '../components/Categoria.jsx'
 import ChipFiltro from '../components/ChipFiltro.jsx'
-import ChipOrdenacao from '../components/ChipOrdenacao.jsx'
-import { IconeBusca, IconePino, IconeSeta } from '../components/Icones.jsx'
+import { IconeBusca, IconeEstrela, IconePino, IconeSeta } from '../components/Icones.jsx'
 import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
 import Botao from '../components/Botao.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
@@ -16,8 +15,13 @@ import { useSessao } from '../hooks/useSessao.js'
 import { categorias, buscarCategoria } from '../dados/categorias.js'
 import { listarAnunciosFalsos, listarBairros } from '../dados/anunciosFalsos.js'
 import { filtrarAnuncios } from '../utils/filtrarAnuncios.js'
-import { montarSaudacao } from '../utils/montarSaudacao.js'
 import './Vitrine.css'
+
+const ORDENS = [
+  { id: 'recentes', rotulo: 'Recentes' },
+  { id: 'perto', rotulo: 'Mais perto' },
+  { id: 'preco', rotulo: 'Menor preço' },
+]
 
 const POR_VEZ = 4
 const RAIOS = [5, 10, 20]
@@ -33,28 +37,58 @@ function situacaoInicial(estado) {
   return 'carregando'
 }
 
-// Texto "8 anúncios no seu bairro", no singular quando for um.
+// Texto "8 anúncios encontrados", no singular quando for um.
 // Recebe a quantidade.
 // Devolve a frase.
 function textoDaContagem(quantidade) {
   if (quantidade === 1) {
-    return '1 anúncio no seu bairro'
+    return '1 anúncio encontrado'
   }
 
-  return `${quantidade} anúncios no seu bairro`
+  return `${quantidade} anúncios encontrados`
 }
 
-// Monta o texto do seletor de lugar.
-// Recebe o bairro escolhido (vazio usa Gaibu) e o raio em km, ou null.
-// Devolve "Gaibu · até 10 km".
-function textoDoLugar(bairro, raioKm) {
-  const nome = bairro || 'Gaibu'
+// Monta a linha de lugar da apresentação.
+// Recebe o bairro escolhido (vazio vira "Perto de mim") e o raio em km, ou null.
+// Devolve "Perto de mim · até 10 km".
+function textoPertoDeMim(bairro, raioKm) {
+  const nome = bairro || 'Perto de mim'
 
   if (raioKm == null) {
     return nome
   }
 
   return `${nome} · até ${raioKm} km`
+}
+
+// Ícone de três tracinhos, ao lado do nome da ordem.
+// Não recebe argumentos.
+// Devolve o desenho, sem texto para o leitor de tela.
+function IconeOrdenar() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2.5 4h11M4.5 8h7M6.5 12h3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// Escolhe a ordem da lista. No Figma é uma pílula, não três botões.
+// Recebe a ordem atual e a função que grava a próxima.
+// Devolve a pílula com a lista Recentes, Mais perto e Menor preço.
+function SeletorOrdem({ ordem, onOrdem }) {
+  return (
+    <label className="vitrine__ordenar">
+      <span className="vitrine__ordenar-icone" aria-hidden="true">
+        <IconeOrdenar />
+      </span>
+      <select aria-label="Ordenar anúncios" value={ordem} onChange={(evento) => onOrdem(evento.target.value)}>
+        {ORDENS.map((item) => (
+          <option key={item.id} value={item.id}>{item.rotulo}</option>
+        ))}
+      </select>
+      <IconeSeta direcao="baixo" />
+    </label>
+  )
 }
 
 // Três cards cinza, enquanto a lista não chegou.
@@ -98,8 +132,6 @@ export default function Vitrine() {
   const [painelLocal, setPainelLocal] = useState(params.get('painel') === '1')
   const painelAberto = pathname === '/buscar' || painelLocal
   const [aviso, setAviso] = useState('')
-  const [indiceDestaque, setIndiceDestaque] = useState(0)
-  const carrosselRef = useRef(null)
   const listaRef = useRef(null)
   const relogioCarregar = useRef(null)
 
@@ -142,6 +174,7 @@ export default function Vitrine() {
     setCategoria('todos')
     setBairro('')
     setRaioKm(null)
+    setOrdem('recentes')
     setQuantidadeVisivel(POR_VEZ)
     setPainelLocal(false)
   }
@@ -166,15 +199,6 @@ export default function Vitrine() {
     setSituacao('carregando')
     window.clearTimeout(relogioCarregar.current)
     relogioCarregar.current = window.setTimeout(() => setSituacao('pronto'), 700)
-  }
-
-  // Atualiza a bolinha do carrossel conforme a rolagem.
-  // Recebe o evento de scroll.
-  // Não devolve valor.
-  function aoRolarDestaques(evento) {
-    const largura = 314
-    const indice = Math.round(evento.currentTarget.scrollLeft / largura)
-    setIndiceDestaque(indice)
   }
 
   // Fecha o painel. Em /buscar, volta para a vitrine.
@@ -272,15 +296,11 @@ export default function Vitrine() {
       <main className="vitrine">
         {situacao === 'pronto' && !vazio ? (
           <VitrineCheia
-            saudacao={montarSaudacao()}
-            lugar={textoDoLugar(bairro, raioKm)}
+            lugar={textoPertoDeMim(bairro, raioKm)}
             onAbrirLugar={() => setPainelLocal(true)}
             categoria={categoria}
             onCategoria={(valor) => mudarFiltro(setCategoria, valor)}
             destaques={destaques}
-            indiceDestaque={indiceDestaque}
-            carrosselRef={carrosselRef}
-            onRolarDestaques={aoRolarDestaques}
             onVerTodos={() => listaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
             quantidade={perto.length}
             ordem={ordem}
@@ -362,19 +382,15 @@ function PainelFiltros({ bairro, raioKm, onBairro, onRaio, onFechar }) {
   )
 }
 
-// A vitrine com saudação, destaques e a lista.
+// A vitrine com a apresentação, os destaques e a lista.
 // Recebe os dados já filtrados e as ações.
 // Devolve o miolo da página.
 function VitrineCheia({
-  saudacao,
   lugar,
   onAbrirLugar,
   categoria,
   onCategoria,
   destaques,
-  indiceDestaque,
-  carrosselRef,
-  onRolarDestaques,
   onVerTodos,
   quantidade,
   ordem,
@@ -391,46 +407,48 @@ function VitrineCheia({
 }) {
   return (
     <>
-      <section className="vitrine__saudacao">
-        <p className="vitrine__periodo">{saudacao}</p>
+      <section className="vitrine__apresentacao">
+        <p className="vitrine__olho">
+          <span className="vitrine__traco" aria-hidden="true" />
+          Classificados do bairro
+        </p>
         <h1 className="vitrine__titulo">
-          O que o <span>bairro</span> tem hoje?
+          Encontre o que precisa <span>perto de você</span>
         </h1>
-        <button className="vitrine__lugar" type="button" onClick={onAbrirLugar}>
-          <span className="vitrine__pino" aria-hidden="true">
-            <IconePino />
-          </span>
-          {lugar}
-          <IconeSeta direcao="baixo" />
-        </button>
+        <p className="vitrine__resumo">
+          Produtos, serviços, vagas e eventos do bairro, organizados num lugar só.
+        </p>
+        <div className="vitrine__local">
+          <p>
+            <span className="vitrine__pino" aria-hidden="true">
+              <IconePino />
+            </span>
+            {lugar}
+          </p>
+          <button type="button" onClick={onAbrirLugar}>Alterar</button>
+        </div>
       </section>
 
       <FaixaCategorias categoria={categoria} onCategoria={onCategoria} />
 
       {destaques.length > 0 ? (
-        <section className="vitrine__bloco" aria-label="Em destaque">
+        <section className="vitrine__bloco vitrine__bloco--destaque" aria-label="Em destaque">
           <div className="vitrine__cabeca">
-            <h2>Em destaque</h2>
+            <div className="vitrine__cabeca-texto">
+              <h2>
+                <span className="vitrine__estrela" aria-hidden="true">
+                  <IconeEstrela />
+                </span>
+                Em destaque
+              </h2>
+              <p>Escolhas populares da sua região</p>
+            </div>
             <button className="vitrine__ver-todos" type="button" onClick={onVerTodos}>
               Ver todos
               <IconeSeta />
             </button>
           </div>
-          <div className="vitrine__carrossel" ref={carrosselRef} onScroll={onRolarDestaques}>
-            {destaques.map((anuncio) => (
-              <CardDestaque
-                key={anuncio.id}
-                anuncio={anuncio}
-                favorito={estaFavorito(anuncio.id)}
-                onFavoritar={onFavoritar}
-              />
-            ))}
-          </div>
-          <div className="vitrine__pontos" aria-hidden="true">
-            {destaques.map((anuncio, indice) => (
-              <span key={anuncio.id} className={indice === indiceDestaque ? 'vitrine__ponto vitrine__ponto--ativo' : 'vitrine__ponto'} />
-            ))}
-          </div>
+          <CarrosselDestaque anuncios={destaques} estaFavorito={estaFavorito} onFavoritar={onFavoritar} />
         </section>
       ) : null}
 
@@ -439,14 +457,12 @@ function VitrineCheia({
       </div>
 
       <section className="vitrine__bloco" ref={listaRef} aria-label="Perto de você">
-        <div className="vitrine__cabeca vitrine__cabeca--coluna">
-          <h2>Perto de você</h2>
-          <p>{textoDaContagem(quantidade)}</p>
-        </div>
-        <div className="vitrine__ordem" role="group" aria-label="Ordenar por">
-          <ChipOrdenacao ativo={ordem === 'recentes'} onClick={() => onOrdem('recentes')}>Recentes</ChipOrdenacao>
-          <ChipOrdenacao ativo={ordem === 'perto'} onClick={() => onOrdem('perto')}>Mais perto</ChipOrdenacao>
-          <ChipOrdenacao ativo={ordem === 'preco'} onClick={() => onOrdem('preco')}>Menor preço</ChipOrdenacao>
+        <div className="vitrine__cabeca">
+          <div className="vitrine__cabeca-texto">
+            <h2>Perto de você</h2>
+            <p>{textoDaContagem(quantidade)}</p>
+          </div>
+          <SeletorOrdem ordem={ordem} onOrdem={onOrdem} />
         </div>
         {chips.length > 0 ? (
           <div className="vitrine__chips">
@@ -475,14 +491,14 @@ function VitrineCheia({
       </section>
 
       <footer className="vitrine__rodape">
+        <p>
+          Espaço comunitário do Instituto Social e Ambiental do Cabo (ISAC). Os anúncios são de responsabilidade de quem publica. Denúncias e pedidos sobre seus dados (LGPD): [e-mail do ISAC].
+        </p>
         <div className="vitrine__links">
           <Link to="/termos">Termos de uso</Link>
           <Link to="/privacidade">Política de privacidade</Link>
           <button type="button" onClick={onAviso}>Fale com o ISAC</button>
         </div>
-        <p>
-          Espaço comunitário do Instituto Social e Ambiental do Cabo (ISAC). Os anúncios são de responsabilidade de quem publica. Denúncias e pedidos sobre seus dados (LGPD): [e-mail do ISAC].
-        </p>
       </footer>
     </>
   )

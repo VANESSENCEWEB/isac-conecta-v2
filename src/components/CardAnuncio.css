@@ -4,6 +4,14 @@
   border-radius: 24px;
   background: var(--cor-fundo-superficie);
   box-shadow: var(--sombra-card);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease;
+}
+
+@media (hover: hover) {
+  .card-anuncio:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-card-hover);
+  }
 }
 
 .card-anuncio__link {
@@ -185,4 +193,10 @@
 .card-anuncio__favorito:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-anuncio {
+    transition: none;
+  }
 }
