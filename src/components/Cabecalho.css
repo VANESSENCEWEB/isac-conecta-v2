@@ -1,0 +1,182 @@
+.cabecalho {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "logo anunciar menu"
+    "busca busca busca";
+  align-items: center;
+  gap: 14px var(--espaco-2);
+  padding: var(--espaco-4) var(--lado, var(--espaco-5)) var(--espaco-3);
+  background: var(--cor-fundo-pagina);
+}
+
+.cabecalho__logo {
+  display: flex;
+  grid-area: logo;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  height: 44px;
+  justify-self: start;
+}
+
+.cabecalho__logo img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 44px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.cabecalho__anunciar {
+  display: inline-flex;
+  grid-area: anunciar;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 14px 10px 10px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-publicar);
+  color: var(--cor-texto-principal);
+  font-family: var(--fonte-texto);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  box-shadow: 0 4px 12px -2px rgb(201 63 39 / 25%);
+  cursor: pointer;
+}
+
+.cabecalho__mais {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.cabecalho__mais svg,
+.cabecalho__menu svg,
+.cabecalho__icone-busca svg,
+.cabecalho__filtros svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cabecalho__menu {
+  display: inline-flex;
+  grid-area: menu;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  box-shadow: 0 4px 12px -2px rgb(15 77 58 / 10%);
+  cursor: pointer;
+}
+
+.cabecalho__menu svg {
+  width: 20px;
+  height: 20px;
+}
+
+.cabecalho__busca {
+  display: flex;
+  grid-area: busca;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 6px 0 18px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  box-shadow: 0 6px 18px -4px rgb(15 77 58 / 10%);
+}
+
+.cabecalho__campo {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cabecalho__rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.cabecalho__icone-busca {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  color: var(--cor-texto-secundario);
+}
+
+.cabecalho__campo input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-principal);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.cabecalho__campo input:focus {
+  outline: none;
+}
+
+.cabecalho__busca:focus-within {
+  outline: 2px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.cabecalho__campo input::placeholder {
+  color: var(--cor-texto-secundario);
+}
+
+.cabecalho__filtros {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  cursor: pointer;
+}
+
+.cabecalho__filtros svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cabecalho__anunciar:focus-visible,
+.cabecalho__menu:focus-visible,
+.cabecalho__filtros:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 3px;
+}
+
+/* A partir do tablet, logo, busca, Anunciar e menu ficam na mesma linha. */
+@media (min-width: 768px) {
+  .cabecalho {
+    grid-template-columns: auto minmax(180px, 1fr) auto auto;
+    grid-template-areas: "logo busca anunciar menu";
+    column-gap: 16px;
+  }
+
+  .cabecalho__anunciar {
+    white-space: nowrap;
+  }
+}

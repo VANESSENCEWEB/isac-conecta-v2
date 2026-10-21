@@ -60,6 +60,32 @@
   --raio-campo: 16px;
   --raio-pilula: 999px;
 
+  /* Categorias: a cor clara é o círculo do ícone; a cor cheia é o selo do card */
+  --cor-categoria-todos: #0f4d3a;
+  --cor-categoria-produtos: #c93f27;
+  --cor-categoria-produtos-clara: #f0643c;
+  --cor-categoria-servicos: #146b6b;
+  --cor-categoria-servicos-clara: #1e8c8c;
+  --cor-categoria-imoveis: #8a6a10;
+  --cor-categoria-imoveis-clara: #ffc845;
+  --cor-categoria-vagas: #5a3fcc;
+  --cor-categoria-vagas-clara: #6c4fe0;
+  --cor-categoria-eventos: #b02a60;
+  --cor-categoria-eventos-clara: #d9407a;
+  --cor-categoria-comunitario: #1f7a45;
+  --cor-categoria-comunitario-clara: #2e9e5b;
+  --cor-verificado: #1f7a45;
+  --cor-agrupado-fundo: #e4f1f1;
+  --cor-agrupado-texto: #146b6b;
+  --cor-alerta-seguranca-fundo: #eaf4e4;
+  --cor-alerta-seguranca-borda: #cfe5c2;
+  --cor-alerta-seguranca-texto: #3e5248;
+  --cor-texto-sobre-foto: #f4efe6;
+  --cor-pino: #c93f27;
+  --sombra-card: 0 4px 8px rgb(15 77 58 / 7%);
+  --sombra-destaque: 0 12px 28px -8px rgb(15 77 58 / 18%);
+  --sombra-nav: 0 10px 15px rgb(15 77 58 / 14%);
+
   /* Texto/Botão e Rótulo/Selo, copiados do Figma */
   --tamanho-botao: 16px;
   --altura-linha-botao: 20px;

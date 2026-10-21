@@ -40,12 +40,12 @@
 **Objetivo:** as telas principais funcionando sem banco.
 **Você aprende:** listas com `.map()`, `useState`, filtros em JavaScript.
 
-- [ ] `src/dados/anunciosFalsos.js` com uns 10 anúncios iguais aos do Figma
-- [ ] Componentes `Cabecalho`, `Categoria`, `CardAnuncio`, `NavegacaoInferior`
-- [ ] Tela Vitrine: categorias, Em destaque, Perto de você, ordenação
-- [ ] Busca por palavra e filtro por categoria funcionando nos dados falsos
-- [ ] Tela Detalhe, com o botão de WhatsApp
-- [ ] Estados: carregando, sem resultados e erro
+- [x] `src/dados/anunciosFalsos.js` com uns 10 anúncios iguais aos do Figma
+- [x] Componentes `Cabecalho`, `Categoria`, `CardAnuncio`, `NavegacaoInferior`
+- [x] Tela Vitrine: categorias, Em destaque, Perto de você, ordenação
+- [x] Busca por palavra e filtro por categoria funcionando nos dados falsos
+- [x] Tela Detalhe, com o botão de WhatsApp
+- [x] Estados: carregando, sem resultados e erro
 
 **Pronto quando:** dá para navegar Vitrine → Detalhe → voltar, filtrando e buscando.
 

@@ -1,0 +1,191 @@
+// Ícones simples das telas. A cor vem do CSS (currentColor).
+// Cada função não recebe argumentos e devolve o desenho, escondido do leitor de tela.
+
+export function IconeBusca() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="9" cy="9" r="5.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M13.2 13.2 17 17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function IconeFiltro() {
+  return (
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M3 5h12M5 9h8M7 13h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function IconeMais() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function IconeMenu() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M4 6h12M4 10h12M4 14h12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function IconeCasa() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path
+        d="M4 10.5 11 4l7 6.5V18a1 1 0 0 1-1 1h-4.2v-4.6H9.2V19H5a1 1 0 0 1-1-1v-7.5Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconeEntrar() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path
+        d="M10 5H6.5A1.5 1.5 0 0 0 5 6.5v9A1.5 1.5 0 0 0 6.5 17H10"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path d="M10 11h8M15 8l3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function IconeCoracao({ preenchido = false }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path
+        d="M10 16.2 4.4 10.8a3.2 3.2 0 0 1 4.5-4.5L10 7.4l1.1-1.1a3.2 3.2 0 0 1 4.5 4.5L10 16.2Z"
+        fill={preenchido ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconePino() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M8 14s4.2-3.6 4.2-6.4A4.2 4.2 0 0 0 8 3.4a4.2 4.2 0 0 0-4.2 4.2C3.8 10.4 8 14 8 14Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <circle cx="8" cy="7.6" r="1.3" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function IconePessoa() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="5.2" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M3.6 13.2c.6-2.2 2.2-3.3 4.4-3.3s3.8 1.1 4.4 3.3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function IconeEscudo() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path
+        d="M11 3.2 17.5 5.5v5.2c0 3.4-2.4 5.8-6.5 7.6-4.1-1.8-6.5-4.2-6.5-7.6V5.5L11 3.2Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M8.2 11.1 10.1 13l3.8-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function IconeVerificado() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M5.2 8.2 7.1 10l3.7-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function IconeSeta({ direcao = 'direita' }) {
+  const giro = { direita: 0, esquerda: 180, baixo: 90, cima: -90 }[direcao] || 0
+
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" style={{ transform: `rotate(${giro}deg)` }}>
+      <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function IconeVoltar() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path d="M13.5 5.5 7.5 11l6 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function IconeCompartilhar() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M10 12.5V4M7 6.5 10 3.5 13 6.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 10.5v5h10v-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function IconeAviso() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M8 7.2V11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="8" cy="5.2" r="0.7" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function IconeBandeira() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4.5 13.5V3.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M4.5 3.4h7L9.8 6.4l1.7 3H4.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function IconeCamadas() {
+  return (
+    <svg viewBox="0 0 14 14" aria-hidden="true">
+      <path d="M7 2 12 4.5 7 7 2 4.5 7 2Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M2 7.2 7 9.7 12 7.2M2 9.6 7 12.1 12 9.6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function IconeEstrela() {
+  return (
+    <svg viewBox="0 0 14 14" aria-hidden="true">
+      <path
+        d="M7 1.8 8.3 5h3.4L9.2 7.1l1.1 3.3L7 8.6 3.7 10.4 4.8 7.1 2.3 5h3.4L7 1.8Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
