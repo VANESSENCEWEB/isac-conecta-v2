@@ -95,15 +95,9 @@
   outline-offset: 3px;
 }
 
-/* A partir do tablet a pílula sai de cima dos cards e fica abaixo do cabeçalho. */
-@media (min-width: 768px) {
+/* No desktop a barra some. Os links passam para o cabeçalho. */
+@media (min-width: 900px) {
   .nav-inferior {
-    position: static;
-    z-index: auto;
-    bottom: auto;
-    left: auto;
-    width: min(640px, 100%);
-    margin: 0 auto 12px;
-    transform: none;
+    display: none;
   }
 }

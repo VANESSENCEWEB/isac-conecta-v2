@@ -163,9 +163,35 @@
 
 .cabecalho__anunciar:focus-visible,
 .cabecalho__menu:focus-visible,
-.cabecalho__filtros:focus-visible {
+.cabecalho__filtros:focus-visible,
+.cabecalho__link:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 3px;
+}
+
+/* Os links do perfil só aparecem no desktop. No celular eles estão na barra. */
+.cabecalho__links {
+  display: none;
+}
+
+.cabecalho__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--raio-pilula);
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cabecalho__link--ativo {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  font-weight: 700;
 }
 
 /* A partir do tablet, logo, busca, Anunciar e menu ficam na mesma linha. */
@@ -178,5 +204,29 @@
 
   .cabecalho__anunciar {
     white-space: nowrap;
+  }
+}
+
+/* Desktop: links ao lado da busca. A barra de baixo não aparece. */
+@media (min-width: 900px) {
+  .cabecalho {
+    grid-template-columns: auto minmax(140px, 1fr) auto auto auto;
+    grid-template-areas: "logo busca links anunciar menu";
+  }
+
+  .cabecalho--sem-anunciar {
+    grid-template-columns: auto minmax(180px, 1fr) auto auto;
+    grid-template-areas: "logo busca links menu";
+  }
+
+  .cabecalho--sem-anunciar .cabecalho__anunciar {
+    display: none;
+  }
+
+  .cabecalho__links {
+    display: flex;
+    grid-area: links;
+    align-items: center;
+    gap: 2px;
   }
 }
