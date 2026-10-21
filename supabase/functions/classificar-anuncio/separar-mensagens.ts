@@ -21,6 +21,11 @@ export type Mensagem = {
   indice: number   // posição na conversa (0, 1, 2...), usada para ligar a resposta da IA à mensagem
   texto: string    // o conteúdo, sem o nome de quem escreveu
   pessoa: string   // apelido anônimo ("pessoa-1"), só para achar repetidos da mesma pessoa
+  autor?: string   // nome como aparece no grupo. SÓ existe no modo convites (moderador) e NUNCA vai para a IA
+}
+
+export type OpcoesSeparar = {
+  manterAutor?: boolean // true só no modo convites: guarda o nome de quem escreveu, para o ISAC convidar
 }
 
 // Começo de linha do Android: "20/10/2026 08:14 - Nome: texto" (ano com 2 ou 4 dígitos)
@@ -69,8 +74,8 @@ function ehMensagemSemConteudo(texto: string): boolean {
 }
 
 // Lê o .txt do WhatsApp.
-// Recebe o texto inteiro. Devolve as mensagens, sem nomes.
-function separarExportacao(texto: string): Mensagem[] {
+// Recebe o texto inteiro. Devolve as mensagens, sem nomes (a não ser com manterAutor).
+function separarExportacao(texto: string, manterAutor: boolean): Mensagem[] {
   const mensagens: Mensagem[] = []
   const apelidos = new Map<string, string>() // nome real → "pessoa-N" (o nome real não sai desta função)
 
@@ -85,7 +90,9 @@ function separarExportacao(texto: string): Mensagem[] {
       ultimaFoiAviso = false
       const nome = partes[3].trim()
       if (!apelidos.has(nome)) apelidos.set(nome, `pessoa-${apelidos.size + 1}`)
-      mensagens.push({ indice: mensagens.length, texto: partes[4], pessoa: apelidos.get(nome) as string })
+      const mensagem: Mensagem = { indice: mensagens.length, texto: partes[4], pessoa: apelidos.get(nome) as string }
+      if (manterAutor) mensagem.autor = nome.replace(/^~\s*/, '').replace(/[\u200e\u2068\u2069]/g, '').trim()
+      mensagens.push(mensagem)
     } else if (LINHA_DE_SISTEMA.test(linha)) {
       ultimaFoiAviso = true // aviso do WhatsApp no formato do Android: pula
     } else if (!ultimaFoiAviso && mensagens.length > 0 && linha.trim() !== '') {
@@ -122,9 +129,11 @@ export function esconderDadosSensiveis(texto: string): string {
 }
 
 // Função principal deste arquivo.
-// Recebe o texto (colado ou .txt). Devolve as mensagens limpas, sem as automáticas.
-export function separarMensagens(texto: string): Mensagem[] {
-  const brutas = pareceExportacaoDoWhatsApp(texto) ? separarExportacao(texto) : separarTextoColado(texto)
+// Recebe o texto (colado ou .txt) e as opções. Devolve as mensagens limpas, sem as automáticas.
+export function separarMensagens(texto: string, opcoes: OpcoesSeparar = {}): Mensagem[] {
+  const brutas = pareceExportacaoDoWhatsApp(texto)
+    ? separarExportacao(texto, opcoes.manterAutor === true)
+    : separarTextoColado(texto)
 
   return brutas
     .map((mensagem) => ({ ...mensagem, texto: esconderDadosSensiveis(mensagem.texto) }))

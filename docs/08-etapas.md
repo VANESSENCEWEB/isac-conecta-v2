@@ -111,7 +111,7 @@
 **Objetivo:** do texto bagunçado ao anúncio na moderação.
 **Você aprende:** Edge Functions, chamar uma API de IA e validar JSON.
 
-- [x] Edge Function `classificar-anuncio` (ver [05](05-motor-de-ia.md) e [supabase/GUIA-IA.md](../supabase/GUIA-IA.md)), com o motor local de plano B, as conversas ignoradas, o modo "é anúncio", o formato real do iPhone e 44 testes
+- [x] Edge Function `classificar-anuncio` (ver [05](05-motor-de-ia.md) e [supabase/GUIA-IA.md](../supabase/GUIA-IA.md)), com o motor local de plano B, as conversas ignoradas, o modo "é anúncio", o formato real do iPhone, o modo convites e 46 testes
 - [x] *Secret* `LLM_API_KEY` configurado no Supabase (**não** no `.env` do front)
 - [x] Tela Processando com o robô e o motion (`src/components/motion/`) e o serviço `src/services/ia.js`
 - [x] Telas Entrada (colar texto e importar `.txt`), Revisão e Confirmação, ligadas à Processando
@@ -141,6 +141,9 @@
 - [ ] Fila, Análise e a folha de Motivo (com gravação no `moderacao_log`)
 - [ ] Denúncias: Edge Function `denunciar`, lista, manter ou retirar, e RN09 (3 denúncias = sai do ar)
 - [ ] Usuários (suspender) e Categorias (ligar e desligar)
+- [x] Banco dos convites (D15): `migrations/005_convites.sql`, com 25 testes
+- [ ] Convites: Importar o grupo (IA no modo convites), Fila de convites com o botão Convidar (abre o WhatsApp do ISAC), registrar SAIR
+- [ ] Tela `/convite/:codigo`: ver o anúncio, Entrar e publicar, ou Não quero
 
 **Pronto quando:** um anúncio aprovado aparece na Vitrine, e um recusado mostra o motivo para o dono.
 

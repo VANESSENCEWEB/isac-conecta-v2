@@ -10,8 +10,10 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 | `migrations/002_funcoes_e_gatilhos.sql` | Regras que o banco aplica sozinho: cria o perfil no cadastro, devolve o anúncio editado para a moderação, tira do ar com 3 denúncias… |
 | `migrations/003_rls.sql` | A segurança: quem pode ler e quem pode mudar cada tabela |
 | `migrations/004_funcoes_fora_da_api.sql` | Move as funções de apoio para o schema `privado`, que a API não publica (zera 6 avisos do Security Advisor) |
+| `migrations/005_convites.sql` | Os convites: o ISAC importa o grupo e convida o dono de cada anúncio (decisão D15). Explicação no fim deste guia |
 | `seed.sql` | Os dados da demo: 6 categorias, 12 contas, 10 anúncios ativos, 3 pendentes, 2 destaques |
 | `testes/rls_testes.sql` | 31 testes que tentam burlar a segurança e mostram OK ou FALHOU |
+| `testes/convites_testes.sql` | 25 testes dos convites (quem lê, quem convida, quem aceita, SAIR, prazo de 7 dias) |
 
 ## Como rodar (uma vez, na ordem)
 
@@ -22,6 +24,8 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 5. Depois com `004_funcoes_fora_da_api.sql`.
 6. Depois com `seed.sql`.
 7. Por último, `testes/rls_testes.sql`. Aparece uma tabela com 31 linhas. **Todas precisam dizer OK.**
+
+> **Já rodou até o 7 antes?** Rode só a `migrations/005_convites.sql` e depois `testes/convites_testes.sql` (25 linhas, todas OK). Aparece o aviso "pg_cron indisponível"? Veja a seção Convites no fim deste guia.
 
 > Já rodou o seed antes da 004? Sem problema: rode a 004 agora e os testes de novo. As duas ordens foram testadas.
 
@@ -113,6 +117,54 @@ Para virar moderadora com a sua própria conta, depois que o cadastro da Etapa 5
 update public.perfis_privados set papel = 'moderador' where telefone = 'SEU-TELEFONE-COM-DDD';
 ```
 
+## Convites (migration 005)
+
+**Para que serve:** o ISAC importa a conversa do grupo e cada anúncio de outra pessoa vira um **convite**. Ele não aparece na vitrine. O dono recebe o link pelo WhatsApp do ISAC, entra com o telefone dele e confirma. Aí o anúncio é criado em nome dele, como `pendente`. Por que assim: decisão D15, em `docs/10-decisoes.md`.
+
+**O caminho de um convite:**
+
+| Status | O que aconteceu | Quem faz |
+|---|---|---|
+| `rascunho` | O moderador importou a conversa | Moderador (`insert` na tabela `convites`) |
+| `convidado` | O moderador tocou em **Convidar** e mandou a mensagem | `convite_marcar_enviado` |
+| `aceito` | O dono entrou e publicou: virou anúncio `pendente` | `aceitar_convite` |
+| `recusado` | O dono tocou em **Não quero** ou respondeu SAIR | `recusar_convite` ou `registrar_nao_contatar` |
+| (apagado) | Ninguém respondeu em 7 dias | A limpeza diária |
+
+**As regras que o banco garante (mesmo se o front errar):**
+- Um convite só por pessoa. Os anúncios do mesmo telefone vão juntos num link só.
+- Quem pediu SAIR nem entra na fila na próxima importação.
+- O link mostra só o anúncio e o final do telefone (`••••0000`). Nunca o nome, o número ou o texto original.
+- Só o dono do telefone aceita. O WhatsApp do anúncio é o do login dele.
+- Respondeu (sim ou não)? O nome, o telefone e o texto do convite são apagados na hora.
+- A lista de "não contatar" (`historico_contato`) guarda só o hash do telefone, e ninguém lê pela API.
+
+**Para o front (Etapa 9, telas do Cursor):**
+
+```js
+// Moderador: importar (o resultado da IA no modo convites traz nome_no_grupo e telefone_do_autor)
+supabase.from('convites').insert(itens.map((item) => ({
+  grupo, nome_no_grupo: item.nome_no_grupo, telefone: item.whatsapp ?? item.telefone_do_autor,
+  texto_original: item.texto_original, alerta: item.alerta, categoria_id, titulo: item.titulo,
+  descricao: item.descricao, preco: item.preco, tipo_preco: item.tipo_preco, bairro: item.bairro,
+}))).select()
+// A fila: supabase.from('convites').select('*').in('status', ['rascunho', 'convidado'])
+// bloqueio = 'ja_convidado' → mostrar "Já recebeu convite" e esconder o botão Convidar
+
+// Moderador: Convidar (devolve o código; o link é <site>/convite/<codigo>)
+supabase.rpc('convite_marcar_enviado', { p_convite_id: id })
+// Moderador: a pessoa respondeu SAIR no WhatsApp do ISAC
+supabase.rpc('registrar_nao_contatar', { p_telefone: '81999990000' })
+
+// Qualquer pessoa com o link (tela /convite/:codigo)
+supabase.rpc('ver_convite', { p_codigo })      // null = link vencido ou já respondido
+supabase.rpc('recusar_convite', { p_codigo })  // "Não quero"
+// Logado com o telefone do convite
+supabase.rpc('aceitar_convite', { p_codigo, p_aceitou: true, p_bairro: null })  // devolve os ids dos anúncios
+```
+
+**Limpeza automática (pg_cron):** apaga todo dia, às 3h, os convites que ninguém respondeu em 7 dias. Se a 005 avisar "pg_cron indisponível", ligue em **Database → Extensions → pg_cron → Enable** e rode de novo **só o último bloco** da 005 (o "8. LIMPEZA AUTOMÁTICA", do `do $$` até o fim). O arquivo inteiro não roda duas vezes, porque as tabelas já existem. Sem o pg_cron, a limpeza acontece a cada **Convidar**, e o link vencido já não abre.
+
 ## Como eu testei antes de te entregar
 
-Rodei os arquivos num PostgreSQL 16 local que imita o Supabase (os papéis `anon` e `authenticated`, o `auth.uid()` e a tabela `auth.users`). Depois rodei os 31 testes. Todos deram OK, e o banco ficou igual depois dos testes. Rodar o `seed.sql` duas vezes também não duplica nada.
+Rodei os arquivos num PostgreSQL 16 local que imita o Supabase (os papéis `anon` e `authenticated`, o `auth.uid()` e a tabela `auth.users`). Depois rodei os 31 testes e os 25 dos convites. Todos deram OK, e o banco ficou igual depois dos testes. Rodar o `seed.sql` duas vezes também não duplica nada.
