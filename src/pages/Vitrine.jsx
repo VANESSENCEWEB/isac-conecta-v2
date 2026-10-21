@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
@@ -12,6 +12,7 @@ import { IconeBusca, IconePino, IconeSeta } from '../components/Icones.jsx'
 import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
 import Botao from '../components/Botao.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
+import { useSessao } from '../hooks/useSessao.js'
 import { categorias, buscarCategoria } from '../dados/categorias.js'
 import { listarAnunciosFalsos, listarBairros } from '../dados/anunciosFalsos.js'
 import { filtrarAnuncios } from '../utils/filtrarAnuncios.js'
@@ -82,6 +83,9 @@ function EsqueletoLista() {
 // Devolve a página inteira.
 export default function Vitrine() {
   const [params, setParams] = useSearchParams()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { logado } = useSessao()
   const { alternarFavorito, estaFavorito } = useFavoritos()
   const [situacao, setSituacao] = useState(() => situacaoInicial(params.get('estado')))
   const [busca, setBusca] = useState(params.get('q') || '')
@@ -91,7 +95,8 @@ export default function Vitrine() {
   const [raioKm, setRaioKm] = useState(10)
   const [ordem, setOrdem] = useState('recentes')
   const [quantidadeVisivel, setQuantidadeVisivel] = useState(POR_VEZ)
-  const [painelAberto, setPainelAberto] = useState(params.get('painel') === '1')
+  const [painelLocal, setPainelLocal] = useState(params.get('painel') === '1')
+  const painelAberto = pathname === '/buscar' || painelLocal
   const [aviso, setAviso] = useState('')
   const [indiceDestaque, setIndiceDestaque] = useState(0)
   const carrosselRef = useRef(null)
@@ -138,7 +143,7 @@ export default function Vitrine() {
     setBairro('')
     setRaioKm(null)
     setQuantidadeVisivel(POR_VEZ)
-    setPainelAberto(false)
+    setPainelLocal(false)
   }
 
   // Troca um filtro e volta a mostrar só os primeiros cards.
@@ -172,12 +177,43 @@ export default function Vitrine() {
     setIndiceDestaque(indice)
   }
 
-  function focarBusca() {
-    document.getElementById('busca')?.focus()
+  // Fecha o painel. Em /buscar, volta para a vitrine.
+  // Não recebe argumentos.
+  // Não devolve valor.
+  function fecharPainel() {
+    setPainelLocal(false)
+
+    if (pathname === '/buscar') {
+      navigate('/')
+    }
+  }
+
+  // Abre ou fecha os filtros. Fora da vitrine, o cabeçalho manda para /buscar.
+  // Não recebe argumentos.
+  // Não devolve valor.
+  function alternarFiltros() {
+    if (pathname === '/buscar') {
+      navigate('/')
+      return
+    }
+
+    setPainelLocal((aberto) => !aberto)
+  }
+
+  // Salva o anúncio, ou pede login quando a pessoa ainda é visitante.
+  // Recebe o id do anúncio.
+  // Não devolve valor.
+  function aoFavoritar(id) {
+    if (!logado) {
+      navigate('/publicar')
+      return
+    }
+
+    alternarFavorito(id)
   }
 
   function avisarProximaEtapa() {
-    setAviso('O cadastro e a publicação entram na próxima etapa. Por enquanto, dá para ver a vitrine e o detalhe.')
+    setAviso('O menu entra numa etapa seguinte.')
   }
 
   const chips = []
@@ -208,16 +244,11 @@ export default function Vitrine() {
         <Cabecalho
           busca={busca}
           onBusca={setBusca}
-          onFiltros={() => setPainelAberto((aberto) => !aberto)}
-          onAnunciar={avisarProximaEtapa}
+          onFiltros={alternarFiltros}
+          onAnunciar={() => navigate('/publicar')}
           onMenu={avisarProximaEtapa}
         />
-        <NavegacaoInferior
-          ativo="vitrine"
-          onBuscar={focarBusca}
-          onPublicar={avisarProximaEtapa}
-          onEntrar={avisarProximaEtapa}
-        />
+        <NavegacaoInferior />
       </div>
 
       {aviso ? (
@@ -234,7 +265,7 @@ export default function Vitrine() {
           raioKm={raioKm}
           onBairro={(valor) => mudarFiltro(setBairro, valor)}
           onRaio={(valor) => mudarFiltro(setRaioKm, valor)}
-          onFechar={() => setPainelAberto(false)}
+          onFechar={fecharPainel}
         />
       ) : null}
 
@@ -243,7 +274,7 @@ export default function Vitrine() {
           <VitrineCheia
             saudacao={montarSaudacao()}
             lugar={textoDoLugar(bairro, raioKm)}
-            onAbrirLugar={() => setPainelAberto(true)}
+            onAbrirLugar={() => setPainelLocal(true)}
             categoria={categoria}
             onCategoria={(valor) => mudarFiltro(setCategoria, valor)}
             destaques={destaques}
@@ -261,7 +292,7 @@ export default function Vitrine() {
             onVerMais={() => setQuantidadeVisivel((atual) => atual + POR_VEZ)}
             listaRef={listaRef}
             estaFavorito={estaFavorito}
-            onFavoritar={alternarFavorito}
+            onFavoritar={aoFavoritar}
             onAviso={avisarProximaEtapa}
           />
         ) : (
@@ -445,8 +476,8 @@ function VitrineCheia({
 
       <footer className="vitrine__rodape">
         <div className="vitrine__links">
-          <button type="button" onClick={onAviso}>Termos de uso</button>
-          <button type="button" onClick={onAviso}>Política de privacidade</button>
+          <Link to="/termos">Termos de uso</Link>
+          <Link to="/privacidade">Política de privacidade</Link>
           <button type="button" onClick={onAviso}>Fale com o ISAC</button>
         </div>
         <p>
