@@ -8,7 +8,8 @@
 //   const { data, error } = await supabase.functions.invoke('classificar-anuncio', {
 //     body: { texto },                        // a conversa inteira
 //     body: { texto, forcar_anuncio: true },  // uma mensagem que a pessoa marcou como "É anúncio"
-//   })
+//     body: { texto, modo: 'convites' },      // SÓ moderador: cada item volta com quem postou no grupo
+//   })                                        // (nome_no_grupo e telefone_do_autor), para os convites
 //
 // Secrets (Supabase → Edge Functions → Secrets). NUNCA no código nem no .env do front:
 //   LLM_API_KEY   chave da IA. Sem ela, a função usa só o motor local (plano B).
@@ -61,7 +62,7 @@ Deno.serve(async (pedido: Request) => {
   if (!usuario) return responder({ erro: 'Entre na sua conta para publicar.' }, 401)
 
   // 2. Lê e confere a entrada
-  let corpo: { texto?: unknown; forcar_anuncio?: unknown }
+  let corpo: { texto?: unknown; forcar_anuncio?: unknown; modo?: unknown }
   try {
     corpo = await pedido.json()
   } catch {
@@ -71,6 +72,14 @@ Deno.serve(async (pedido: Request) => {
   if (texto.trim().length < 5) return responder({ erro: 'Cole pelo menos uma mensagem.' }, 400)
   if (texto.length > LIMITE_DE_CARACTERES) {
     return responder({ erro: `O texto passou de ${LIMITE_DE_CARACTERES.toLocaleString('pt-BR')} caracteres. Mande em partes menores.` }, 413)
+  }
+
+  // 2b. Modo convites: só a equipe do ISAC recebe o nome de quem postou no grupo.
+  //     O papel vem do banco (perfis_privados), não do que o front disser.
+  const modoConvites = corpo.modo === 'convites'
+  if (modoConvites) {
+    const { data: privado } = await supabase.from('perfis_privados').select('papel').eq('id', usuario.id).maybeSingle()
+    if (privado?.papel !== 'moderador') return responder({ erro: 'Só a equipe do ISAC importa conversas para convites.' }, 403)
   }
 
   // 3. Anúncios da pessoa nos últimos 30 dias, para achar repetidos (doc 05, passo 6).
@@ -87,6 +96,7 @@ Deno.serve(async (pedido: Request) => {
   try {
     const resultado = await processarTexto(texto, lerConfigIA(), recentes ?? [], {
       forcarAnuncio: corpo.forcar_anuncio === true, // só o valor true liga o modo; qualquer outra coisa é false
+      incluirAutor: modoConvites,
     })
     return responder(resultado)
   } catch (erro) {

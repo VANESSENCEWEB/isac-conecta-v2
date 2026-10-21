@@ -27,7 +27,7 @@ texto ─▶ 1. separar mensagens (tira o nome de quem escreveu)
 | `chamar-ia.ts` | Fala com a IA no "formato OpenAI" (Groq, OpenRouter, OpenAI...) |
 | `validar.ts` | Confere o que a IA devolveu |
 | `duplicados.ts` | Junta os anúncios repetidos |
-| `testes/motor.test.ts` | 44 testes automáticos (sem internet: uma "IA falsa" responde) |
+| `testes/motor.test.ts` | 46 testes automáticos (sem internet: uma "IA falsa" responde) |
 | `testes/avaliar-ia.ts` | Mede a IA de verdade nos 21 exemplos (meta: 85% na categoria) |
 
 ## Por que a Groq (decisão D14)
@@ -106,6 +106,8 @@ export async function classificarTexto(texto) {
 - **`ignoradas`**: as mensagens que não viraram anúncio (até 300), sem o nome de quem escreveu. `motivo: "conversa"` = o pré-filtro viu que é conversa comum; `"ia"` = a IA leu e achou que não é anúncio. A tela mostra em "Conferir conversas ignoradas".
 
 **Modo "É anúncio"**: quando a pessoa marca uma mensagem ignorada, o front chama de novo com `{ texto, forcar_anuncio: true }`. A função trata o texto inteiro como **um** anúncio, chama a IA e devolve **um** item. Se nem a IA achar anúncio, devolve o rascunho das regras com confiança baixa ("confira tudo").
+
+**Modo convites** (só moderador, decisão D15): o front chama com `{ texto, modo: 'convites' }`. A função confere no banco se quem chamou é moderador (senão, erro 403). Cada item volta com `nome_no_grupo` (como a pessoa aparece no grupo, sem o "~ ") e `telefone_do_autor` (quando o "nome" é um telefone, de quem não tem nome no WhatsApp). As ignoradas também trazem `nome_no_grupo`. **O nome nunca vai para a IA**: ele fica guardado só dentro da função e volta direto para o moderador. Fora desse modo, o nome não aparece em lugar nenhum da resposta (há teste para isso). Os itens seguem para a tabela `convites` (veja `supabase/GUIA-BANCO.md`).
 
 - **`resumo`** alimenta os contadores da tela Processando (lidas, anúncios, para revisar).
 - **`alerta`** preenchido → card com a etiqueta vermelha "Possível golpe".

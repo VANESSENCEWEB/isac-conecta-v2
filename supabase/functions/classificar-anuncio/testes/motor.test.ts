@@ -306,3 +306,39 @@ test('oferta curta: "faz camisa e caneca" e preço com "$" sem o R', () => {
   assert.equal(rascunhoLocal(1, 'Fazemos o vídeo da sua loja tbm ok').titulo, 'O vídeo da sua loja')
   assert.equal(valeMandarParaIA('Tá bonito em qual valor'), false, 'pergunta sem "?" continua conversa')
 })
+
+// ---------- 8. modo convites (ISAC importa o grupo) ----------
+const CONVERSA_CONVITES = [
+  '[21/10/2026, 14:23:59] Grupo do Bairro: ‎Você entrou usando o link do grupo',
+  '[21/10/2026, 14:30:00] ~ Fulana: Vendo pipoqueira elétrica seminova R$ 165,00',
+  '[21/10/2026, 14:31:00] +55 81 97777-0000: Faço frete e carreto no Cabo, preço a combinar',
+  '[21/10/2026, 14:32:00] ~ Beltrano: bom dia grupo',
+].join('\n')
+
+test('modo convites: cada item volta com quem postou, e a IA não recebe o nome', async () => {
+  let pedidoParaIA = ''
+  const fetchOriginal = globalThis.fetch
+  globalThis.fetch = (async (_url: unknown, init?: { body?: string }) => {
+    pedidoParaIA = init?.body ?? ''
+    return new Response('erro de teste', { status: 500 }) // a IA "falha" e o motor local responde
+  }) as typeof fetch
+  try {
+    const resultado = await processarTexto(CONVERSA_CONVITES, { chave: 'x', modelo: 'm', urlBase: 'http://ia' }, [], { incluirAutor: true })
+    const pipoqueira = resultado.itens.find((item) => /pipoqueira/i.test(item.titulo))
+    const frete = resultado.itens.find((item) => /frete/i.test(item.titulo))
+    assert.equal(pipoqueira?.nome_no_grupo, 'Fulana', 'o "~ " do iPhone sai do nome')
+    assert.equal(pipoqueira?.telefone_do_autor, null)
+    assert.equal(frete?.telefone_do_autor, '81977770000', 'autor sem nome no WhatsApp: o "nome" é o telefone')
+    assert.equal(resultado.ignoradas[0].nome_no_grupo, 'Beltrano')
+    assert.ok(pedidoParaIA.length > 0, 'a IA foi chamada')
+    assert.ok(!/Fulana|Beltrano|97777/.test(pedidoParaIA), 'nome e telefone do autor não vão para a IA')
+  } finally {
+    globalThis.fetch = fetchOriginal
+  }
+})
+
+test('sem o modo convites, o nome de quem postou não aparece em lugar nenhum', async () => {
+  const resultado = await processarTexto(CONVERSA_CONVITES, null)
+  assert.ok(!/Fulana|Beltrano/.test(JSON.stringify(resultado)))
+  assert.ok(resultado.itens.every((item) => !('nome_no_grupo' in item)))
+})

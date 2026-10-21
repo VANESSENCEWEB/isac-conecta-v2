@@ -13,7 +13,7 @@
 // =============================================================================
 
 import { separarMensagens, type Mensagem } from './separar-mensagens.ts'
-import { rascunhoLocal, valeMandarParaIA, type Rascunho } from './motor-local.ts'
+import { rascunhoLocal, valeMandarParaIA, normalizarTelefone, type Rascunho } from './motor-local.ts'
 import { validarItem } from './validar.ts'
 import { marcarRepetidos, type AnuncioRecente, type RascunhoFinal } from './duplicados.ts'
 import { chamarIA, type ConfigIA } from './chamar-ia.ts'
@@ -26,10 +26,28 @@ const MAXIMO_DE_IGNORADAS = 300          // a lista que volta para a tela (o tot
 // Uma mensagem que não virou anúncio.
 // motivo: 'conversa' = o pré-filtro viu que é conversa comum (nem foi para a IA)
 //         'ia'       = a IA leu e achou que não é anúncio
-export type Ignorada = { indice: number; texto: string; motivo: 'conversa' | 'ia' }
+export type Ignorada = { indice: number; texto: string; motivo: 'conversa' | 'ia'; nome_no_grupo?: string | null }
 
 export type Opcoes = {
   forcarAnuncio?: boolean // true = o texto inteiro é UM anúncio que a pessoa marcou ("É anúncio")
+  // true = modo convites (só moderador): cada item volta com quem postou no grupo,
+  // para o ISAC convidar o dono. O nome nunca vai para a IA.
+  incluirAutor?: boolean
+}
+
+// Quem postou a mensagem, para o convite (modo convites).
+//   nome_no_grupo: como a pessoa aparece no grupo ("Marcone", "+55 81 97777-0000")
+//   telefone_do_autor: quando o "nome" é um telefone (pessoa sem nome no WhatsApp)
+export type Autor = { nome_no_grupo: string | null; telefone_do_autor: string | null }
+
+// Monta o autor de uma mensagem. Recebe o nome como veio no .txt (ou undefined).
+function montarAutor(nome: string | undefined): Autor {
+  if (!nome) return { nome_no_grupo: null, telefone_do_autor: null }
+  const pareceTelefone = /^\+?[\d\s().-]{10,20}$/.test(nome)
+  return {
+    nome_no_grupo: nome.slice(0, 60),
+    telefone_do_autor: pareceTelefone ? normalizarTelefone(nome) : null,
+  }
 }
 
 export type Resultado = {
@@ -41,7 +59,7 @@ export type Resultado = {
     para_revisar: number      // com alerta
     ignoradas: number         // conversa comum, perguntas
   }
-  itens: (RascunhoFinal & { texto_original: string })[]
+  itens: (RascunhoFinal & { texto_original: string } & Partial<Autor>)[]
   ignoradas: Ignorada[]       // até 300; o total está em resumo.ignoradas
 }
 
@@ -89,15 +107,19 @@ async function analisarForcado(mensagem: Mensagem, configIA: ConfigIA | null) {
 // Monta a lista das mensagens que ficaram de fora, com o motivo.
 // Recebe todas as mensagens, os índices que foram para a IA e os que viraram anúncio.
 // Devolve no máximo MAXIMO_DE_IGNORADAS itens (o texto já vem sem nomes, e-mail e CPF).
-function listarIgnoradas(mensagens: Mensagem[], foramParaIA: Set<number>, viraramAnuncio: Set<number>): Ignorada[] {
+function listarIgnoradas(mensagens: Mensagem[], foramParaIA: Set<number>, viraramAnuncio: Set<number>, incluirAutor: boolean): Ignorada[] {
   return mensagens
     .filter((mensagem) => !viraramAnuncio.has(mensagem.indice))
     .slice(0, MAXIMO_DE_IGNORADAS)
-    .map((mensagem) => ({
-      indice: mensagem.indice,
-      texto: mensagem.texto.slice(0, 1000),
-      motivo: foramParaIA.has(mensagem.indice) ? 'ia' : 'conversa',
-    }))
+    .map((mensagem) => {
+      const ignorada: Ignorada = {
+        indice: mensagem.indice,
+        texto: mensagem.texto.slice(0, 1000),
+        motivo: foramParaIA.has(mensagem.indice) ? 'ia' : 'conversa',
+      }
+      if (incluirAutor) ignorada.nome_no_grupo = montarAutor(mensagem.autor).nome_no_grupo
+      return ignorada
+    })
 }
 
 // Função principal.
@@ -114,7 +136,7 @@ export async function processarTexto(
   // No modo "é anúncio", o texto inteiro é uma mensagem só (mesmo com várias linhas)
   const mensagens: Mensagem[] = opcoes.forcarAnuncio
     ? separarMensagens(limitado.replace(/\r?\n/g, ' ')).slice(0, 1)
-    : separarMensagens(limitado)
+    : separarMensagens(limitado, { manterAutor: opcoes.incluirAutor === true })
 
   // Pré-filtro: conversa comum nem vai para a IA (no modo "é anúncio", tudo vai)
   const candidatas = opcoes.forcarAnuncio ? mensagens : mensagens.filter((mensagem) => valeMandarParaIA(mensagem.texto))
@@ -131,10 +153,12 @@ export async function processarTexto(
     else usouLocal++
   }
 
-  const textoDe = new Map(mensagens.map((mensagem) => [mensagem.indice, mensagem.texto]))
+  const mensagemDe = new Map(mensagens.map((mensagem) => [mensagem.indice, mensagem]))
   const itens = marcarRepetidos(rascunhos, recentes).map((item) => ({
     ...item,
-    texto_original: textoDe.get(item.indice) ?? '',
+    texto_original: mensagemDe.get(item.indice)?.texto ?? '',
+    // Modo convites: quem postou (o nome só existe aqui, nunca foi para a IA)
+    ...(opcoes.incluirAutor ? montarAutor(mensagemDe.get(item.indice)?.autor) : {}),
   }))
 
   return {
@@ -151,6 +175,7 @@ export async function processarTexto(
       mensagens,
       new Set(candidatas.map((mensagem) => mensagem.indice)),
       new Set(itens.map((item) => item.indice)),
+      opcoes.incluirAutor === true,
     ),
   }
 }

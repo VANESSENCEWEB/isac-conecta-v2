@@ -35,6 +35,8 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | 7a | Motor de IA: Edge Function `classificar-anuncio` | Claude | `claude/etapa-7-motor-ia` | No `main` · publicada no Supabase, com a chave |
 | 7m | Tela Processando com o robô e o motion + `services/ia.js` | Claude | `claude/motion-processando` | Pronta · Vanessa testa em `/demo-motion.html` |
 | 7b | Telas Entrada, Revisão e Confirmação, e ligar a Processando na rota `/publicar` | Cursor | (depois da 7m) | Próxima |
+| 9c | Convites (D15): banco `005_convites.sql` e o modo convites da IA | Claude | `claude/convites` | Pronta · Vanessa roda a 005 e os testes |
+| 9d | Telas dos convites: Importar o grupo, Fila de convites e `/convite/:codigo` | Cursor | (depois da 9) | Aguardando |
 
 ## Combinados entre as frentes
 
