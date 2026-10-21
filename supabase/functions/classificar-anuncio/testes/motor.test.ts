@@ -295,3 +295,14 @@ test('título: palavra em CAIXA ALTA fica minúscula e o título não termina em
   const tv = rascunhoLocal(1, '📺 TV BOX DESBLOQUEADA 📺 Todos os canais liberados')
   assert.match(tv.titulo, /^TV box desbloqueada/, 'a sigla TV continua maiúscula')
 })
+
+// Visto numa segunda exportação real (out/2026), reescrito com outras palavras
+test('oferta curta: "faz camisa e caneca" e preço com "$" sem o R', () => {
+  assert.equal(valeMandarParaIA('Faz camisa e caneca personalizada'), true)
+  const pecas = rascunhoLocal(0, '❤️‍🔥❤️‍🔥.\n10 camisetas por $30,00')
+  assert.equal(pecas.eh_anuncio, true)
+  assert.equal(pecas.preco, 30)
+  assert.equal(pecas.titulo, '10 camisetas')
+  assert.equal(rascunhoLocal(1, 'Fazemos o vídeo da sua loja tbm ok').titulo, 'O vídeo da sua loja')
+  assert.equal(valeMandarParaIA('Tá bonito em qual valor'), false, 'pergunta sem "?" continua conversa')
+})

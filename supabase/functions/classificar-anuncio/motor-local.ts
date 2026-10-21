@@ -103,7 +103,7 @@ export function extrairPreco(texto: string, categoria: Categoria | null): { prec
 
 
   // 1º: valor com "R$" antes ou "reais/conto/pila" depois (mais confiável)
-  const comMoeda = limpo.match(/r\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?|(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?\s*(reais|real|conto|contos|pila|mil)\b/)
+  const comMoeda = limpo.match(/r?\$\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?|(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?\s*(reais|real|conto|contos|pila|mil)\b/)
   if (comMoeda) {
     const inteiro = comMoeda[1] || comMoeda[3]
     const centavos = comMoeda[2] || comMoeda[4]
@@ -139,8 +139,8 @@ const REGRAS_DE_CATEGORIA: [Categoria, RegExp][] = [
   ['eventos',     /\b(feira|festa|evento|show|bazar|quermesse|encontro|inscricoes|inscricao|torneio|campeonato|culto|missa|palestra|oficina)\b/],
   // Comida feita em casa é produto ("faço bolo"), mesmo com o verbo "faço"
   ['produtos',    /\b(bolo|bolos|salgado|salgados|doces|docinhos|brigadeiro|coxinha|marmita|quentinha|pastel|torta|pao|paes|acai|cesta|empada|pudim|geladinho|dindin|sacole)\b/],
-  ['servicos',    /\b(conserto|consertos|faco|fazemos|servico|servicos|aula|aulas|reforco|manicure|pedicure|cabeleireir[oa]|diarista|faxina|frete|fretes|carreto|baba|pedreiro|eletricista|encanador|instalacao|instalo|pintor|pintura|costura|costureira|lavagem|mecanico|marido de aluguel|design|fotografo|personal|iptv|streaming|assinatura|internet|wi-?fi)\b/],
-  ['produtos',    /\b(vendo|vende-se|vende|venda|troco|novo|nova|seminovo|seminova|usado|usada|lacrado|promocao|disponivel|doacao|doando|doo|doa-se|bicicleta|celular|geladeira|fogao|sofa|cama|mesa|guarda-roupa|tv|televisao|roupas?|sapatos?|tenis)\b/],
+  ['servicos',    /\b(conserto|consertos|faco|faz|fazem|fazemos|personaliz\w*|servico|servicos|aula|aulas|reforco|manicure|pedicure|cabeleireir[oa]|diarista|faxina|frete|fretes|carreto|baba|pedreiro|eletricista|encanador|instalacao|instalo|pintor|pintura|costura|costureira|lavagem|mecanico|marido de aluguel|design|fotografo|personal|iptv|streaming|assinatura|internet|wi-?fi)\b/],
+  ['produtos',    /\b(vendo|vende-se|vende|venda|troco|novo|nova|seminovo|seminova|usado|usada|lacrado|promocao|disponivel|doacao|doando|doo|doa-se|bicicleta|celular|geladeira|fogao|sofa|cama|mesa|guarda-roupa|tv|televisao|roupas?|sapatos?|tenis|sandalias?|calcinhas?|cuecas?|lingerie|pijamas?|camisas?|camisetas?|blusas?|vestidos?|bermudas?|shorts?|calcas?|bolsas?|perfumes?|canecas?|pipoqueira)\b/],
 ]
 
 export function adivinharCategoria(texto: string): Categoria | null {
@@ -158,7 +158,7 @@ export function adivinharCategoria(texto: string): Categoria | null {
 // não são anúncio: são pessoas procurando, não oferecendo.
 // -----------------------------------------------------------------------------
 const PEDIDO_OU_PERGUNTA = /^(alguem|alguém|quem|onde|procuro|procura-se|preciso de|precisando de|sabe(m)? de|tem alguem|indicacao|indica)\b|\?\s*$/
-const VERBOS_DE_OFERTA = /\b(vendo|vende-se|vende|faco|fazemos|alugo|aluga-se|ofereco|oferecemos|troco|doo|doa-se|doacao|doando|conserto|atendo|entrego|faco entrega|contrata|contratamos|precisa-se|disponivel|encomenda|encomendas|promocao|participe|venha|convidamos|traga|precisamos de voluntari)/
+const VERBOS_DE_OFERTA = /\b(vendo|vende-se|vende|faco|faz|fazem|fazemos|personaliz\w*|alugo|aluga-se|ofereco|oferecemos|troco|doo|doa-se|doacao|doando|conserto|atendo|entrego|faco entrega|contrata|contratamos|precisa-se|disponivel|encomenda|encomendas|promocao|participe|venha|convidamos|traga|precisamos de voluntari)/
 
 export function pontuarComoAnuncio(texto: string): number {
   const limpo = normalizar(texto.trim())
@@ -169,7 +169,7 @@ export function pontuarComoAnuncio(texto: string): number {
   let pontos = 0
   if (VERBOS_DE_OFERTA.test(limpo)) pontos += 2
   if (extrairWhatsapp(texto)) pontos += 1
-  if (/r\$\s*\d|\d+\s*(reais|conto)/.test(limpo)) pontos += 1
+  if (/\$\s*\d|\d+\s*(reais|conto)/.test(limpo)) pontos += 1 // \"R$ 20\" ou \"$20\"
   if (categoria) pontos += 1
   // Evento e ação comunitária são divulgação: viram card mesmo sem "vendo"
   if (categoria === 'eventos' || categoria === 'comunitario') pontos += 1
@@ -254,7 +254,7 @@ export function procurarAlerta(texto: string, preco: number | null): string | nu
 // "Vendo fogão 4 bocas seminovo 250 zap 9 9999-0101" → "Fogão 4 bocas seminovo"
 // -----------------------------------------------------------------------------
 const VERBO_INICIAL = /^(vendo|vende-se|vende|faco|faço|fazemos|alugo|aluga-se|ofereco|ofereço|troco|doo|doa-se|tenho|temos|estou vendendo|to vendendo|tô vendendo)\s+/i
-const CORTE_DO_TITULO = /(\s+r\$|\s+\d[\d.,]*\s*(reais|real|conto|contos|pila)\b|\s+\d[\d.,]*\s*(reais|conto|contos)?\s*(zap|whats|chama|tel|fone|contato|$)|\s+por\s+r?\$?\s?\d|\s+so\s+pix|\s+só\s+pix|\s+(zap|whats|whatsapp|chama|ligar|contato|interessad|tratar|falar com|chamar)\b|[,;!\n]|\s+-\s+)/i
+const CORTE_DO_TITULO = /(\s+r?\$|\s+\d[\d.,]*\s*(reais|real|conto|contos|pila)\b|\s+\d[\d.,]*\s*(reais|conto|contos)?\s*(zap|whats|chama|tel|fone|contato|$)|\s+por\s+r?\$?\s?\d|\s+so\s+pix|\s+só\s+pix|\s+(zap|whats|whatsapp|chama|ligar|contato|interessad|tratar|falar com|chamar)\b|[,;!\n]|\s+-\s+)/i
 
 // Tira emojis e símbolos decorativos (🔥 ✅ 📲) do texto.
 function semEmojis(texto: string): string {
@@ -279,7 +279,7 @@ function suavizarMaiusculas(texto: string): string {
 }
 
 // Palavras que não podem terminar um título ("Vestidos a partir de" => "Vestidos")
-const SOBRA_NO_FIM = /\s+(a|o|as|os|de|da|do|das|dos|e|em|com|para|pra|por|partir|apenas|so|só)$/i
+const SOBRA_NO_FIM = /\s+(a|o|as|os|de|da|do|das|dos|e|em|com|para|pra|por|partir|apenas|so|só|tbm|tb|ok|blz)$/i
 
 function tirarSobraDoFim(titulo: string): string {
   let anterior = ''
@@ -292,6 +292,7 @@ function tirarSobraDoFim(titulo: string): string {
 
 export function montarTitulo(texto: string): string {
   let titulo = semEmojis(semTelefones(texto)).replace(/\s+/g, ' ').trim()
+  titulo = titulo.replace(/^[^\p{L}\p{N}]+/u, '') // sobra de emoji no começo (". 10 peças")
   titulo = titulo.replace(VERBO_INICIAL, '')
   const corte = titulo.search(CORTE_DO_TITULO)
   if (corte >= 12) titulo = titulo.slice(0, corte) // corte que deixaria título curto demais ("Ganhe") é ignorado

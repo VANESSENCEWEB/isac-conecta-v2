@@ -27,7 +27,7 @@ texto ─▶ 1. separar mensagens (tira o nome de quem escreveu)
 | `chamar-ia.ts` | Fala com a IA no "formato OpenAI" (Groq, OpenRouter, OpenAI...) |
 | `validar.ts` | Confere o que a IA devolveu |
 | `duplicados.ts` | Junta os anúncios repetidos |
-| `testes/motor.test.ts` | 43 testes automáticos (sem internet: uma "IA falsa" responde) |
+| `testes/motor.test.ts` | 44 testes automáticos (sem internet: uma "IA falsa" responde) |
 | `testes/avaliar-ia.ts` | Mede a IA de verdade nos 21 exemplos (meta: 85% na categoria) |
 
 ## Por que a Groq (decisão D14)
