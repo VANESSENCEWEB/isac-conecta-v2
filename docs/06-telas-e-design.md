@@ -35,9 +35,11 @@ Copie para `src/styles/tokens.css`:
   --fonte-titulo: "Bricolage Grotesque", sans-serif;
   --fonte-texto: "DM Sans", sans-serif;
 
-  /* Espaços (base 4) e cantos */
-  --espaco-1: 4px; --espaco-2: 8px; --espaco-3: 12px; --espaco-4: 16px; --espaco-5: 20px; --espaco-6: 24px;
-  --raio-card: 22px; --raio-campo: 16px; --raio-pilula: 999px;
+  /* Espaços (base 4) e cantos. raio/card é 24. O campo usa raio/medio, 18. */
+  --espaco-1: 4px; --espaco-2: 8px; --espaco-3: 12px; --espaco-4: 16px; --espaco-5: 20px; --espaco-6: 24px; --espaco-8: 32px;
+  --raio-pequeno: 12px; --raio-medio: 18px; --raio-card: 24px; --raio-pilula: 999px;
+
+  /* Pino do mapa: #D23F2A. Imóveis (selo): #8A6200. O círculo claro continua #FFC845. */
 }
 ```
 
@@ -65,7 +67,7 @@ Copie para `src/styles/tokens.css`:
 ### 👀 Visitante (13): página "PERFIL VISITANTE"
 | # | Tela | ID no Figma | Rota | Responsável no grupo |
 |---|---|---|---|---|
-| 1 | Vitrine | 7:512 | `/` | Thawana |
+| 1 | Vitrine | 43:3 | `/` | Thawana |
 | 2 | Folha de filtros | 37:893 | `/buscar` | Thawana |
 | 3 | Folha de localização | 37:978 | (folha na Vitrine) | Thawana |
 | 4 | Estado · Carregando | 36:496 | — | Thawana |
@@ -78,6 +80,8 @@ Copie para `src/styles/tokens.css`:
 | 11 | Entre para publicar | 36:927 | (aviso) | Luan |
 | 12 | Termos de uso | 38:1018 | `/termos` | Luan |
 | 13 | Política de privacidade | 38:1125 | `/privacidade` | Luan |
+
+No desktop, a partir de 900 px, a mesma vitrine abre as categorias em linha, os destaques em três colunas e a lista em duas. A página "Desktop" do Figma ainda não tem um quadro separado.
 
 ### 🏠 Morador (14): página "Morador"
 | # | Tela | ID | Rota | Responsável |

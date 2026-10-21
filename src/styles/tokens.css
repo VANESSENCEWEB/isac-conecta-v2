@@ -56,8 +56,11 @@
   --espaco-4: 16px;
   --espaco-5: 20px;
   --espaco-6: 24px;
-  --raio-card: 22px;
-  --raio-campo: 16px;
+  --espaco-8: 32px;
+  --raio-pequeno: 12px;
+  --raio-medio: 18px;
+  --raio-card: 24px;
+  --raio-campo: var(--raio-medio);
   --raio-pilula: 999px;
 
   /* Categorias: a cor clara é o círculo do ícone; a cor cheia é o selo do card */
@@ -66,7 +69,7 @@
   --cor-categoria-produtos-clara: #f0643c;
   --cor-categoria-servicos: #146b6b;
   --cor-categoria-servicos-clara: #1e8c8c;
-  --cor-categoria-imoveis: #8a6a10;
+  --cor-categoria-imoveis: #8a6200;
   --cor-categoria-imoveis-clara: #ffc845;
   --cor-categoria-vagas: #5a3fcc;
   --cor-categoria-vagas-clara: #6c4fe0;
@@ -81,7 +84,7 @@
   --cor-alerta-seguranca-borda: #cfe5c2;
   --cor-alerta-seguranca-texto: #3e5248;
   --cor-texto-sobre-foto: #f4efe6;
-  --cor-pino: #c93f27;
+  --cor-pino: #d23f2a;
   --sombra-card: 0 4px 8px rgb(15 77 58 / 7%);
   --sombra-destaque: 0 12px 28px -8px rgb(15 77 58 / 18%);
   --sombra-nav: 0 10px 15px rgb(15 77 58 / 14%);
