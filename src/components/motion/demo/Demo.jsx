@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import ProcessandoIA from '../ProcessandoIA.jsx'
-import { RESPOSTA_DE_EXEMPLO, RESPOSTA_PLANO_B, RESPOSTA_SEM_ANUNCIOS } from './respostaDeExemplo.js'
+import { RESPOSTA_DE_EXEMPLO, RESPOSTA_PLANO_B, RESPOSTA_SEM_ANUNCIOS, conferirDeMentira } from './respostaDeExemplo.js'
 import './demo.css'
 
 // =============================================================================
@@ -50,6 +50,7 @@ function SimulacaoDaFuncao({ cenario, onAviso, onRodarDeNovo }) {
       onRevisar={(r) => onAviso(`Iria para a Revisão com ${r.itens.length} anúncios.`)}
       onCancelar={() => onAviso('Iria voltar para o passo 1.')}
       onTentarDeNovo={onRodarDeNovo}
+      aoConferirIgnorada={conferirDeMentira}
     />
   )
 }
