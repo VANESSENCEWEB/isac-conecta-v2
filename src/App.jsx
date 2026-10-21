@@ -9,11 +9,9 @@ import Detalhe from './pages/Detalhe.jsx'
 import Entrar from './pages/Entrar.jsx'
 import Perfil from './pages/Perfil.jsx'
 import Regras from './pages/Regras.jsx'
+import Publicar from './pages/Publicar.jsx'
 import TelaEtapa from './pages/TelaEtapa.jsx'
 import Vitrine from './pages/Vitrine.jsx'
-
-const AVISO_RESPONSABILIDADE =
-  'O ISAC só disponibiliza o espaço. A responsabilidade pelo anúncio é de quem publica, não do ISAC.'
 
 const QUEM_ANUNCIA = ['morador', 'comercio']
 
@@ -62,12 +60,7 @@ export default function App() {
               path="/publicar"
               element={
                 <RotaProtegida papeis={QUEM_ANUNCIA}>
-                  <TelaEtapa
-                    titulo="Publicar"
-                    etapa="7"
-                    texto="Colar o texto, a revisão com a IA e o envio para a moderação entram na etapa 7."
-                    aviso={AVISO_RESPONSABILIDADE}
-                  />
+                  <Publicar />
                 </RotaProtegida>
               }
             />

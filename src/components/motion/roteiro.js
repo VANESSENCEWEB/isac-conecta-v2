@@ -141,7 +141,7 @@ export function etiquetaDoItem(item) {
     return { texto: 'IA · confiança alta', tipo: 'ok' }
   }
 
-  return { texto: 'Confira', tipo: 'confira' }
+  return { texto: 'Confira na revisão', tipo: 'confira' }
 }
 
 // Escolhe o título grande da tela.
