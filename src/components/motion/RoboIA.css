@@ -1,0 +1,152 @@
+/* =============================================================================
+   ROBÔ COM BROTO · cores e animações
+   As cores do desenho ficam aqui, como variáveis (--robo-...). As do sistema
+   (verde principal, coral) vêm dos tokens.
+   Regra do projeto: animar só transform e opacity (o celular agradece).
+   ============================================================================= */
+
+.robo {
+  /* Cores próprias da ilustração (copiadas do Figma) */
+  --robo-creme: #fffbed;
+  --robo-borda-cabeca: #e1efd8;
+  --robo-folha: #d2e8ac;
+  --robo-nervura: #568150;
+  --robo-olho: #ffdb7e;
+  --robo-orbita: #94b6a2;
+  --robo-orbita-clara: #d2e2d5;
+  --robo-nucleo-claro: #bcd5b9;
+  --robo-nucleo-meio: #4b8b6d;
+  --robo-luz-difusa: #b8d6b9;
+  --robo-brilho: #fff4d6;
+  --robo-leitura: #b9e4cf;
+
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* "transform-box: fill-box" faz o transform-origin contar a partir da própria
+   peça (e não do desenho inteiro): assim o broto gira pelo pé do caule. */
+.robo * {
+  transform-box: fill-box;
+}
+
+/* ---------- Cores de cada parte ---------- */
+.robo__creme { fill: var(--robo-creme); }
+.robo__cabeca { stroke: var(--robo-borda-cabeca); }
+.robo__visor { fill: var(--cor-acao-principal); }
+.robo__olho { fill: var(--robo-olho); }
+.robo__traco-olho { fill: none; stroke: var(--robo-olho); stroke-width: 1.8; stroke-linecap: round; }
+.robo__sorriso { fill: none; stroke: var(--robo-creme); stroke-width: 1.4; stroke-linecap: round; }
+.robo__reflexo { fill: var(--cor-fundo-superficie); opacity: 0.75; }
+.robo__caule { fill: none; stroke: var(--robo-creme); stroke-width: 2; stroke-linecap: round; }
+.robo__folha { fill: var(--robo-folha); stroke: var(--cor-acao-principal); stroke-width: 0.7; stroke-linejoin: round; }
+.robo__nervura { fill: none; stroke: var(--robo-nervura); stroke-width: 0.7; stroke-linecap: round; }
+.robo__orbita { fill: none; stroke: var(--robo-orbita); stroke-linecap: round; }
+.robo__orbita--inclinada { opacity: 0.55; }
+.robo__orbita--clara { stroke: var(--robo-orbita-clara); }
+.robo__ponto-fixo { fill: var(--cor-acao-principal); }
+.robo__ponto { fill: var(--cor-acao-publicar); }
+.robo--pronto .robo__ponto { fill: var(--cor-acao-principal); }
+.robo__selo-fundo { fill: var(--cor-acao-principal); stroke: var(--cor-fundo-superficie); stroke-width: 2; }
+.robo__selo-check { fill: none; stroke: var(--cor-texto-inverso); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Cores dos degradês */
+.robo__stop-luz-difusa { stop-color: var(--robo-luz-difusa); stop-opacity: 0.64; }
+.robo__stop-transparente-pagina { stop-color: var(--cor-fundo-pagina); stop-opacity: 0; }
+.robo__stop-nucleo-claro { stop-color: var(--robo-nucleo-claro); }
+.robo__stop-nucleo-meio { stop-color: var(--robo-nucleo-meio); }
+.robo__stop-nucleo-escuro { stop-color: var(--cor-acao-principal); }
+.robo__stop-brilho { stop-color: var(--robo-brilho); stop-opacity: 0.5; }
+.robo__stop-brilho-fim { stop-color: var(--robo-brilho); stop-opacity: 0; }
+.robo__stop-leitura { stop-color: var(--robo-leitura); stop-opacity: 0.95; }
+.robo__stop-leitura-fim { stop-color: var(--robo-leitura); stop-opacity: 0; }
+
+/* ---------- Animações ---------- */
+
+/* O núcleo verde "respira": cresce 4% e volta, em 3 segundos */
+.robo__nucleo {
+  transform-origin: center;
+  animation: robo-respira 3s ease-in-out infinite;
+}
+
+/* Os olhos piscam a cada 4,6 s (a piscada dura poucos décimos) */
+.robo__olhos {
+  transform-origin: center;
+  animation: robo-pisca 4.6s ease-in-out infinite;
+}
+
+/* O broto balança ±4 graus, preso pelo pé do caule */
+.robo__broto {
+  transform-origin: 50% 100%;
+  animation: robo-balanca 2.4s ease-in-out infinite alternate;
+}
+
+/* A linha clara desce e sobe no visor: a IA "lendo" */
+.robo__leitura {
+  animation: robo-le 1.2s ease-in-out infinite alternate;
+}
+
+/* Pronto: o broto cresce com efeito de mola, os olhos ficam felizes e o selo "pula" */
+.robo--pronto .robo__broto {
+  animation:
+    robo-broto-cresce 520ms cubic-bezier(0.3, 1.5, 0.6, 1) both,
+    robo-balanca-grande 2.4s ease-in-out 520ms infinite alternate;
+}
+
+.robo--pronto .robo__olhos {
+  animation: none;
+}
+
+.robo__selo {
+  transform-origin: center;
+  animation: robo-selo 420ms cubic-bezier(0.3, 1.6, 0.6, 1) 200ms both;
+}
+
+@keyframes robo-respira {
+  50% { transform: scale(1.04); }
+}
+
+@keyframes robo-pisca {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes robo-balanca {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+/* Depois de crescer, o broto continua balançando já no tamanho maior */
+@keyframes robo-balanca-grande {
+  from { transform: scale(1.18) rotate(-4deg); }
+  to { transform: scale(1.18) rotate(4deg); }
+}
+
+@keyframes robo-le {
+  from { transform: translateY(0); opacity: 0.4; }
+  to { transform: translateY(12px); opacity: 1; }
+}
+
+@keyframes robo-broto-cresce {
+  from { transform: scale(1); }
+  to { transform: scale(1.18); }
+}
+
+@keyframes robo-selo {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Reduzir movimento: tudo parado, mas o estado final continua visível */
+@media (prefers-reduced-motion: reduce) {
+  .robo *,
+  .robo--pronto .robo__broto {
+    animation: none !important;
+  }
+
+  .robo--pronto .robo__broto {
+    transform: scale(1.18);
+  }
+}
