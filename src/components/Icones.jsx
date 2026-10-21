@@ -100,6 +100,24 @@ export function IconePessoa() {
   )
 }
 
+// Cadeado simples, para o aviso de que o telefone fica guardado.
+// Não recebe argumentos.
+// Devolve o desenho, sem texto para o leitor de tela.
+export function IconeCadeado() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <rect x="5" y="9.5" width="12" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M8 9.5V7.2a3 3 0 0 1 6 0v2.3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 export function IconeEscudo() {
   return (
     <svg viewBox="0 0 22 22" aria-hidden="true">

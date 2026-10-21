@@ -81,7 +81,8 @@
 .campo input:focus-visible,
 .conta__aceite input:focus-visible,
 .campo__olho:focus-visible,
-.conta__linha button:focus-visible {
+.conta__linha button:focus-visible,
+.conta__cadeado a:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 2px;
 }
@@ -94,6 +95,18 @@
   color: var(--cor-texto-secundario);
   font-size: 13px;
   line-height: 18px;
+}
+
+.campo__erro {
+  margin: 0;
+  color: var(--cor-status-recusado-texto);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.campo--invalido input {
+  border-color: var(--cor-status-recusado-texto);
 }
 
 .perfil__dado strong {
@@ -131,19 +144,66 @@
   height: 22px;
 }
 
-.campo__telefone {
+.conta__regras {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.campo--ddd {
-  width: 84px;
-  flex: 0 0 84px;
+.conta__regra {
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
 }
 
-.campo--numero {
-  flex: 1;
-  min-width: 0;
+.conta__regra--ok {
+  color: var(--cor-status-ativo-texto);
+}
+
+.conta__iguais {
+  min-height: 18px;
+  margin: 2px 0 0;
+  color: var(--cor-status-ativo-texto);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.conta__cadeado {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: 20px;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.conta__cadeado svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--cor-acao-principal);
+}
+
+.conta__cadeado p {
+  margin: 0;
+}
+
+.conta__cadeado a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--cor-texto-link);
+  font-weight: 700;
 }
 
 .conta__linha {

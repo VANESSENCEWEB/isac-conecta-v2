@@ -40,7 +40,7 @@ test('etiqueta: golpe, proibido, repetido e confiança', () => {
   assert.equal(etiquetaDoItem({ alerta: 'Item proibido: armas' }).texto, 'Item proibido')
   assert.equal(etiquetaDoItem({ repetido_na_conversa: true }).tipo, 'repetido')
   assert.equal(etiquetaDoItem({ confianca: 0.9 }).tipo, 'ok')
-  assert.equal(etiquetaDoItem({ confianca: 0.4 }).texto, 'Confira')
+  assert.equal(etiquetaDoItem({ confianca: 0.4 }).texto, 'Confira na revisão')
 })
 
 test('título do final no singular, no plural e sem anúncios', () => {

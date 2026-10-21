@@ -269,7 +269,7 @@ export default function ProcessandoIA({
   const podeConferir = fase === 'pronto' && Array.isArray(resultado?.ignoradas) && (resumo?.ignoradas ?? 0) + conferencia.incluidos.length > 0
 
   return (
-    <section className={`processando processando--${fase}`} aria-labelledby="processando-titulo">
+    <section className={`processando processando--${fase}`} aria-labelledby="processando-titulo" ref={refAcoes}>
       {/* Anúncio para leitores de tela: só nas mudanças de fase, para não falar sem parar */}
       <p className="processando__so-leitor" aria-live="polite">
         {fase === 'esperando' ? 'Analisando a conversa.' : null}
@@ -443,12 +443,7 @@ export default function ProcessandoIA({
         ) : null}
 
         {/* ---------------- AÇÕES ---------------- */}
-        <div className="processando__acoes" ref={refAcoes}>
-          {fase === 'pronto' && totalAnuncios > 0 ? (
-            <Botao tipo="primario" icone onClick={() => onRevisar?.(final)}>
-              {totalAnuncios === 1 ? 'Revisar 1 anúncio' : `Revisar ${totalAnuncios} anúncios`}
-            </Botao>
-          ) : null}
+        <div className="processando__acoes">
 
           {fase === 'erro' ? (
             <Botao tipo="primario" onClick={() => onTentarDeNovo?.()}>Tentar de novo</Botao>
@@ -473,6 +468,16 @@ export default function ProcessandoIA({
           ) : null}
         </div>
       </div>
+
+      {/* O próximo passo fica grudado no pé da tela do começo ao fim da página
+          (fora dos cards, para aparecer já no topo, junto do "Pronto!") */}
+      {fase === 'pronto' && totalAnuncios > 0 ? (
+        <div className="processando__publicar">
+          <Botao tipo="primario" icone onClick={() => onRevisar?.(final)}>
+            {totalAnuncios === 1 ? 'Revisar e publicar 1 anúncio' : `Revisar e publicar ${totalAnuncios} anúncios`}
+          </Botao>
+        </div>
+      ) : null}
     </section>
   )
 }
