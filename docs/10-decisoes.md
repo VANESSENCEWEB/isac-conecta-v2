@@ -16,3 +16,4 @@ Registro do que já foi decidido e do porquê. Para mudar alguma decisão, adici
 | D10 | out/2026 | **v2 em um repositório só (React + Supabase)**, separada dos repositórios do grupo | Para estudo e como plano B; o grupo segue com a API em NestJS e o front separado |
 | D11 | out/2026 | Cores dos status: Pendente azul, Ajuste amarelo, Ativo verde, Recusado vermelho, Encerrado cinza | Revisão de design de 15/out |
 | D12 | out/2026 | Visual "Vizinhança vibrante" (Bricolage Grotesque + DM Sans) e a logo da vitrine | Modernização do design; a logo do pino de localização foi descartada |
+| D13 | 20/out/2026 | **Dados privados em tabelas separadas:** `perfis_privados`, `anuncio_texto_original` e `anuncio_alerta_ia` | O RLS protege linhas, não colunas. Na mesma tabela, quem visse o anúncio ativo veria o texto colado (com telefones de terceiros) e o alerta de golpe |

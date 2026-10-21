@@ -1,0 +1,41 @@
+# Quadro de frentes
+
+Quem está fazendo o quê, em qual branch e quais pastas pode mexer.
+**Atualize este arquivo ao começar e ao terminar uma frente.**
+
+## Como o trabalho anda
+
+1. Cada frente é uma **branch pequena**: `cursor/etapa-N-...` ou `claude/etapa-N-...`.
+2. Quem termina escreve **como testar** na descrição da branch (ou do Pull Request).
+3. A Vanessa testa (`git fetch`, `git switch nome-da-branch`, `npm run dev`) e aprova.
+4. Aprovada, a branch entra no `main`. **Toda branch nova parte do `main` atualizado.**
+5. A Vanessa leva os arquivos aprovados para o repositório `isac-conecta-pi`.
+
+## Quem mexe em quê
+
+Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pasta do outro? Anote aqui e avise a Vanessa.
+
+| Frente | Pastas e arquivos |
+|---|---|
+| **Cursor:** telas e navegação | `src/pages/`, `src/components/`, `src/contexto/`, `src/hooks/`, `src/styles/`, `src/App.jsx`, `src/main.jsx`, `public/` |
+| **Claude:** banco, IA e motion | `supabase/` (migrations, seed, testes, Edge Functions), `src/components/motion/`, `docs/exemplos-ia.md` |
+| **Combinado antes de mexer** | `src/services/` (quem fizer a etapa avisa), `src/utils/`, `package.json` (dependência nova é combinada antes) |
+| **Os dois, com cuidado** | `docs/` (cada um marca só os itens da própria etapa no `08-etapas.md`) |
+
+## Frentes
+
+| Etapa | Frente | Quem | Branch | Status |
+|---|---|---|---|---|
+| 0 e 1 | Preparação e base visual | Cursor | `cursor/etapa-0-preparacao-0eac` | Pronta · aguardando entrar no `main` |
+| 2 | Vitrine e Detalhe com dados falsos | Cursor | `cursor/etapa-2-vitrine-dados-falsos-0eac` | Pronta · aguardando entrar no `main` |
+| 3 | Rotas e perfis | Cursor | (a criar) | Próxima |
+| 4 | Banco: tabelas, RLS, seed e testes | Claude | `claude/etapa-4-banco` | Pronta · Vanessa roda no Supabase |
+| 5 | Cadastro e login | Cursor | (depois da 3 e da 4) | Aguardando |
+| 7 | Motor de IA (Edge Function) + tela Processando com motion | Claude | (depois da 4) | Aguardando |
+
+## Combinados entre as frentes
+
+- **Cadastro (Etapa 5):** o `signUp` manda `nome`, `bairro`, `aceitou_termos: true` e `versao_termos: '1.0'` em `options.data`. O telefone vai só no e-mail técnico `TELEFONE@tel.isacconecta.app`. Exemplo em [supabase/GUIA-BANCO.md](../supabase/GUIA-BANCO.md).
+- **Papel de quem está logado:** vem de `perfis_privados.papel` (não de `perfis`).
+- **Vitrine real (Etapa 6):** "Em destaque" = `anuncios.destaque_ate > agora`. O apelido e o selo vêm de `perfis(nome, verificado)`.
+- **Motion:** os componentes animados ficam em `src/components/motion/`. A tela só importa e usa.

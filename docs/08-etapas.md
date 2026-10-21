@@ -69,10 +69,12 @@
 **Objetivo:** dados reais no Supabase, protegidos.
 **Você aprende:** tabelas, relacionamentos e RLS.
 
-- [ ] `supabase/migrations/001_tabelas.sql` (tabelas do [04](04-banco-de-dados.md))
-- [ ] `002_rls.sql` (todas as regras)
-- [ ] `seed.sql` com os dados da demo
-- [ ] Rodar no SQL Editor do Supabase
+- [x] `supabase/migrations/001_tabelas.sql` (tabelas do [04](04-banco-de-dados.md))
+- [x] `002_funcoes_e_gatilhos.sql` e `003_rls.sql` (todas as regras)
+- [x] `004_funcoes_fora_da_api.sql` (funções de apoio fora da API)
+- [x] `seed.sql` com os dados da demo
+- [x] `supabase/testes/rls_testes.sql`: 31 testes de segurança (rodam no SQL Editor)
+- [ ] Rodar no SQL Editor do Supabase (passo a passo em [supabase/GUIA-BANCO.md](../supabase/GUIA-BANCO.md))
 - [ ] Testar as regras de segurança do [07](07-seguranca-e-lgpd.md) (seção Banco)
 
 **Pronto quando:** pela chave anon só aparecem os anúncios `ativo`, e o Security Advisor não mostra erros.

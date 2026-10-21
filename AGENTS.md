@@ -12,6 +12,14 @@ Este arquivo é para qualquer IA (ou pessoa) que vá escrever código aqui. **Le
 - Ao terminar uma etapa, **mostre como testar** (o que abrir e o que clicar) e marque os itens no `docs/08-etapas.md`.
 - Entregue **arquivos completos**, prontos para colar. Nada de "o resto continua igual".
 
+## Trabalho em paralelo (mais de uma IA no projeto)
+
+- Duas IAs trabalham aqui ao mesmo tempo, cada uma numa frente: o **Cursor** (telas e navegação) e o **Claude** (banco, IA e motion).
+- **Antes de começar, leia o [docs/QUADRO.md](docs/QUADRO.md):** ele diz quem está em qual etapa e quais pastas cada um pode mexer.
+- "Uma etapa por vez" vale **para cada frente**. Não faça a etapa que está com a outra frente; se precisar dela, avise a Vanessa.
+- Cada frente trabalha numa **branch própria**, criada a partir do `main` atualizado.
+- Commits no padrão **Conventional Commits**, em português: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
+
 ## Fontes da verdade
 
 1. **O que fazer:** [docs/02-requisitos.md](docs/02-requisitos.md)
