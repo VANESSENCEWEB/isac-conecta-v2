@@ -1,0 +1,111 @@
+// =============================================================================
+// CONVERSA DO WHATSAPP (lida no próprio celular, antes de ir para a IA)
+//
+// Para que serve: quando o morador importa o .txt do grupo, o app pergunta
+// "Qual desses é você?" e manda para a IA SÓ as mensagens dele.
+// As mensagens dos outros nem saem do aparelho (LGPD: o app não processa
+// dados de quem não pediu). Os anúncios dos outros ficam com o ISAC (convites, D15).
+//
+// Formatos que entendemos (os mesmos da Edge Function, em separar-mensagens.ts):
+//   Android: 20/10/2026 08:14 - Jéssica: Vendo fogão...
+//   iPhone:  [20/10/2026, 08:14:33] Jéssica: Vendo fogão...
+// Uma linha sem data no começo é continuação da mensagem anterior.
+// Avisos do WhatsApp ("Fulano entrou usando o link", "As mensagens temporárias
+// foram ativadas") não contam como mensagem de ninguém.
+// =============================================================================
+
+// Começo de linha do Android: "20/10/2026 08:14 - Nome: texto"
+const LINHA_ANDROID = /^(\d{1,2}\/\d{1,2}\/\d{2,4}),?\s+(\d{1,2}:\d{2})(?::\d{2})?(?:\s?[AP]M)?\s*-\s*([^:]{1,60}?):\s?(.*)$/i
+
+// Começo de linha do iPhone: "[20/10/2026, 08:14:33] Nome: texto" (às vezes com ‎ antes)
+const LINHA_IPHONE = /^‎?\[(\d{1,2}\/\d{1,2}\/\d{2,4}),?\s+(\d{1,2}:\d{2})(?::\d{2})?(?:\s?[AP]M)?\]\s*([^:]{1,60}?):\s?(.*)$/i
+
+// Linha com data e hora, mas sem "Nome:" = aviso do WhatsApp no Android
+const LINHA_DE_SISTEMA = /^‎?\[?\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}/
+
+// Lê o começo de uma linha.
+// Recebe uma linha do .txt.
+// Devolve { nome, conteudo } quando a linha começa uma mensagem, ou null.
+function lerLinha(linha) {
+  const partes = linha.match(LINHA_ANDROID) || linha.match(LINHA_IPHONE)
+  if (!partes) {
+    return null
+  }
+  return { nome: partes[3].trim(), conteudo: partes[4] }
+}
+
+// Diz se o conteúdo é um aviso do WhatsApp no formato do iPhone
+// (começa com o caractere invisível ‎ e não é só um anexo "<anexado: ...>").
+function ehAvisoDoWhatsApp(conteudo) {
+  const semMarca = conteudo.replace(/^‎+/, '')
+  return conteudo.startsWith('‎') && !semMarca.startsWith('<')
+}
+
+// Deixa o nome bonito para mostrar na tela: tira o "~ " do iPhone e os caracteres invisíveis.
+// Recebe "~ Marcone 🙏". Devolve "Marcone 🙏".
+export function nomeParaMostrar(nome) {
+  return String(nome || '')
+    .replace(/[‎‏⁨⁩]/g, '')
+    .replace(/^~\s*/, '')
+    .trim()
+}
+
+// Diz se o texto parece um .txt exportado do WhatsApp (data e hora no começo das linhas).
+// Recebe o texto. Devolve true ou false.
+export function pareceConversaDoWhatsApp(texto) {
+  return String(texto || '')
+    .split(/\r?\n/)
+    .slice(0, 20)
+    .some((linha) => lerLinha(linha) !== null)
+}
+
+// Separa a conversa em blocos: cada bloco é uma mensagem com todas as suas linhas.
+// Recebe o texto. Devolve [{ nome, linhas: [...] }], sem os avisos do WhatsApp.
+function separarBlocos(texto) {
+  const blocos = []
+  let ultimoFoiAviso = false
+
+  for (const linha of String(texto || '').split(/\r?\n/)) {
+    const lida = lerLinha(linha)
+
+    if (lida && ehAvisoDoWhatsApp(lida.conteudo)) {
+      ultimoFoiAviso = true // aviso no formato do iPhone: pula
+    } else if (lida) {
+      ultimoFoiAviso = false
+      blocos.push({ nome: lida.nome, linhas: [linha] })
+    } else if (LINHA_DE_SISTEMA.test(linha)) {
+      ultimoFoiAviso = true // aviso no formato do Android: pula
+    } else if (!ultimoFoiAviso && blocos.length > 0) {
+      blocos[blocos.length - 1].linhas.push(linha) // continuação da mensagem anterior
+    }
+  }
+
+  return blocos
+}
+
+// Lista quem escreveu na conversa, para a pergunta "Qual desses é você?".
+// Recebe o texto do .txt.
+// Devolve [{ nome, nomeParaMostrar, mensagens }], de quem mais escreveu para quem menos.
+// "nome" é o valor exato do arquivo: é ele que vai para filtrarPorAutor.
+export function listarAutores(texto) {
+  const contagem = new Map()
+
+  for (const bloco of separarBlocos(texto)) {
+    contagem.set(bloco.nome, (contagem.get(bloco.nome) || 0) + 1)
+  }
+
+  return [...contagem.entries()]
+    .map(([nome, mensagens]) => ({ nome, nomeParaMostrar: nomeParaMostrar(nome), mensagens }))
+    .sort((a, b) => b.mensagens - a.mensagens || a.nomeParaMostrar.localeCompare(b.nomeParaMostrar, 'pt-BR'))
+}
+
+// Guarda só as mensagens de uma pessoa, no mesmo formato do .txt
+// (assim a Edge Function lê do mesmo jeito).
+// Recebe o texto e o "nome" escolhido (o valor exato que veio de listarAutores).
+// Devolve o texto só com as mensagens dessa pessoa ('' se ela não tiver nenhuma).
+export function filtrarPorAutor(texto, nome) {
+  return separarBlocos(texto)
+    .filter((bloco) => bloco.nome === nome)
+    .map((bloco) => bloco.linhas.join('\n'))
+    .join('\n')
+}
