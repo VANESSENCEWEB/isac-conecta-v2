@@ -1,0 +1,61 @@
+import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+
+// =============================================================================
+// SERVIÇO DA IA
+// Manda o texto (colado ou o .txt do WhatsApp) para a Edge Function
+// classificar-anuncio e devolve os rascunhos para a tela Processando/Revisão.
+// A chave da IA NÃO passa por aqui: ela fica só no servidor (secret do Supabase).
+// Formato da resposta: supabase/GUIA-IA.md
+// =============================================================================
+
+export const LIMITE_DE_CARACTERES = 8000 // o mesmo limite da função (doc 05)
+
+// Lê a mensagem de erro que a função mandou (ex.: "Entre na sua conta para publicar.").
+// Recebe o erro do supabase.functions.invoke.
+// Devolve a frase da função, ou uma frase geral. Nunca mostra detalhe técnico.
+async function mensagemDoErro(erro) {
+  try {
+    const corpo = await erro?.context?.json?.()
+    if (typeof corpo?.erro === 'string') {
+      return corpo.erro
+    }
+  } catch {
+    // a resposta não era JSON: usa a frase geral abaixo
+  }
+
+  if (String(erro?.message || '').toLowerCase().includes('fetch')) {
+    return 'Sem conexão. Verifique a internet e tente de novo.'
+  }
+
+  return 'Não conseguimos analisar agora. Tente de novo em instantes.'
+}
+
+// Manda o texto para a IA.
+// Recebe o texto, do jeito que a pessoa colou ou importou.
+// Devolve { resultado, erro }: resultado é a resposta da função (ou null);
+// erro é uma frase simples para a tela (ou '').
+export async function classificarTexto(texto) {
+  const limpo = String(texto || '').trim()
+
+  if (limpo.length < 5) {
+    return { resultado: null, erro: 'Cole pelo menos uma mensagem.' }
+  }
+
+  if (limpo.length > LIMITE_DE_CARACTERES) {
+    return { resultado: null, erro: 'O texto ficou grande demais. Mande em partes menores.' }
+  }
+
+  if (!supabaseEstaConfigurado()) {
+    return { resultado: null, erro: 'A IA ainda não está ligada neste computador.' }
+  }
+
+  const { data, error } = await obterSupabase().functions.invoke('classificar-anuncio', {
+    body: { texto: limpo },
+  })
+
+  if (error) {
+    return { resultado: null, erro: await mensagemDoErro(error) }
+  }
+
+  return { resultado: data, erro: '' }
+}
