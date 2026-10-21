@@ -8,15 +8,16 @@ const NOMES = {
   moderador: 'Moderador',
 }
 
-// Faixa só desta etapa, para trocar o perfil sem login de verdade.
+// Faixa só do modo de desenvolvimento. Troca a navegação desta aba.
 // Não recebe propriedades: o papel vem da sessão.
-// Devolve os quatro botões.
+// Devolve os quatro botões. Não muda o papel gravado no banco.
 export default function SeletorPerfil() {
   const { papel, trocarPapel } = useSessao()
 
   return (
     <div className="seletor-perfil">
       <p>Perfil de teste</p>
+      <p className="seletor-perfil__nota">Não muda a conta de verdade</p>
       <div role="group" aria-label="Escolher perfil de teste">
         {PAPEIS.map((item) => (
           <button
