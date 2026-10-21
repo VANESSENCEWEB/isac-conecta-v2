@@ -2,7 +2,7 @@
   padding: 0 var(--lado, var(--espaco-5)) var(--espaco-3);
 }
 
-.vitrine__saudacao,
+.vitrine__apresentacao,
 .vitrine__faixa,
 .vitrine__bloco,
 .estado {
@@ -10,19 +10,30 @@
   padding-left: var(--lado, var(--espaco-5));
 }
 
-.vitrine__saudacao {
+.vitrine__apresentacao {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding-top: var(--espaco-4);
+  padding-bottom: 4px;
 }
 
-.vitrine__periodo {
+.vitrine__olho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  color: var(--cor-texto-secundario);
+  color: var(--cor-acao-principal);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.vitrine__traco {
+  width: 16px;
+  height: 2px;
+  background: var(--cor-acao-principal);
 }
 
 .vitrine__titulo {
@@ -35,30 +46,46 @@
 }
 
 .vitrine__titulo span {
-  color: var(--cor-texto-link);
+  color: var(--cor-acao-principal);
 }
 
-.vitrine__lugar {
+.vitrine__resumo,
+.vitrine__local p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.vitrine__local {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-top: 4px;
+}
+
+.vitrine__local p {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 9px 14px 9px 12px;
-  border: 1px solid var(--cor-borda-padrao);
-  border-radius: var(--raio-pilula);
-  background: var(--cor-fundo-superficie);
-  color: var(--cor-texto-principal);
-  font-family: var(--fonte-texto);
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgb(15 77 58 / 6%);
-  cursor: pointer;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
 }
 
-.vitrine__lugar svg {
-  width: 16px;
-  height: 16px;
+.vitrine__local button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-link);
+  font-family: var(--fonte-texto);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .vitrine__pino {
@@ -121,10 +148,39 @@
   padding-top: 18px;
 }
 
+.vitrine__bloco--destaque {
+  gap: 14px;
+  padding-top: 20px;
+  padding-bottom: 18px;
+  background: var(--cor-status-ajuste-fundo);
+}
+
 .vitrine__cabeca {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.vitrine__cabeca-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vitrine__estrela {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  color: var(--cor-destaque-selo);
+  vertical-align: -2px;
+}
+
+.vitrine__estrela svg {
+  width: 18px;
+  height: 18px;
 }
 
 .vitrine__cabeca h2,
@@ -135,12 +191,6 @@
   font-weight: 700;
   line-height: 28px;
   letter-spacing: -0.44px;
-}
-
-.vitrine__cabeca--coluna {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
 }
 
 .vitrine__cabeca p,
@@ -218,7 +268,38 @@
   padding-top: 14px;
 }
 
-.vitrine__ordem,
+.vitrine__ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+}
+
+.vitrine__ordenar-icone,
+.vitrine__ordenar svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.vitrine__ordenar select {
+  max-width: 140px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  appearance: none;
+}
+
 .vitrine__chips {
   display: flex;
   flex-wrap: wrap;
@@ -441,7 +522,8 @@
   color: var(--cor-texto-inverso);
 }
 
-.vitrine__lugar:focus-visible,
+.vitrine__local button:focus-visible,
+.vitrine__ordenar:focus-within,
 .vitrine__seta:focus-visible,
 .vitrine__ver-todos:focus-visible,
 .vitrine__limpar:focus-visible,
@@ -460,7 +542,7 @@
   }
 }
 
-/* Tablet e desktop: título maior, lista em duas colunas, botões sem esticar a página. */
+/* Tablet: título maior e a lista em duas colunas. */
 @media (min-width: 768px) {
   .vitrine__titulo {
     font-size: 40px;
@@ -484,5 +566,61 @@
     max-width: 360px;
     margin-right: auto;
     margin-left: auto;
+  }
+}
+
+/* Desktop: a vitrine larga. As categorias cabem na linha e os destaques viram três colunas. */
+@media (min-width: 900px) {
+  .vitrine__apresentacao {
+    max-width: 720px;
+    padding-top: 28px;
+  }
+
+  .vitrine__titulo {
+    font-size: 44px;
+    line-height: 48px;
+  }
+
+  .vitrine__seta {
+    display: none;
+  }
+
+  .vitrine__faixa-categorias {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .vitrine__local {
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .vitrine__carrossel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .vitrine__pontos {
+    display: none;
+  }
+
+  .vitrine__rodape {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    text-align: left;
+  }
+
+  .vitrine__rodape p {
+    max-width: 640px;
+  }
+
+  .vitrine__links {
+    flex: 0 0 auto;
+    justify-content: flex-end;
   }
 }

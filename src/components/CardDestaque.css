@@ -2,48 +2,67 @@
   position: relative;
   flex: 0 0 auto;
   width: 300px;
-  height: 220px;
-  scroll-snap-align: start;
-  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
   box-shadow: var(--sombra-destaque);
+  scroll-snap-align: start;
 }
 
 .card-destaque__link {
-  display: block;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 26px;
-  color: var(--cor-texto-inverso);
+  display: flex;
+  flex-direction: column;
+  color: var(--cor-texto-principal);
   text-decoration: none;
 }
 
-.card-destaque__link img {
+.card-destaque__foto {
+  position: relative;
+  display: block;
+  height: 160px;
+  background: var(--cor-borda-padrao);
+}
+
+.card-destaque__foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.card-destaque__sombra {
+.card-destaque__marcas {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, transparent 35%, rgb(10 31 23 / 88%));
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 68px);
 }
 
+.card-destaque__categoria,
 .card-destaque__selo {
-  position: absolute;
-  top: 14px;
-  left: 14px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 11px 5px 9px;
+  min-height: 28px;
+  padding: 5px 11px;
   border-radius: var(--raio-pilula);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.card-destaque__categoria {
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+}
+
+.card-destaque__selo {
+  padding-left: 9px;
   background: var(--cor-destaque-selo);
   color: var(--cor-texto-principal);
   font-size: 12px;
-  font-weight: 700;
 }
 
 .card-destaque__selo svg {
@@ -51,41 +70,47 @@
   height: 13px;
 }
 
-.card-destaque__texto {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  left: 16px;
+.card-destaque__info {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
-
-.card-destaque__origem {
-  color: var(--cor-texto-sobre-foto);
-  font-size: 12px;
-  font-weight: 600;
+  gap: 4px;
+  padding: 12px 14px 14px;
 }
 
 .card-destaque__titulo {
-  font-family: var(--fonte-titulo);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 23px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 21px;
 }
 
 .card-destaque__preco {
-  color: var(--cor-destaque-selo);
+  color: var(--cor-acao-principal);
   font-family: var(--fonte-titulo);
   font-size: 20px;
   font-weight: 700;
 }
 
 .card-destaque__preco span {
-  color: var(--cor-texto-sobre-foto);
+  color: var(--cor-texto-secundario);
   font-family: var(--fonte-texto);
   font-size: 13px;
   font-weight: 500;
+}
+
+.card-destaque__local {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.card-destaque__local svg {
+  width: 14px;
+  height: 14px;
+  color: var(--cor-pino);
 }
 
 .card-destaque__favorito {
@@ -111,17 +136,13 @@
 
 .card-destaque__link:focus-visible,
 .card-destaque__favorito:focus-visible {
-  outline: 3px solid var(--cor-destaque-selo);
+  outline: 3px solid var(--cor-acao-principal);
   outline-offset: 3px;
 }
 
-/* No tablet os cards dividem a faixa. No desktop param de crescer em 480 px. */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .card-destaque {
-    flex: 1 1 280px;
-    width: auto;
+    width: 100%;
     min-width: 0;
-    max-width: 480px;
-    height: 240px;
   }
 }
