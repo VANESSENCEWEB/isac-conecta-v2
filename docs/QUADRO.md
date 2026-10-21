@@ -26,10 +26,10 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 
 | Etapa | Frente | Quem | Branch | Status |
 |---|---|---|---|---|
-| 0 e 1 | Preparação e base visual | Cursor | `cursor/etapa-0-preparacao-0eac` | Pronta · aguardando entrar no `main` |
-| 2 | Vitrine e Detalhe com dados falsos | Cursor | `cursor/etapa-2-vitrine-dados-falsos-0eac` | Pronta · aguardando entrar no `main` |
-| 3 | Rotas e perfis | Cursor | (a criar) | Próxima |
-| 4 | Banco: tabelas, RLS, seed e testes | Claude | `claude/etapa-4-banco` | Pronta · Vanessa roda no Supabase |
+| 0 e 1 | Preparação e base visual | Cursor | `cursor/etapa-0-preparacao-0eac` | No `main` |
+| 2 | Vitrine e Detalhe com dados falsos | Cursor | `cursor/etapa-2-vitrine-dados-falsos-0eac` | No `main` |
+| 3 | Rotas e perfis | Cursor | `cursor/etapa-3-rotas-e-perfis` | Pronta · aguardando entrar no `main` |
+| 4 | Banco: tabelas, RLS, seed e testes | Claude | `claude/etapa-4-banco` | No `main` |
 | 5 | Cadastro e login | Cursor | (depois da 3 e da 4) | Aguardando |
 | 7 | Motor de IA (Edge Function) + tela Processando com motion | Claude | (depois da 4) | Aguardando |
 

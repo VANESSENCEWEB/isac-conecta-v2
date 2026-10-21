@@ -1,4 +1,5 @@
-/* Coluna do celular até 767 px. --lado é o respiro interno das telas. */
+/* Coluna do celular até 767 px. --lado é o respiro interno das telas.
+   O espaço de baixo deixa a barra fixa sem cobrir o último card. */
 .tela {
   --lado: var(--espaco-5);
   width: min(100%, 430px);
@@ -7,13 +8,11 @@
   padding-bottom: 120px;
 }
 
-/* Tablet e desktop: a página cresce, com teto de 1120 px.
-   O topo (cabeçalho + navegação) fica grudado e o miolo rola por baixo. */
+/* Tablet: a página cresce, mas a barra de baixo ainda fica presa. */
 @media (min-width: 768px) {
   .tela {
     --lado: 32px;
     width: min(calc(100% - 48px), 1120px);
-    padding-bottom: 40px;
   }
 
   .topo-pagina {
@@ -21,5 +20,12 @@
     top: 0;
     z-index: 6;
     background: var(--cor-fundo-pagina);
+  }
+}
+
+/* Desktop: sem barra de baixo, o respiro do fim da página pode ser menor. */
+@media (min-width: 900px) {
+  .tela {
+    padding-bottom: 40px;
   }
 }

@@ -42,7 +42,25 @@
 .nav-inferior__item--solto {
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
   padding: 8px 6px;
+}
+
+.nav-inferior__item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-inferior--cheia {
+  width: min(420px, calc(100% - 16px));
+  padding: 0 6px;
+}
+
+.nav-inferior--cheia .nav-inferior__item {
+  padding: 8px 2px;
+  font-size: 10px;
 }
 
 .nav-inferior__item--ativo {
@@ -77,15 +95,9 @@
   outline-offset: 3px;
 }
 
-/* A partir do tablet a pílula sai de cima dos cards e fica abaixo do cabeçalho. */
-@media (min-width: 768px) {
+/* No desktop a barra some. Os links passam para o cabeçalho. */
+@media (min-width: 900px) {
   .nav-inferior {
-    position: static;
-    z-index: auto;
-    bottom: auto;
-    left: auto;
-    width: min(640px, 100%);
-    margin: 0 auto 12px;
-    transform: none;
+    display: none;
   }
 }

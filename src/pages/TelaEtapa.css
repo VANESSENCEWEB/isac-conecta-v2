@@ -1,0 +1,62 @@
+.tela-etapa,
+.fora-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px var(--lado, var(--espaco-5)) 8px;
+}
+
+.tela-etapa__marca {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.tela-etapa h1,
+.fora-perfil h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 33px;
+  letter-spacing: -0.9px;
+}
+
+.tela-etapa p,
+.fora-perfil p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.tela-etapa__aviso {
+  padding: 14px;
+  border-radius: var(--raio-campo);
+  background: var(--cor-status-ajuste-fundo);
+  color: var(--cor-status-ajuste-texto);
+  font-weight: 500;
+}
+
+.tela-etapa__links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tela-etapa__links a,
+.fora-perfil a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cor-texto-link);
+  font-weight: 700;
+}

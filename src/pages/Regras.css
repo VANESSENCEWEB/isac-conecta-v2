@@ -1,0 +1,114 @@
+.regras {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px var(--lado, var(--espaco-5)) 24px;
+  color: var(--cor-texto-principal);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.regras__olho {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.regras h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 33px;
+  letter-spacing: -0.9px;
+}
+
+.regras__versao {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.regras__abas {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+}
+
+.regras__aba {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 8px;
+  border-radius: var(--raio-pilula);
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.regras__aba--ativa {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.regras__aba:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 3px;
+}
+
+.regras__nota {
+  margin: 0;
+  padding: 14px;
+  border-radius: var(--raio-campo);
+  background: var(--cor-status-ajuste-fundo);
+  color: var(--cor-status-ajuste-texto);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.regras p {
+  margin: 0;
+}
+
+.regras__secao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.regras h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+  letter-spacing: -0.2px;
+}
+
+.regras ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.regras li {
+  padding-left: 4px;
+}

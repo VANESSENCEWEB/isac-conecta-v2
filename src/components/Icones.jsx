@@ -179,6 +179,52 @@ export function IconeCamadas() {
   )
 }
 
+export function IconeLista() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path d="M6 6.5h10M6 11h10M6 15.5h6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function IconeLoja() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path
+        d="M4.5 9.5 6 5.5h10l1.5 4v7.2a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V9.5Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M4.5 9.5h13M9 17.7v-4h4v4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function IconeFila() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path
+        d="M6 5.5h10.5A1.5 1.5 0 0 1 18 7v9.5a1.5 1.5 0 0 1-1.5 1.5H6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M4 8h6.5M4 11h6.5M4 14h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function IconePainel() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path d="M5 16V11M11 16V6M17 16v-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function IconeEstrela() {
   return (
     <svg viewBox="0 0 14 14" aria-hidden="true">

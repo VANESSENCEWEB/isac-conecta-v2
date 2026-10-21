@@ -1,0 +1,3 @@
+.casca__aviso {
+  padding: 0 var(--lado, var(--espaco-5)) var(--espaco-3);
+}

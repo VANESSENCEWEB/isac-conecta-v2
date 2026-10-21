@@ -1,32 +1,45 @@
-import { Link } from 'react-router-dom'
-import { IconeBusca, IconeCasa, IconeEntrar, IconeMais } from './Icones.jsx'
+import { Link, useLocation } from 'react-router-dom'
+import { useSessao } from '../hooks/useSessao.js'
+import { IconeMais } from './Icones.jsx'
+import { itemAtivoDaRota, itensDaBarra } from './itensNavegacao.js'
 import './NavegacaoInferior.css'
 
-// Barra de baixo do visitante: Vitrine, Buscar, Publicar e Entrar.
-// Recebe qual item está ativo e o que fazer em Buscar, Publicar e Entrar.
-// Devolve a barra. O perfil morador entra numa etapa seguinte.
-export default function NavegacaoInferior({ ativo = 'vitrine', onBuscar, onPublicar, onEntrar }) {
+// Barra de baixo, só no celular. No desktop os mesmos itens ficam no cabeçalho.
+// Não recebe propriedades: o perfil e a rota já dizem o que mostrar.
+// Devolve a barra.
+export default function NavegacaoInferior() {
+  const { papel } = useSessao()
+  const { pathname } = useLocation()
+  const itens = itensDaBarra(papel)
+  const ativo = itemAtivoDaRota(pathname)
+  const cheia = itens.length > 4
+
   return (
-    <nav className="nav-inferior" aria-label="Navegação principal">
-      <Link
-        className={ativo === 'vitrine' ? 'nav-inferior__item nav-inferior__item--ativo' : 'nav-inferior__item'}
-        to="/"
-        aria-current={ativo === 'vitrine' ? 'page' : undefined}
-      >
-        <IconeCasa />
-        <span>Vitrine</span>
-      </Link>
-      <button className="nav-inferior__item nav-inferior__item--solto" type="button" onClick={onBuscar}>
-        <IconeBusca />
-        <span>Buscar</span>
-      </button>
-      <button className="nav-inferior__publicar" type="button" aria-label="Publicar anúncio" onClick={onPublicar}>
-        <IconeMais />
-      </button>
-      <button className="nav-inferior__item nav-inferior__item--solto" type="button" onClick={onEntrar}>
-        <IconeEntrar />
-        <span>Entrar</span>
-      </button>
+    <nav className={cheia ? 'nav-inferior nav-inferior--cheia' : 'nav-inferior'} aria-label="Navegação principal">
+      {itens.map((item) => {
+        if (item.publicar) {
+          return (
+            <Link key={item.id} className="nav-inferior__publicar" to={item.para} aria-label="Publicar anúncio">
+              <IconeMais />
+            </Link>
+          )
+        }
+
+        const ligado = ativo === item.id
+        const Icone = item.Icone
+
+        return (
+          <Link
+            key={item.id}
+            className={ligado ? 'nav-inferior__item nav-inferior__item--ativo' : 'nav-inferior__item nav-inferior__item--solto'}
+            to={item.para}
+            aria-current={ligado ? 'page' : undefined}
+          >
+            <Icone />
+            <span>{item.rotulo}</span>
+          </Link>
+        )
+      })}
     </nav>
   )
 }

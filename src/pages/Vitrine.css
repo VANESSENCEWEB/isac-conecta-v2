@@ -159,7 +159,8 @@
 
 .vitrine__ver-todos,
 .vitrine__limpar,
-.vitrine__rodape button {
+.vitrine__rodape button,
+.vitrine__rodape a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -263,7 +264,8 @@
   gap: 6px 14px;
 }
 
-.vitrine__rodape button {
+.vitrine__rodape button,
+.vitrine__rodape a {
   font-size: 13px;
   text-decoration: underline;
 }
@@ -445,6 +447,7 @@
 .vitrine__limpar:focus-visible,
 .vitrine__mais:focus-visible,
 .vitrine__rodape button:focus-visible,
+.vitrine__rodape a:focus-visible,
 .painel-filtro button:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 3px;

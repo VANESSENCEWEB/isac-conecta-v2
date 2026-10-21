@@ -15,6 +15,7 @@ import {
 } from '../components/Icones.jsx'
 import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
+import { useSessao } from '../hooks/useSessao.js'
 import { buscarCategoria } from '../dados/categorias.js'
 import { buscarAnuncioPorId } from '../dados/anunciosFalsos.js'
 import { formatarPreco } from '../utils/formatarPreco.js'
@@ -33,6 +34,7 @@ const AVISO_RESPONSABILIDADE =
 export default function Detalhe() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { logado } = useSessao()
   const anuncio = buscarAnuncioPorId(id)
   const { alternarFavorito, estaFavorito } = useFavoritos()
   const [busca, setBusca] = useState('')
@@ -54,11 +56,23 @@ export default function Detalhe() {
   }, [busca, navigate])
 
   function avisarProximaEtapa() {
-    setAviso('O cadastro e a publicação entram na próxima etapa. Por enquanto, dá para ver a vitrine e o detalhe.')
+    setAviso('O menu entra numa etapa seguinte.')
   }
 
-  function focarBusca() {
-    document.getElementById('busca')?.focus()
+  // Salva o anúncio, ou pede login quando a pessoa ainda é visitante.
+  // Não recebe argumentos.
+  // Não devolve valor.
+  function aoFavoritar() {
+    if (!anuncio) {
+      return
+    }
+
+    if (!logado) {
+      navigate('/publicar')
+      return
+    }
+
+    alternarFavorito(anuncio.id)
   }
 
   // Volta para a vitrine. Se a pessoa abriu o link direto, também cai na vitrine.
@@ -102,16 +116,11 @@ export default function Detalhe() {
         <Cabecalho
           busca={busca}
           onBusca={setBusca}
-          onFiltros={() => navigate('/?painel=1')}
-          onAnunciar={avisarProximaEtapa}
+          onFiltros={() => navigate('/buscar')}
+          onAnunciar={() => navigate('/publicar')}
           onMenu={avisarProximaEtapa}
         />
-        <NavegacaoInferior
-          ativo="vitrine"
-          onBuscar={focarBusca}
-          onPublicar={avisarProximaEtapa}
-          onEntrar={avisarProximaEtapa}
-        />
+        <NavegacaoInferior />
       </div>
 
       {aviso ? (
@@ -126,7 +135,7 @@ export default function Detalhe() {
         <Conteudo
           anuncio={anuncio}
           favorito={estaFavorito(anuncio.id)}
-          onFavoritar={() => alternarFavorito(anuncio.id)}
+          onFavoritar={aoFavoritar}
           onVoltar={voltar}
           onCompartilhar={compartilhar}
           copia={copia}
