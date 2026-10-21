@@ -42,7 +42,25 @@
 .nav-inferior__item--solto {
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
   padding: 8px 6px;
+}
+
+.nav-inferior__item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-inferior--cheia {
+  width: min(420px, calc(100% - 16px));
+  padding: 0 6px;
+}
+
+.nav-inferior--cheia .nav-inferior__item {
+  padding: 8px 2px;
+  font-size: 10px;
 }
 
 .nav-inferior__item--ativo {
