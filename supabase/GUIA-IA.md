@@ -27,8 +27,8 @@ texto ─▶ 1. separar mensagens (tira o nome de quem escreveu)
 | `chamar-ia.ts` | Fala com a IA no "formato OpenAI" (Groq, OpenRouter, OpenAI...) |
 | `validar.ts` | Confere o que a IA devolveu |
 | `duplicados.ts` | Junta os anúncios repetidos |
-| `testes/motor.test.ts` | 39 testes automáticos (sem internet: uma "IA falsa" responde) |
-| `testes/avaliar-ia.ts` | Mede a IA de verdade nos 20 exemplos (meta: 85% na categoria) |
+| `testes/motor.test.ts` | 43 testes automáticos (sem internet: uma "IA falsa" responde) |
+| `testes/avaliar-ia.ts` | Mede a IA de verdade nos 21 exemplos (meta: 85% na categoria) |
 
 ## Por que a Groq (decisão D14)
 
@@ -61,9 +61,9 @@ Depois disso, ela aparece em **Edge Functions** no painel.
 ```bash
 node --test --experimental-strip-types "supabase/functions/classificar-anuncio/testes/*.test.ts"
 ```
-Devem aparecer **39 pass, 0 fail**.
+Devem aparecer **42 pass, 0 fail**.
 
-**A IA de verdade nos 20 exemplos** (a chave fica só no terminal):
+**A IA de verdade nos 21 exemplos** (a chave fica só no terminal):
 ```bash
 LLM_API_KEY=sua-chave npx deno run --node-modules-dir=none --allow-net --allow-env \
   supabase/functions/classificar-anuncio/testes/avaliar-ia.ts
@@ -121,4 +121,4 @@ export async function classificarTexto(texto) {
 - **Nomes de quem escreveu nunca vão para a IA.** E-mail e CPF são escondidos. Conversa comum nem sai do servidor. Os testes conferem isso.
 - O log da função registra só contagens e erros, **nunca o texto das pessoas**.
 - **O alerta de golpe não depende só da IA:** as regras próprias rodam sempre e somam ao que a IA disser.
-- **Conversas reais** (como a exportação do grupo) **não entram no repositório.** Os 20 exemplos são fictícios.
+- **Conversas reais** (como a exportação do grupo) **não entram no repositório.** Os 21 exemplos são fictícios (o do IPTV veio de um grupo real, sem nome e sem contato).

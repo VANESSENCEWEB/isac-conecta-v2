@@ -1,5 +1,5 @@
 // =============================================================================
-// AVALIAR A IA DE VERDADE nos 20 exemplos (meta do doc 05: 85% na categoria)
+// AVALIAR A IA DE VERDADE nos exemplos (hoje 21) (meta do doc 05: 85% na categoria)
 //
 // Como rodar (no terminal, na pasta do projeto). A chave fica só no terminal,
 // nunca num arquivo:
@@ -26,7 +26,7 @@ const config = {
   urlBase: Deno.env.get('LLM_BASE_URL') || URL_BASE_PADRAO,
 }
 
-// Manda os 20 de uma vez (o mesmo lote que a função mandaria)
+// Manda todos de uma vez (o mesmo lote que a função mandaria)
 const mensagens = EXEMPLOS.map((exemplo, indice) => ({ indice, texto: exemplo.texto }))
 const itens = await chamarIA(mensagens, config)
 
@@ -60,7 +60,7 @@ EXEMPLOS.forEach((exemplo, indice) => {
 
 const porcento = (a: number, b: number) => (b === 0 ? 100 : Math.round((a / b) * 100))
 console.log(`
-É ou não é anúncio: ${acertosAnuncio}/20 (${porcento(acertosAnuncio, 20)}%)
+É ou não é anúncio: ${acertosAnuncio}/${EXEMPLOS.length} (${porcento(acertosAnuncio, EXEMPLOS.length)}%)
 Categoria certa:    ${acertosCategoria}/${anunciosEsperados} (${porcento(acertosCategoria, anunciosEsperados)}%)  meta: 85%
 Alertas de golpe:   ${alertasCertos}/${alertasEsperados}
 `)

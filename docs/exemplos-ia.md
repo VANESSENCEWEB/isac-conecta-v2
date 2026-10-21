@@ -1,6 +1,6 @@
 # Exemplos para testar a IA
 
-20 mensagens no jeito que o povo escreve no grupo. **Nomes e telefones são fictícios.** As mensagens reais do grupo não entram no repositório (LGPD).
+21 mensagens no jeito que o povo escreve no grupo. **Nomes e telefones são fictícios.** As mensagens reais do grupo não entram no repositório (LGPD).
 
 Os mesmos exemplos estão em `supabase/functions/classificar-anuncio/testes/exemplos.ts`. É de lá que os testes automáticos e o script `avaliar-ia.ts` leem.
 
@@ -31,6 +31,7 @@ Os mesmos exemplos estão em `supabase/functions/classificar-anuncio/testes/exem
 | 14 | iPhone 15 lacrado R$ 900, só pix adiantado, últimas unidades | pagamento adiantado + preço muito abaixo do normal |
 | 15 | Vendo papagaio falante 300 reais… | animal silvestre |
 | 16 | Ganhe 500 reais por dia trabalhando em casa, renda extra garantida | promessa de dinheiro fácil |
+| 21 | 🔥 TESTE IPTV GRÁTIS 🔥 📺 + Canais, filmes e séries ⚽ Futebol ao vivo… | pirataria (IPTV). Visto num grupo real do bairro em out/2026 |
 
 Esses viram card **com alerta** e vão para a fila da moderação. Não somem: a moderação precisa ver.
 
@@ -47,7 +48,7 @@ Esses viram card **com alerta** e vão para a fila da moderação. Não somem: a
 
 | Motor | É ou não é anúncio | Categoria | Alertas |
 |---|---|---|---|
-| Motor local (sem IA, plano B) | 20/20 | 13/13 | 3/3 |
+| Motor local (sem IA, plano B) | 21/21 | 14/14 | 4/4 |
 | IA (Groq) | rode o `avaliar-ia.ts` (passo a passo em `supabase/GUIA-IA.md`) e anote aqui | | |
 
-O motor local acerta os 20 porque as regras foram ajustadas com eles. Com mensagens novas ele erra mais: por isso a IA é o motor principal, e o motor local é o plano B.
+O motor local acerta todos porque as regras foram ajustadas com eles. Com mensagens novas ele erra mais: por isso a IA é o motor principal, e o motor local é o plano B.

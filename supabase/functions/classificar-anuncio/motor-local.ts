@@ -97,7 +97,8 @@ export function extrairPreco(texto: string, categoria: Categoria | null): { prec
   const tipoComValor: TipoPreco = ehDiaria ? 'diaria' : categoria === 'vagas' ? 'salario' : 'valor'
 
   // "orçamento grátis" ou "visita grátis" é sobre o orçamento, não sobre o preço
-  const semOrcamentoGratis = limpo.replace(/\b(orcamento|visita|avaliacao|frete|entrega)\s+(gratis|gratuit[oa]|sem compromisso)/g, ' ')
+  // ("teste grátis" e "amostra grátis" também: o serviço em si é pago)
+  const semOrcamentoGratis = limpo.replace(/\b(orcamento|visita|avaliacao|frete|entrega|teste|amostra|degustacao)\s+(\S+\s+){0,2}?(gratis|gratuit[oa]|sem compromisso)/g, ' ')
   if (PALAVRAS_GRATIS.test(semOrcamentoGratis)) return { preco: 0, tipo_preco: 'gratis' }
 
 
@@ -138,7 +139,7 @@ const REGRAS_DE_CATEGORIA: [Categoria, RegExp][] = [
   ['eventos',     /\b(feira|festa|evento|show|bazar|quermesse|encontro|inscricoes|inscricao|torneio|campeonato|culto|missa|palestra|oficina)\b/],
   // Comida feita em casa é produto ("faço bolo"), mesmo com o verbo "faço"
   ['produtos',    /\b(bolo|bolos|salgado|salgados|doces|docinhos|brigadeiro|coxinha|marmita|quentinha|pastel|torta|pao|paes|acai|cesta|empada|pudim|geladinho|dindin|sacole)\b/],
-  ['servicos',    /\b(conserto|consertos|faco|fazemos|servico|servicos|aula|aulas|reforco|manicure|pedicure|cabeleireir[oa]|diarista|faxina|frete|fretes|carreto|baba|pedreiro|eletricista|encanador|instalacao|instalo|pintor|pintura|costura|costureira|lavagem|mecanico|marido de aluguel|design|fotografo|personal)\b/],
+  ['servicos',    /\b(conserto|consertos|faco|fazemos|servico|servicos|aula|aulas|reforco|manicure|pedicure|cabeleireir[oa]|diarista|faxina|frete|fretes|carreto|baba|pedreiro|eletricista|encanador|instalacao|instalo|pintor|pintura|costura|costureira|lavagem|mecanico|marido de aluguel|design|fotografo|personal|iptv|streaming|assinatura|internet|wi-?fi)\b/],
   ['produtos',    /\b(vendo|vende-se|vende|venda|troco|novo|nova|seminovo|seminova|usado|usada|lacrado|promocao|disponivel|doacao|doando|doo|doa-se|bicicleta|celular|geladeira|fogao|sofa|cama|mesa|guarda-roupa|tv|televisao|roupas?|sapatos?|tenis)\b/],
 ]
 
@@ -219,6 +220,8 @@ const ITENS_PROIBIDOS: [RegExp, string][] = [
   [/\b(arma|armas|revolver|pistola|municao|garrucha|espingarda|fuzil|calibre)\b/, 'armas'],
   [/\b(rivotril|clonazepam|tarja preta|receita controlada|cytotec|misoprostol|anabolizante|sibutramina)\b/, 'remédio controlado'],
   [/\b(papagaio|sagui|mico|tucano|jabuti|canario da terra|galo de briga|animal silvestre|filhote de (macaco|papagaio))\b/, 'animal silvestre'],
+  // TV pirata: lista IPTV, "gatonet", TV box desbloqueada (pirataria)
+  [/\b(iptv|xtream|gatonet|gato net|tv ?box (desbloquead|liberad)\w*|canais (fechados|premium|pagos) (liberados|desbloqueados)|todos os canais (liberados|desbloqueados))/, 'pirataria (IPTV/TV pirata)'],
 ]
 
 // Preços que, para estes itens, são baixos demais para ser verdade.
@@ -253,8 +256,42 @@ export function procurarAlerta(texto: string, preco: number | null): string | nu
 const VERBO_INICIAL = /^(vendo|vende-se|vende|faco|faço|fazemos|alugo|aluga-se|ofereco|ofereço|troco|doo|doa-se|tenho|temos|estou vendendo|to vendendo|tô vendendo)\s+/i
 const CORTE_DO_TITULO = /(\s+r\$|\s+\d[\d.,]*\s*(reais|real|conto|contos|pila)\b|\s+\d[\d.,]*\s*(reais|conto|contos)?\s*(zap|whats|chama|tel|fone|contato|$)|\s+por\s+r?\$?\s?\d|\s+so\s+pix|\s+só\s+pix|\s+(zap|whats|whatsapp|chama|ligar|contato|interessad|tratar|falar com|chamar)\b|[,;!\n]|\s+-\s+)/i
 
+// Tira emojis e símbolos decorativos (🔥 ✅ 📲) do texto.
+function semEmojis(texto: string): string {
+  return texto.replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u2600-\u27BF]/gu, ' ')
+}
+
+// Texto todo em MAIÚSCULAS vira "só a primeira maiúscula" (fica mais fácil de ler).
+// Mantém em maiúsculas as siglas conhecidas (TV, HD, IPTV, PIX).
+const SIGLAS = new Set(['TV', 'HD', 'FHD', 'IPTV', 'PIX', 'CPF', 'CNH', 'LED', 'USB', 'PS4', 'PS5'])
+
+function suavizarMaiusculas(texto: string): string {
+  // Palavra toda em maiúscula (3 letras ou mais) vira minúscula: "PROMOÇÃO" => "promoção".
+  // Siglas conhecidas ficam como estão. Título quase todo em maiúscula vira todo minúsculo.
+  const letras = texto.replace(/[^\p{L}]/gu, '')
+  const maiusculas = letras.replace(/[^\p{Lu}]/gu, '')
+  if (letras.length >= 6 && maiusculas.length / letras.length >= 0.6) texto = texto.toLowerCase()
+  return texto.replace(/\p{L}{3,}/gu, (palavra) => {
+    const sigla = palavra.toUpperCase()
+    if (SIGLAS.has(sigla)) return sigla
+    return palavra === sigla ? palavra.toLowerCase() : palavra
+  })
+}
+
+// Palavras que não podem terminar um título ("Vestidos a partir de" => "Vestidos")
+const SOBRA_NO_FIM = /\s+(a|o|as|os|de|da|do|das|dos|e|em|com|para|pra|por|partir|apenas|so|só)$/i
+
+function tirarSobraDoFim(titulo: string): string {
+  let anterior = ''
+  while (anterior !== titulo) {
+    anterior = titulo
+    titulo = titulo.replace(/[\s.,;:+-]+$/, '').replace(SOBRA_NO_FIM, '')
+  }
+  return titulo
+}
+
 export function montarTitulo(texto: string): string {
-  let titulo = semTelefones(texto).replace(/\s+/g, ' ').trim()
+  let titulo = semEmojis(semTelefones(texto)).replace(/\s+/g, ' ').trim()
   titulo = titulo.replace(VERBO_INICIAL, '')
   const corte = titulo.search(CORTE_DO_TITULO)
   if (corte >= 12) titulo = titulo.slice(0, corte) // corte que deixaria título curto demais ("Ganhe") é ignorado
@@ -262,7 +299,7 @@ export function montarTitulo(texto: string): string {
   // No máximo 8 palavras e 60 letras, sem cortar palavra no meio
   titulo = titulo.split(' ').slice(0, 8).join(' ')
   if (titulo.length > 60) titulo = titulo.slice(0, 60).replace(/\s+\S*$/, '')
-  titulo = titulo.replace(/[\s.,;:-]+$/, '')
+  titulo = tirarSobraDoFim(suavizarMaiusculas(titulo))
 
   // Maiúscula no começo, menos em palavras como "iPhone" (que já têm maiúscula no meio)
   return /^[a-z]+[A-Z]/.test(titulo) ? titulo : titulo.charAt(0).toUpperCase() + titulo.slice(1)

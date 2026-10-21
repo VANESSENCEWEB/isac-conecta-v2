@@ -251,3 +251,47 @@ test('"é anúncio": com a IA, ela é chamada mesmo para mensagem que o pré-fil
   assert.equal(resultado.itens[0].titulo, 'Sofá para doação')
   assert.equal(resultado.fonte, 'ia')
 })
+
+
+// -----------------------------------------------------------------------------
+// 7. FORMATO REAL DO iPHONE (copiado de uma exportação de verdade, com nomes trocados)
+// Os avisos do WhatsApp vêm com o NOME DO GRUPO como autor e começam com o
+// caractere invisível \u200e. O anexo vem como "<anexado: ...>".
+// -----------------------------------------------------------------------------
+const EXPORTACAO_IPHONE = [
+  '[08/12/2020, 13:13:41] Grupo do Bairro: \u200eAs mensagens e ligações são protegidas com a criptografia de ponta a ponta.',
+  '[08/12/2020, 13:13:41] Grupo do Bairro: \u200eUm admin criou este grupo',
+  '[21/10/2026, 14:23:59] Grupo do Bairro: \u200eVocê entrou usando o link do grupo',
+  '[21/10/2026, 14:23:59] Grupo do Bairro: \u200e\u200eAs mensagens temporárias foram ativadas. Todas as novas mensagens desaparecerão desta conversa 7 dias após o envio.',
+  '\u200e[21/10/2026, 14:28:01] Fulano.: 🔥 TESTE IPTV GRÁTIS 🔥',
+  '',
+  '📺 + Canais, filmes e séries',
+  '⚽ Futebol ao vivo',
+  '📲 Chama no WhatsApp e teste agora! \u200e<anexado: 00000001-VIDEO-2026-10-21-14-28-01.mp4>',
+].join('\n')
+
+test('formato real do iPhone: avisos do WhatsApp ficam de fora e o anexo some do texto', () => {
+  const mensagens = separarMensagens(EXPORTACAO_IPHONE)
+  assert.equal(mensagens.length, 1, 'só a mensagem do Fulano conta')
+  assert.ok(mensagens[0].texto.includes('Futebol ao vivo'), 'as linhas quebradas continuam juntas')
+  assert.ok(!mensagens[0].texto.includes('anexado'), 'o marcador do anexo sai')
+  assert.ok(!mensagens[0].texto.includes('Fulano'), 'o nome não sai daqui')
+})
+
+test('formato real do iPhone: IPTV pirata vira anúncio com alerta de item proibido', async () => {
+  const resultado = await processarTexto(EXPORTACAO_IPHONE, null)
+  assert.equal(resultado.resumo.mensagens_lidas, 1)
+  assert.equal(resultado.itens.length, 1)
+  const [iptv] = resultado.itens
+  assert.match(iptv.alerta ?? '', /pirataria/)
+  assert.equal(iptv.categoria, 'servicos')
+  assert.equal(iptv.preco, null, '"teste grátis" não é preço grátis')
+  assert.equal(iptv.titulo, 'Teste IPTV grátis + canais', 'sem emoji e sem CAIXA ALTA')
+})
+
+test('título: palavra em CAIXA ALTA fica minúscula e o título não termina em "a partir de"', () => {
+  const loja = rascunhoLocal(0, '🛍️ PROMOÇÃO 🛍️ Vestidos a partir de R$ 35 Whats 81 98444-1122')
+  assert.equal(loja.titulo, 'Promoção Vestidos')
+  const tv = rascunhoLocal(1, '📺 TV BOX DESBLOQUEADA 📺 Todos os canais liberados')
+  assert.match(tv.titulo, /^TV box desbloqueada/, 'a sigla TV continua maiúscula')
+})
