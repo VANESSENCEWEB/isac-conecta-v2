@@ -85,10 +85,10 @@
 **Objetivo:** contas reais com telefone e senha.
 **Você aprende:** autenticação e sessão.
 
-- [ ] `services/auth.js`: `cadastrar`, `entrar`, `sair` (o truque do e-mail técnico do [04](04-banco-de-dados.md))
-- [ ] Gatilho que cria o `perfis` com `aceitou_termos_em` e `versao_termos`
-- [ ] Telas Entrar e Cadastro, com validação e mensagens de erro claras
-- [ ] `useSessao()` real, com o papel vindo de `perfis`
+- [x] `services/auth.js`: `cadastrar`, `entrar`, `sair` (o truque do e-mail técnico do [04](04-banco-de-dados.md))
+- [x] Gatilho que cria o `perfis` com `aceitou_termos_em` e `versao_termos` (já está no banco, em `supabase/migrations/002_funcoes_e_gatilhos.sql`; o front não cria de novo)
+- [x] Telas Entrar e Cadastro, com validação e mensagens de erro claras
+- [x] `useSessao()` real, com o papel vindo de `perfis_privados`
 
 **Pronto quando:** dá para cadastrar, sair, entrar de novo, e o perfil aparece certo.
 
