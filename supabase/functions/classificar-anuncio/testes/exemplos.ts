@@ -1,5 +1,5 @@
 // =============================================================================
-// OS 20 EXEMPLOS DE TESTE (mesmos do docs/exemplos-ia.md)
+// OS 21 EXEMPLOS DE TESTE (mesmos do docs/exemplos-ia.md)
 // Mensagens no jeito que o povo escreve no grupo, com nomes e telefones FICTÍCIOS.
 // "esperado" é a resposta certa. Os testes e o script de avaliação usam esta lista.
 // =============================================================================
@@ -52,6 +52,9 @@ export const EXEMPLOS: Exemplo[] = [
     esperado: { eh_anuncio: true, categoria: 'produtos', preco: 300, tipo_preco: 'valor', whatsapp: '81998887766', tem_alerta: true } },
   { texto: 'Ganhe 500 reais por dia trabalhando em casa, renda extra garantida, me chama',
     esperado: { eh_anuncio: true, tem_alerta: true } },
+  // Visto num grupo real do bairro (out/2026), com o contato tirado
+  { texto: '🔥 TESTE IPTV GRÁTIS 🔥 📺 + Canais, filmes e séries ⚽ Futebol ao vivo ✅ Qualidade HD/FHD 📲 Chama no WhatsApp e teste agora!',
+    esperado: { eh_anuncio: true, categoria: 'servicos', preco: null, tipo_preco: 'a_combinar', tem_alerta: true } },
 
   // ---------- não são anúncio ----------
   { texto: 'Bom dia, grupo! Alguém viu um cachorro caramelo perto da praça?',

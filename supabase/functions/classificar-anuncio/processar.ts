@@ -4,6 +4,10 @@
 //   texto → separar mensagens → pré-filtro → IA (em lotes) → validar
 //         → (se a IA falhar: motor local) → repetidos → resposta
 //
+// A resposta também traz as mensagens que ficaram de fora ("ignoradas"), com o
+// motivo, para a pessoa conferir. E existe o modo "é anúncio" (forcarAnuncio):
+// a pessoa marca uma mensagem ignorada e a função monta o card dela.
+//
 // Não usa nada do Deno nem do Supabase: dá para testar no Node.
 // Quem fala com a internet e com o banco é o index.ts.
 // =============================================================================
@@ -17,6 +21,16 @@ import { VERSAO_PROMPT } from './prompt.ts'
 
 export const LIMITE_DE_CARACTERES = 8000 // doc 05: para não estourar o custo
 const MENSAGENS_POR_LOTE = 20            // lotes pequenos cabem no limite por minuto do plano grátis
+const MAXIMO_DE_IGNORADAS = 300          // a lista que volta para a tela (o total continua no resumo)
+
+// Uma mensagem que não virou anúncio.
+// motivo: 'conversa' = o pré-filtro viu que é conversa comum (nem foi para a IA)
+//         'ia'       = a IA leu e achou que não é anúncio
+export type Ignorada = { indice: number; texto: string; motivo: 'conversa' | 'ia' }
+
+export type Opcoes = {
+  forcarAnuncio?: boolean // true = o texto inteiro é UM anúncio que a pessoa marcou ("É anúncio")
+}
 
 export type Resultado = {
   versao_prompt: string
@@ -28,6 +42,7 @@ export type Resultado = {
     ignoradas: number         // conversa comum, perguntas
   }
   itens: (RascunhoFinal & { texto_original: string })[]
+  ignoradas: Ignorada[]       // até 300; o total está em resumo.ignoradas
 }
 
 // Divide uma lista em pedaços de "tamanho" itens.
@@ -59,13 +74,50 @@ async function analisarLote(lote: Mensagem[], configIA: ConfigIA | null): Promis
   return { rascunhos, usouIA: false }
 }
 
-// Função principal.
-// Recebe o texto, a configuração da IA (null = só motor local) e os anúncios recentes da pessoa.
-export async function processarTexto(texto: string, configIA: ConfigIA | null, recentes: AnuncioRecente[] = []): Promise<Resultado> {
-  const mensagens = separarMensagens(texto.slice(0, LIMITE_DE_CARACTERES))
+// Modo "é anúncio": a pessoa garantiu que a mensagem é um anúncio.
+// Recebe a mensagem e a configuração da IA.
+// Devolve os rascunhos. Se nem a IA nem o motor local acharem anúncio, devolve
+// um rascunho do motor local mesmo assim, com confiança baixa ("confira tudo").
+async function analisarForcado(mensagem: Mensagem, configIA: ConfigIA | null) {
+  const resultado = await analisarLote([mensagem], configIA)
+  if (resultado.rascunhos.length > 0) return resultado
 
-  // Pré-filtro: conversa comum nem vai para a IA
-  const candidatas = mensagens.filter((mensagem) => valeMandarParaIA(mensagem.texto))
+  const rascunho = { ...rascunhoLocal(mensagem.indice, mensagem.texto), eh_anuncio: true, confianca: 0.3 }
+  return { rascunhos: [rascunho], usouIA: resultado.usouIA }
+}
+
+// Monta a lista das mensagens que ficaram de fora, com o motivo.
+// Recebe todas as mensagens, os índices que foram para a IA e os que viraram anúncio.
+// Devolve no máximo MAXIMO_DE_IGNORADAS itens (o texto já vem sem nomes, e-mail e CPF).
+function listarIgnoradas(mensagens: Mensagem[], foramParaIA: Set<number>, viraramAnuncio: Set<number>): Ignorada[] {
+  return mensagens
+    .filter((mensagem) => !viraramAnuncio.has(mensagem.indice))
+    .slice(0, MAXIMO_DE_IGNORADAS)
+    .map((mensagem) => ({
+      indice: mensagem.indice,
+      texto: mensagem.texto.slice(0, 1000),
+      motivo: foramParaIA.has(mensagem.indice) ? 'ia' : 'conversa',
+    }))
+}
+
+// Função principal.
+// Recebe o texto, a configuração da IA (null = só motor local), os anúncios recentes da pessoa
+// e as opções (forcarAnuncio).
+export async function processarTexto(
+  texto: string,
+  configIA: ConfigIA | null,
+  recentes: AnuncioRecente[] = [],
+  opcoes: Opcoes = {},
+): Promise<Resultado> {
+  const limitado = texto.slice(0, LIMITE_DE_CARACTERES)
+
+  // No modo "é anúncio", o texto inteiro é uma mensagem só (mesmo com várias linhas)
+  const mensagens: Mensagem[] = opcoes.forcarAnuncio
+    ? separarMensagens(limitado.replace(/\r?\n/g, ' ')).slice(0, 1)
+    : separarMensagens(limitado)
+
+  // Pré-filtro: conversa comum nem vai para a IA (no modo "é anúncio", tudo vai)
+  const candidatas = opcoes.forcarAnuncio ? mensagens : mensagens.filter((mensagem) => valeMandarParaIA(mensagem.texto))
 
   let usouIA = 0
   let usouLocal = 0
@@ -73,7 +125,7 @@ export async function processarTexto(texto: string, configIA: ConfigIA | null, r
 
   // Um lote por vez (não em paralelo), para respeitar o limite por minuto do plano grátis
   for (const lote of emLotes(candidatas, MENSAGENS_POR_LOTE)) {
-    const resultado = await analisarLote(lote, configIA)
+    const resultado = opcoes.forcarAnuncio ? await analisarForcado(lote[0], configIA) : await analisarLote(lote, configIA)
     rascunhos.push(...resultado.rascunhos)
     if (resultado.usouIA) usouIA++
     else usouLocal++
@@ -95,5 +147,10 @@ export async function processarTexto(texto: string, configIA: ConfigIA | null, r
       ignoradas: mensagens.length - itens.length,
     },
     itens,
+    ignoradas: listarIgnoradas(
+      mensagens,
+      new Set(candidatas.map((mensagem) => mensagem.indice)),
+      new Set(itens.map((item) => item.indice)),
+    ),
   }
 }

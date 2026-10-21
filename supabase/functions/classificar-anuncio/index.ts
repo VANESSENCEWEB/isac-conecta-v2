@@ -6,7 +6,8 @@
 //
 // Como o front chama (src/services/ia.js):
 //   const { data, error } = await supabase.functions.invoke('classificar-anuncio', {
-//     body: { texto },
+//     body: { texto },                        // a conversa inteira
+//     body: { texto, forcar_anuncio: true },  // uma mensagem que a pessoa marcou como "É anúncio"
 //   })
 //
 // Secrets (Supabase → Edge Functions → Secrets). NUNCA no código nem no .env do front:
@@ -60,7 +61,7 @@ Deno.serve(async (pedido: Request) => {
   if (!usuario) return responder({ erro: 'Entre na sua conta para publicar.' }, 401)
 
   // 2. Lê e confere a entrada
-  let corpo: { texto?: unknown }
+  let corpo: { texto?: unknown; forcar_anuncio?: unknown }
   try {
     corpo = await pedido.json()
   } catch {
@@ -84,7 +85,9 @@ Deno.serve(async (pedido: Request) => {
 
   // 4. Processa (separar → pré-filtro → IA → validar → repetidos)
   try {
-    const resultado = await processarTexto(texto, lerConfigIA(), recentes ?? [])
+    const resultado = await processarTexto(texto, lerConfigIA(), recentes ?? [], {
+      forcarAnuncio: corpo.forcar_anuncio === true, // só o valor true liga o modo; qualquer outra coisa é false
+    })
     return responder(resultado)
   } catch (erro) {
     // Só a mensagem do erro no log, nunca o texto da pessoa (LGPD)

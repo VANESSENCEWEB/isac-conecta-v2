@@ -1,0 +1,918 @@
+/* =============================================================================
+   TELA PROCESSANDO · layout e animações
+   Celular primeiro (uma coluna). A partir de 900px: duas colunas, como no
+   quadro desktop do Figma (a IA trabalhando à esquerda, os cards à direita).
+   Animações: só transform e opacity. Tudo para com "reduzir movimento".
+   ============================================================================= */
+
+.processando {
+  /* Cores do fundo "aurora", tiradas das cores do próprio sistema */
+  --aurora-1: var(--cor-acao-publicar);
+  --aurora-2: var(--cor-destaque-selo);
+  --aurora-3: color-mix(in oklch, var(--cor-categoria-servicos-clara) 60%, white);
+  --mola: cubic-bezier(0.3, 1.5, 0.6, 1);
+
+  display: grid;
+  gap: var(--espaco-6);
+  color: var(--cor-texto-principal);
+}
+
+/* Texto só para leitores de tela (some da tela, mas é lido) */
+.processando__so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.processando__ia,
+.processando__cards {
+  display: grid;
+  gap: var(--espaco-4);
+  align-content: start;
+  min-width: 0;
+}
+
+/* ---------- Robô ---------- */
+.processando__robo {
+  border-radius: var(--raio-card);
+  background: color-mix(in oklch, var(--cor-acao-principal) 9%, var(--cor-fundo-pagina));
+  border: 1px solid color-mix(in oklch, var(--cor-acao-principal) 14%, var(--cor-fundo-pagina));
+  box-shadow: var(--sombra-card);
+  padding: var(--espaco-2) var(--espaco-4);
+  overflow: hidden;
+}
+
+.processando__robo .robo {
+  max-width: 300px;
+  margin-inline: auto;
+}
+
+/* ---------- Status, título e log ---------- */
+.processando__status {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cor-texto-link);
+}
+
+.processando--pronto .processando__status {
+  color: var(--cor-acao-principal);
+}
+
+/* Ponto que pulsa enquanto a IA trabalha (um anel que cresce e some) */
+.processando__ponto {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-acao-publicar);
+  flex: none;
+}
+
+.processando__ponto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--cor-acao-publicar);
+  animation: processando-pulso 1.6s ease-out infinite;
+}
+
+.processando--pronto .processando__ponto,
+.processando--pronto .processando__ponto::after {
+  background: var(--cor-acao-principal);
+  animation: none;
+}
+
+.processando--erro .processando__ponto::after {
+  animation: none;
+}
+
+.processando__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: clamp(26px, 6vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.processando__subtitulo {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.processando__log {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  margin: 0;
+  min-height: 46px;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-pequeno, 12px);
+  background: var(--cor-fundo-superficie);
+  border: 1px solid var(--cor-borda-padrao);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.processando__log-seta {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  color: var(--cor-acao-publicar);
+}
+
+/* Cada frase nova entra deslizando de leve */
+.processando__log-texto {
+  animation: processando-entra 260ms ease-out both;
+}
+
+/* ---------- Contadores ---------- */
+.processando__contadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.processando__contador {
+  display: flex;
+  flex-direction: column; /* o número (dd) sobe com "order: -1": todos alinhados no topo */
+  padding: var(--espaco-3);
+  border-radius: 16px;
+  background: var(--cor-fundo-superficie);
+  border: 1px solid var(--cor-borda-padrao);
+}
+
+.processando__contador dd {
+  order: -1;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums; /* todos os dígitos com a mesma largura: o número não "treme" */
+}
+
+.processando__contador dt {
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.processando__contador--anuncios dd {
+  color: var(--cor-acao-principal);
+}
+
+.processando__contador--revisar dd {
+  color: var(--cor-texto-link);
+}
+
+/* ---------- Etapas ---------- */
+.etapas-ia {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etapas-ia__item {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.etapas-ia__item--feita,
+.etapas-ia__item--atual {
+  color: var(--cor-texto-principal);
+}
+
+.etapas-ia__item--atual {
+  font-weight: 700;
+}
+
+.etapas-ia__barra {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--cor-borda-padrao);
+  overflow: hidden;
+}
+
+.etapas-ia__preenchimento {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cor-acao-principal);
+  transform-origin: left;
+  transition: transform 500ms ease;
+}
+
+.etapas-ia__item--atual .etapas-ia__preenchimento {
+  background: var(--cor-acao-publicar);
+}
+
+/* Etapa trabalhando sem número exato: um brilho corre pela barra */
+.etapas-ia__item--trabalhando .etapas-ia__preenchimento {
+  animation: etapas-vai-e-volta 1.4s ease-in-out infinite alternate;
+}
+
+/* ---------- Conversa do grupo (painel verde com aurora) ---------- */
+.conversa {
+  position: relative;
+  isolation: isolate; /* as manchas da aurora ficam atrás do conteúdo */
+  overflow: hidden;
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-card);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.conversa__aurora {
+  position: absolute;
+  z-index: -1;
+  width: 70%;
+  aspect-ratio: 1.3;
+  border-radius: 50%;
+  filter: blur(42px);
+  opacity: 0.45;
+  will-change: transform;
+}
+
+.conversa__aurora--1 {
+  inset: -30% auto auto -25%;
+  background: var(--aurora-1);
+  animation: aurora-1 18s ease-in-out infinite alternate;
+}
+
+.conversa__aurora--2 {
+  inset: 20% -25% auto auto;
+  background: var(--aurora-2);
+  opacity: 0.32;
+  animation: aurora-2 22s ease-in-out infinite alternate;
+}
+
+.conversa__aurora--3 {
+  inset: auto auto -40% 15%;
+  background: var(--aurora-3);
+  animation: aurora-3 20s ease-in-out infinite alternate;
+}
+
+.conversa__topo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-1);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.conversa__arquivo {
+  padding: 2px 10px;
+  border-radius: var(--raio-pilula);
+  background: rgb(255 255 255 / 16%);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.conversa__bolhas {
+  display: grid;
+  gap: var(--espaco-2);
+  min-height: 170px;
+  align-content: end;
+}
+
+.conversa__ignoradas {
+  margin: var(--espaco-1) 0 0;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* Botão "N conversas ignoradas · Conferir", dentro do painel verde */
+.conversa__conferir {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 44px; /* alvo de toque mínimo */
+  margin-top: var(--espaco-1);
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: var(--raio-pilula);
+  background: rgb(255 255 255 / 12%);
+  color: var(--cor-texto-inverso);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.conversa__conferir:hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+.conversa__conferir span {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Conversas ignoradas (lista para conferir) ---------- */
+.ignoradas {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  border: 1px solid var(--cor-borda-padrao);
+  animation: processando-entra 300ms ease-out both;
+}
+
+.ignoradas__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.ignoradas__ajuda,
+.ignoradas__nota,
+.ignoradas__vazio {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cor-texto-secundario);
+}
+
+.ignoradas__avisos:empty {
+  display: none;
+}
+
+.ignoradas__incluida,
+.ignoradas__erro {
+  margin: 0 0 var(--espaco-1);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ignoradas__incluida {
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-status-ativo-texto);
+  animation: bolha-chip 300ms var(--mola) both;
+}
+
+.ignoradas__erro {
+  background: var(--cor-status-recusado-fundo);
+  color: var(--cor-status-recusado-texto);
+}
+
+.ignoradas__lista {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ignoradas__item {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border-radius: 14px;
+  background: var(--cor-fundo-pagina);
+  border: 1px solid var(--cor-borda-padrao);
+}
+
+.ignoradas__texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ignoradas__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.ignoradas__motivo {
+  padding: 2px 9px;
+  border-radius: var(--raio-pilula);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--cor-status-encerrado-fundo);
+  color: var(--cor-status-encerrado-texto);
+}
+
+.ignoradas__motivo--ia {
+  background: var(--cor-status-pendente-fundo);
+  color: var(--cor-status-pendente-texto);
+}
+
+.ignoradas__botao,
+.ignoradas__mais {
+  min-height: 44px;
+  padding: 0 var(--espaco-4);
+  border-radius: var(--raio-pilula);
+  border: 2px solid var(--cor-acao-principal);
+  background: transparent;
+  color: var(--cor-acao-principal);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.ignoradas__botao:hover,
+.ignoradas__mais:hover {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+/* Enquanto a IA monta o card: cinza com contorno (regra do projeto para desabilitado) */
+.ignoradas__botao:disabled {
+  border-color: var(--cor-desabilitado-borda);
+  background: var(--cor-desabilitado-fundo);
+  color: var(--cor-desabilitado-texto);
+  cursor: progress;
+}
+
+.ignoradas__mais {
+  justify-self: center;
+  border-width: 1px;
+}
+
+/* ---------- Bolha de mensagem ---------- */
+.bolha {
+  position: relative;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: 4px 16px 16px 16px;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  border: 2px solid transparent;
+  transition: opacity 300ms ease, border-color 200ms ease;
+  animation: bolha-entra 300ms ease-out both;
+}
+
+.bolha--lendo {
+  border-color: var(--cor-acao-publicar);
+}
+
+.bolha--lida {
+  opacity: 0.5;
+}
+
+.bolha__texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.bolha__selo {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  padding: 2px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-publicar);
+  color: var(--cor-texto-principal);
+  font-size: 10px;
+  font-weight: 700;
+  animation: bolha-chip 260ms var(--mola) both;
+}
+
+/* Linha de leitura que atravessa a bolha enquanto a IA lê */
+.bolha--lendo::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--cor-acao-publicar), transparent);
+  animation: bolha-varre 900ms ease-in-out infinite alternate;
+}
+
+.bolha__marca {
+  padding: 0 3px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: inherit;
+  animation: bolha-marca 300ms ease-out both;
+}
+
+.bolha__marca--preco {
+  background: var(--cor-status-ajuste-fundo);
+  color: var(--cor-status-ajuste-texto);
+}
+
+.bolha__marca--contato {
+  background: var(--cor-status-recusado-fundo);
+  color: var(--cor-status-recusado-texto);
+}
+
+.bolha__achados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: var(--espaco-2) 0 0;
+  font-size: 12px;
+}
+
+.bolha__achados-rotulo {
+  color: var(--cor-texto-secundario);
+}
+
+.bolha__chip {
+  padding: 2px 9px;
+  border-radius: var(--raio-pilula);
+  font-weight: 700;
+  animation: bolha-chip 300ms var(--mola) both;
+}
+
+.bolha__chip--categoria {
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-status-ativo-texto);
+}
+
+.bolha__chip--preco {
+  background: var(--cor-status-ajuste-fundo);
+  color: var(--cor-status-ajuste-texto);
+}
+
+.bolha__chip--contato {
+  background: var(--cor-status-recusado-fundo);
+  color: var(--cor-status-recusado-texto);
+}
+
+/* Esqueleto: bolha cinza com brilho, enquanto a resposta não chega */
+.bolha--esqueleto {
+  display: grid;
+  gap: 8px;
+  padding: var(--espaco-3);
+  background: rgb(255 255 255 / 85%);
+  overflow: hidden;
+}
+
+.bolha--esqueleto:nth-child(2) { animation-delay: 120ms; }
+.bolha--esqueleto:nth-child(3) { animation-delay: 240ms; }
+
+.bolha__linha {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--cor-borda-padrao);
+}
+
+.bolha__linha--curta {
+  width: 55%;
+}
+
+.bolha--esqueleto::before,
+.card-montado--montando::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 75%) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: brilho 1.4s ease-in-out infinite;
+}
+
+/* ---------- Coluna dos cards ---------- */
+.processando__ponte {
+  display: flex;
+  justify-content: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cor-acao-principal);
+}
+
+.processando__ponte span {
+  animation: ponte-desce 1.6s ease-in-out infinite;
+}
+
+.processando--pronto .processando__ponte span {
+  animation: none;
+}
+
+.processando__cards-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.processando__cards-topo h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.processando__cards-topo span {
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.processando__lista {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.processando__mais {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--cor-texto-secundario);
+}
+
+/* ---------- Card montado ---------- */
+.card-montado {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 62px;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: 16px;
+  background: var(--cor-fundo-superficie);
+  border: 1px solid var(--cor-borda-padrao);
+  box-shadow: var(--sombra-card);
+  animation: card-nasce 450ms var(--mola) both;
+}
+
+.card-montado--alerta {
+  border-color: color-mix(in oklch, var(--cor-status-recusado-texto) 55%, white);
+}
+
+.card-montado--montando {
+  border-style: dashed;
+  box-shadow: none;
+  animation: none;
+}
+
+.card-montado__icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cor-fundo-pagina);
+}
+
+.card-montado__icone img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.card-montado__linhas {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.card-montado__linha {
+  display: block;
+  width: 70%;
+  height: 11px;
+  border-radius: 6px;
+  background: var(--cor-borda-padrao);
+}
+
+.card-montado__linha--curta {
+  width: 35%;
+  margin-top: 6px;
+}
+
+.card-montado__titulo {
+  margin: 0;
+  font-family: var(--fonte-texto);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-montado__preco {
+  white-space: nowrap;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--cor-acao-principal);
+}
+
+.card-montado__etiqueta {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: var(--raio-pilula);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card-montado__etiqueta--ok {
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-status-ativo-texto);
+}
+
+.card-montado__etiqueta--alerta {
+  background: var(--cor-status-recusado-fundo);
+  color: var(--cor-status-recusado-texto);
+}
+
+.card-montado__etiqueta--repetido,
+.card-montado__etiqueta--confira {
+  background: var(--cor-status-ajuste-fundo);
+  color: var(--cor-status-ajuste-texto);
+}
+
+/* ---------- Avisos e ações ---------- */
+.processando__aviso {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: 14px;
+  background: var(--cor-status-ajuste-fundo);
+  color: var(--cor-status-ajuste-texto);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  animation: processando-entra 300ms ease-out both;
+}
+
+.processando__aviso--local {
+  background: var(--cor-status-pendente-fundo);
+  color: var(--cor-status-pendente-texto);
+}
+
+.processando__acoes {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.processando__acoes .botao {
+  width: 100%;
+}
+
+.processando__pular {
+  justify-self: center;
+  min-height: 44px; /* alvo de toque mínimo */
+  padding: 0 var(--espaco-3);
+  border: 0;
+  background: none;
+  color: var(--cor-texto-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- Erro: o robô fica parado ---------- */
+.processando--erro .robo * {
+  animation-play-state: paused;
+}
+
+/* ---------- Desktop: duas colunas ---------- */
+@media (min-width: 900px) {
+  .processando {
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .processando__cards {
+    padding: var(--espaco-6);
+    border-radius: var(--raio-card);
+    background: var(--cor-fundo-superficie);
+    border: 1px solid var(--cor-borda-padrao);
+  }
+
+  .processando__ponte {
+    display: none; /* lado a lado, a setinha "vira card" não é necessária */
+  }
+
+  /* Duas colunas só quando cada card tem pelo menos 320px; senão, uma coluna legível */
+  .processando__lista {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+
+  .processando__mais {
+    grid-column: 1 / -1;
+  }
+
+  .processando__acoes {
+    grid-template-columns: auto auto 1fr;
+    justify-content: start;
+  }
+
+  .processando__acoes .botao {
+    width: auto;
+  }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes processando-pulso {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes processando-entra {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes etapas-vai-e-volta {
+  from { transform: translateX(-60%) scaleX(0.4); }
+  to { transform: translateX(160%) scaleX(0.4); }
+}
+
+@keyframes aurora-1 {
+  to { transform: translate(18%, 12%) rotate(10deg); }
+}
+
+@keyframes aurora-2 {
+  to { transform: translate(-14%, 10%) rotate(-8deg); }
+}
+
+@keyframes aurora-3 {
+  to { transform: translate(10%, -16%) rotate(6deg); }
+}
+
+@keyframes bolha-entra {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes bolha-varre {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(100% * 14)); }
+}
+
+@keyframes bolha-marca {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+@keyframes bolha-chip {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes brilho {
+  to { transform: translateX(100%); }
+}
+
+@keyframes ponte-desce {
+  50% { transform: translateY(3px); }
+}
+
+@keyframes card-nasce {
+  from { transform: translateY(-12px) scale(0.92); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ---------- Reduzir movimento: tudo parado, nada some ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .processando *,
+  .processando *::before,
+  .processando *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .bolha--esqueleto::before,
+  .card-montado--montando::before,
+  .bolha--lendo::after {
+    display: none;
+  }
+}

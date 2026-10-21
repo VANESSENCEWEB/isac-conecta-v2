@@ -211,3 +211,98 @@ test('PRIVACIDADE: conversa comum nem é enviada para a IA', async () => {
   await processarTexto(CONVERSA, config)
   assert.ok(!pedidos.join(' ').includes('cachorro caramelo'))
 })
+
+
+// -----------------------------------------------------------------------------
+// 6. CONVERSAS IGNORADAS E O MODO "É ANÚNCIO"
+// -----------------------------------------------------------------------------
+test('ignoradas: a resposta traz o que ficou de fora, com o motivo e sem o nome', async () => {
+  const resultado = await processarTexto(CONVERSA, null)
+  assert.equal(resultado.ignoradas.length, 1)
+  assert.equal(resultado.ignoradas[0].motivo, 'conversa')
+  assert.ok(resultado.ignoradas[0].texto.includes('cachorro caramelo'))
+  assert.ok(!JSON.stringify(resultado.ignoradas).includes('Maria da Silva'), 'o nome não pode voltar')
+})
+
+test('ignoradas: quando a IA lê e diz que não é anúncio, o motivo é "ia"', async () => {
+  const { config } = iaFalsa({ conteudo: JSON.stringify({ itens: [
+    { indice: 1, eh_anuncio: false },
+    { indice: 2, eh_anuncio: true, categoria: 'produtos', titulo: 'iPhone 15', preco: 900, tipo_preco: 'valor', confianca: 0.9 },
+  ] }) })
+  const resultado = await processarTexto(CONVERSA, config)
+  const fogao = resultado.ignoradas.find((ignorada) => ignorada.indice === 1)
+  assert.equal(fogao?.motivo, 'ia')
+})
+
+test('"é anúncio": uma mensagem que o pré-filtro ignoraria vira card, mesmo sem a IA', async () => {
+  const texto = 'tenho um sofá pra passar adiante\nquem quiser chama'
+  const resultado = await processarTexto(texto, null, [], { forcarAnuncio: true })
+  assert.equal(resultado.itens.length, 1, 'vira exatamente um card')
+  assert.equal(resultado.resumo.mensagens_lidas, 1, 'as duas linhas são uma mensagem só')
+  assert.ok(resultado.itens[0].confianca <= 0.4, 'confiança baixa: a Revisão pede para conferir')
+})
+
+test('"é anúncio": com a IA, ela é chamada mesmo para mensagem que o pré-filtro barraria', async () => {
+  const { config, pedidos } = iaFalsa({ conteudo: JSON.stringify({ itens: [
+    { indice: 0, eh_anuncio: true, categoria: 'produtos', titulo: 'Sofá para doação', preco: 0, tipo_preco: 'gratis', confianca: 0.8 },
+  ] }) })
+  const resultado = await processarTexto('tenho um sofá pra passar adiante', config, [], { forcarAnuncio: true })
+  assert.equal(pedidos.length, 1)
+  assert.equal(resultado.itens[0].titulo, 'Sofá para doação')
+  assert.equal(resultado.fonte, 'ia')
+})
+
+
+// -----------------------------------------------------------------------------
+// 7. FORMATO REAL DO iPHONE (copiado de uma exportação de verdade, com nomes trocados)
+// Os avisos do WhatsApp vêm com o NOME DO GRUPO como autor e começam com o
+// caractere invisível \u200e. O anexo vem como "<anexado: ...>".
+// -----------------------------------------------------------------------------
+const EXPORTACAO_IPHONE = [
+  '[08/12/2020, 13:13:41] Grupo do Bairro: \u200eAs mensagens e ligações são protegidas com a criptografia de ponta a ponta.',
+  '[08/12/2020, 13:13:41] Grupo do Bairro: \u200eUm admin criou este grupo',
+  '[21/10/2026, 14:23:59] Grupo do Bairro: \u200eVocê entrou usando o link do grupo',
+  '[21/10/2026, 14:23:59] Grupo do Bairro: \u200e\u200eAs mensagens temporárias foram ativadas. Todas as novas mensagens desaparecerão desta conversa 7 dias após o envio.',
+  '\u200e[21/10/2026, 14:28:01] Fulano.: 🔥 TESTE IPTV GRÁTIS 🔥',
+  '',
+  '📺 + Canais, filmes e séries',
+  '⚽ Futebol ao vivo',
+  '📲 Chama no WhatsApp e teste agora! \u200e<anexado: 00000001-VIDEO-2026-10-21-14-28-01.mp4>',
+].join('\n')
+
+test('formato real do iPhone: avisos do WhatsApp ficam de fora e o anexo some do texto', () => {
+  const mensagens = separarMensagens(EXPORTACAO_IPHONE)
+  assert.equal(mensagens.length, 1, 'só a mensagem do Fulano conta')
+  assert.ok(mensagens[0].texto.includes('Futebol ao vivo'), 'as linhas quebradas continuam juntas')
+  assert.ok(!mensagens[0].texto.includes('anexado'), 'o marcador do anexo sai')
+  assert.ok(!mensagens[0].texto.includes('Fulano'), 'o nome não sai daqui')
+})
+
+test('formato real do iPhone: IPTV pirata vira anúncio com alerta de item proibido', async () => {
+  const resultado = await processarTexto(EXPORTACAO_IPHONE, null)
+  assert.equal(resultado.resumo.mensagens_lidas, 1)
+  assert.equal(resultado.itens.length, 1)
+  const [iptv] = resultado.itens
+  assert.match(iptv.alerta ?? '', /pirataria/)
+  assert.equal(iptv.categoria, 'servicos')
+  assert.equal(iptv.preco, null, '"teste grátis" não é preço grátis')
+  assert.equal(iptv.titulo, 'Teste IPTV grátis + canais', 'sem emoji e sem CAIXA ALTA')
+})
+
+test('título: palavra em CAIXA ALTA fica minúscula e o título não termina em "a partir de"', () => {
+  const loja = rascunhoLocal(0, '🛍️ PROMOÇÃO 🛍️ Vestidos a partir de R$ 35 Whats 81 98444-1122')
+  assert.equal(loja.titulo, 'Promoção Vestidos')
+  const tv = rascunhoLocal(1, '📺 TV BOX DESBLOQUEADA 📺 Todos os canais liberados')
+  assert.match(tv.titulo, /^TV box desbloqueada/, 'a sigla TV continua maiúscula')
+})
+
+// Visto numa segunda exportação real (out/2026), reescrito com outras palavras
+test('oferta curta: "faz camisa e caneca" e preço com "$" sem o R', () => {
+  assert.equal(valeMandarParaIA('Faz camisa e caneca personalizada'), true)
+  const pecas = rascunhoLocal(0, '❤️‍🔥❤️‍🔥.\n10 camisetas por $30,00')
+  assert.equal(pecas.eh_anuncio, true)
+  assert.equal(pecas.preco, 30)
+  assert.equal(pecas.titulo, '10 camisetas')
+  assert.equal(rascunhoLocal(1, 'Fazemos o vídeo da sua loja tbm ok').titulo, 'O vídeo da sua loja')
+  assert.equal(valeMandarParaIA('Tá bonito em qual valor'), false, 'pergunta sem "?" continua conversa')
+})

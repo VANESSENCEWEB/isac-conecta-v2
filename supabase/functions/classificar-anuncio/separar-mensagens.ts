@@ -9,6 +9,11 @@
 //   iPhone em inglês: [10/20/26, 8:14:33 AM] Jéssica: Vendo fogão...
 //   (o "nome" pode ser um telefone, quando a pessoa não está nos contatos)
 // Uma linha sem data no começo é continuação da mensagem anterior.
+//
+// Avisos do próprio WhatsApp ("Você entrou usando o link", "As mensagens
+// temporárias foram ativadas"...) são ignorados. No iPhone eles aparecem com o
+// nome do GRUPO como autor e o texto começa com um caractere invisível (\u200e):
+//   [21/10/2026, 14:23:59] Grupo de vendas: \u200eVocê entrou usando o link do grupo
 // =============================================================================
 
 // Uma mensagem pronta para ser analisada.
@@ -45,6 +50,19 @@ export function pareceExportacaoDoWhatsApp(texto: string): boolean {
   return linhas.some((linha) => LINHA_ANDROID.test(linha) || LINHA_IPHONE.test(linha))
 }
 
+// Marcador de anexo que o .txt traz no fim da mensagem: "<anexado: 0003-VIDEO.mp4>".
+// Ele é tirado do texto (a IA não precisa do nome do arquivo).
+const MARCADOR_DE_ANEXO = /\u200e?<(?:anexado|attached|anexo):[^>]*>/gi
+
+// Diz se o conteúdo é um aviso do WhatsApp no formato do iPhone
+// (o texto começa com o caractere invisível \u200e e não é só um anexo).
+// Recebe o conteúdo da linha (depois do "Nome:").
+// Devolve true quando é aviso do sistema.
+function ehAvisoDoWhatsApp(conteudo: string): boolean {
+  const semMarca = conteudo.replace(/^\u200e+/, '')
+  return conteudo.startsWith('\u200e') && !semMarca.startsWith('<')
+}
+
 // Diz se a mensagem não tem conteúdo útil (mídia oculta, apagada).
 function ehMensagemSemConteudo(texto: string): boolean {
   return MENSAGENS_SEM_CONTEUDO.some((regra) => regra.test(texto.trim()))
@@ -56,16 +74,21 @@ function separarExportacao(texto: string): Mensagem[] {
   const mensagens: Mensagem[] = []
   const apelidos = new Map<string, string>() // nome real → "pessoa-N" (o nome real não sai desta função)
 
+  let ultimaFoiAviso = false // a linha sem data depois de um aviso também é aviso
+
   for (const linha of texto.split(/\r?\n/)) {
     const partes = linha.match(LINHA_ANDROID) || linha.match(LINHA_IPHONE)
 
-    if (partes) {
+    if (partes && ehAvisoDoWhatsApp(partes[4])) {
+      ultimaFoiAviso = true // aviso do WhatsApp no formato do iPhone: pula
+    } else if (partes) {
+      ultimaFoiAviso = false
       const nome = partes[3].trim()
       if (!apelidos.has(nome)) apelidos.set(nome, `pessoa-${apelidos.size + 1}`)
       mensagens.push({ indice: mensagens.length, texto: partes[4], pessoa: apelidos.get(nome) as string })
     } else if (LINHA_DE_SISTEMA.test(linha)) {
-      continue // aviso do WhatsApp: pula
-    } else if (mensagens.length > 0 && linha.trim() !== '') {
+      ultimaFoiAviso = true // aviso do WhatsApp no formato do Android: pula
+    } else if (!ultimaFoiAviso && mensagens.length > 0 && linha.trim() !== '') {
       // Linha sem data: continuação da mensagem anterior (mensagem com "Enter" no meio)
       mensagens[mensagens.length - 1].texto += '\n' + linha
     }
@@ -93,6 +116,7 @@ export function esconderDadosSensiveis(texto: string): string {
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail]')
     .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[cpf]')
     .replace(/@⁨?\+?\d[\d\s-]{7,}⁩?/g, '@[contato]')
+    .replace(MARCADOR_DE_ANEXO, '')
     .replace(/‎|‏|⁨|⁩/g, '') // caracteres invisíveis que o WhatsApp coloca
     .trim()
 }
