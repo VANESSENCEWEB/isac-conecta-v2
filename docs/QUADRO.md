@@ -31,7 +31,8 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | 3 | Rotas e perfis | Cursor | `cursor/etapa-3-rotas-e-perfis` | Pronta · aguardando entrar no `main` |
 | 4 | Banco: tabelas, RLS, seed e testes | Claude | `claude/etapa-4-banco` | No `main` |
 | 5 | Cadastro e login | Cursor | (depois da 3 e da 4) | Aguardando |
-| 7 | Motor de IA (Edge Function) + tela Processando com motion | Claude | (depois da 4) | Aguardando |
+| 7a | Motor de IA: Edge Function `classificar-anuncio` | Claude | `claude/etapa-7-motor-ia` | Pronta · Vanessa cria a chave e publica |
+| 7b | Telas Entrada, Processando (motion), Revisão e Confirmação | Combinar | (depois da 5) | Aguardando |
 
 ## Combinados entre as frentes
 
@@ -39,3 +40,4 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 - **Papel de quem está logado:** vem de `perfis_privados.papel` (não de `perfis`).
 - **Vitrine real (Etapa 6):** "Em destaque" = `anuncios.destaque_ate > agora`. O apelido e o selo vêm de `perfis(nome, verificado)`.
 - **Motion:** os componentes animados ficam em `src/components/motion/`. A tela só importa e usa.
+- **IA (Etapa 7):** o front chama `classificarTexto(texto)` em `src/services/ia.js`, que invoca a função `classificar-anuncio`. O formato da resposta está em [supabase/GUIA-IA.md](../supabase/GUIA-IA.md).

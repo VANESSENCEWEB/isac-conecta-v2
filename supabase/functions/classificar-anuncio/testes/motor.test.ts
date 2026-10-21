@@ -1,0 +1,213 @@
+// =============================================================================
+// TESTES AUTOMÁTICOS DO MOTOR DE IA
+// Não chamam a IA de verdade: uma "IA falsa" responde no lugar.
+//
+// Como rodar (na pasta do projeto):
+//   node --test --experimental-strip-types "supabase/functions/classificar-anuncio/testes/*.test.ts"
+//   ou, com Deno:  deno test supabase/functions/classificar-anuncio/testes/
+// =============================================================================
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+import { separarMensagens } from '../separar-mensagens.ts'
+import { rascunhoLocal, valeMandarParaIA, normalizarTelefone } from '../motor-local.ts'
+import { validarItem } from '../validar.ts'
+import { marcarRepetidos } from '../duplicados.ts'
+import { processarTexto } from '../processar.ts'
+import { EXEMPLOS } from './exemplos.ts'
+
+
+// -----------------------------------------------------------------------------
+// IA FALSA: responde como a Groq responderia, sem internet.
+// Guarda o que recebeu, para os testes de privacidade conferirem.
+// -----------------------------------------------------------------------------
+function iaFalsa(resposta: { status?: number; conteudo?: string }) {
+  const pedidos: string[] = []
+  const buscar = async (_url: string | URL | Request, opcoes?: RequestInit) => {
+    pedidos.push(String(opcoes?.body ?? ''))
+    return new Response(
+      JSON.stringify({ choices: [{ message: { content: resposta.conteudo ?? '{"itens":[]}' } }] }),
+      { status: resposta.status ?? 200 },
+    )
+  }
+  return { config: { chave: 'chave-de-teste', modelo: 'teste', urlBase: 'https://ia.falsa', buscar: buscar as typeof fetch }, pedidos }
+}
+
+
+// -----------------------------------------------------------------------------
+// 1. SEPARAR MENSAGENS
+// -----------------------------------------------------------------------------
+test('separa o .txt do Android, junta linhas quebradas e tira os nomes', () => {
+  const txt = [
+    '20/10/2026 08:14 - Jéssica Souza: Vendo fogão 4 bocas',
+    'seminovo, 250',
+    '20/10/2026 08:15 - Fulano entrou usando o link de convite',
+    '20/10/2026 08:16 - Carlos: <Mídia oculta>',
+  ].join('\n')
+  const mensagens = separarMensagens(txt)
+  assert.equal(mensagens.length, 1)
+  assert.equal(mensagens[0].texto, 'Vendo fogão 4 bocas\nseminovo, 250')
+  assert.ok(!JSON.stringify(mensagens).includes('Jéssica'), 'o nome não pode sair daqui')
+})
+
+test('separa o .txt do iPhone em português e em inglês (AM/PM, nome como telefone)', () => {
+  const txt = [
+    '[20/10/2026, 08:14:33] Ana: Alugo kitnet 700',
+    '[10/20/26, 8:15:02 AM] +55 81 90000-0000: Faço frete 99777-8888',
+    '[10/20/26, 8:16:00 AM] - As mensagens e as ligações são protegidas com a criptografia de ponta a ponta.',
+    '[10/20/26, 8:17:00 AM] +55 81 90000-0001: Aguardando mensagem. Essa ação pode levar alguns instantes.',
+  ].join('\n')
+  const mensagens = separarMensagens(txt)
+  assert.deepEqual(mensagens.map((m) => m.texto), ['Alugo kitnet 700', 'Faço frete 99777-8888'])
+  assert.notEqual(mensagens[0].pessoa, mensagens[1].pessoa, 'pessoas diferentes ganham apelidos diferentes')
+})
+
+test('texto colado: uma mensagem por linha, ou por bloco quando há linha em branco', () => {
+  assert.equal(separarMensagens('vendo bola\nvendo sofá\n').length, 2)
+  assert.equal(separarMensagens('vendo bola\nnova\n\nvendo sofá').length, 2)
+})
+
+test('esconde e-mail e CPF antes de mandar para a IA', () => {
+  const [mensagem] = separarMensagens('Vendo notebook, contato ana@exemplo.com cpf 123.456.789-00')
+  assert.ok(!mensagem.texto.includes('ana@exemplo.com'))
+  assert.ok(!mensagem.texto.includes('123.456.789-00'))
+})
+
+
+// -----------------------------------------------------------------------------
+// 2. MOTOR LOCAL NOS 20 EXEMPLOS (o plano B precisa acertar todos)
+// -----------------------------------------------------------------------------
+EXEMPLOS.forEach((exemplo, indice) => {
+  test(`motor local · exemplo ${indice + 1}: ${exemplo.texto.slice(0, 40)}`, () => {
+    const rascunho = rascunhoLocal(indice, exemplo.texto)
+    const esperado = exemplo.esperado
+
+    assert.equal(rascunho.eh_anuncio, esperado.eh_anuncio, 'é ou não é anúncio')
+    if (!esperado.eh_anuncio) return
+
+    assert.ok(valeMandarParaIA(exemplo.texto), 'o pré-filtro não pode barrar um anúncio')
+    if (esperado.categoria) assert.equal(rascunho.categoria, esperado.categoria, 'categoria')
+    if ('preco' in esperado) assert.equal(rascunho.preco, esperado.preco, 'preço')
+    if (esperado.tipo_preco) assert.equal(rascunho.tipo_preco, esperado.tipo_preco, 'tipo do preço')
+    if ('whatsapp' in esperado) assert.equal(rascunho.whatsapp, esperado.whatsapp, 'WhatsApp')
+    if ('tem_alerta' in esperado) assert.equal(Boolean(rascunho.alerta), esperado.tem_alerta, 'alerta')
+  })
+})
+
+test('telefone: tira o 55, assume DDD 81 e recusa número curto', () => {
+  assert.equal(normalizarTelefone('+55 (81) 99999-0000'), '81999990000')
+  assert.equal(normalizarTelefone('99999-0000'), '81999990000')
+  assert.equal(normalizarTelefone('1234'), null)
+})
+
+
+// -----------------------------------------------------------------------------
+// 3. VALIDAÇÃO DO QUE A IA DEVOLVE
+// -----------------------------------------------------------------------------
+test('validar: corrige o que a IA mandar torto', () => {
+  const item = validarItem({
+    eh_anuncio: true,
+    categoria: 'eletronicos',        // não existe no app
+    titulo: '🔥🔥 notebook gamer top 🔥',
+    preco: 'R$ 1.250,50',
+    tipo_preco: 'valor',
+    whatsapp: '+55 (81) 98888-7777',
+    confianca: 7,                    // fora de 0 a 1
+  }, 'notebook gamer top 1.250,50', 0)
+
+  assert.ok(item)
+  assert.equal(item.categoria, null, 'categoria inventada vira null (a pessoa escolhe na Revisão)')
+  assert.equal(item.titulo, 'Notebook gamer top')
+  assert.equal(item.preco, 1250.5)
+  assert.equal(item.whatsapp, '81988887777')
+  assert.equal(item.confianca, 1)
+})
+
+test('validar: "não é anúncio" some, e grátis vira preço 0', () => {
+  assert.equal(validarItem({ eh_anuncio: false }, 'bom dia', 0), null)
+  const gratis = validarItem({ eh_anuncio: true, categoria: 'eventos', titulo: 'Feira', preco: 50, tipo_preco: 'gratis' }, 'feira', 0)
+  assert.equal(gratis?.preco, 0)
+})
+
+test('validar: o alerta das regras entra mesmo quando a IA não avisa', () => {
+  const item = validarItem(
+    { eh_anuncio: true, categoria: 'produtos', titulo: 'iPhone 15', preco: 900, tipo_preco: 'valor', alerta: null },
+    'iPhone 15 lacrado R$ 900 só pix adiantado', 0,
+  )
+  assert.ok(item?.alerta?.includes('adiantado'))
+})
+
+
+// -----------------------------------------------------------------------------
+// 4. REPETIDOS
+// -----------------------------------------------------------------------------
+test('repetidos: o mesmo anúncio duas vezes fica no mesmo grupo', () => {
+  const a = rascunhoLocal(0, 'Vendo fogão 4 bocas seminovo 250 zap 81 99900-1001')
+  const b = rascunhoLocal(1, 'fogão 4 bocas seminovo ainda disponível 250')
+  const [primeiro, segundo] = marcarRepetidos([a, b], [])
+  assert.ok(primeiro.grupo_duplicado)
+  assert.equal(primeiro.grupo_duplicado, segundo.grupo_duplicado)
+  assert.equal(segundo.repetido_na_conversa, true)
+})
+
+test('repetidos: avisa quando a pessoa já publicou igual no app', () => {
+  const a = rascunhoLocal(0, 'Vendo fogão 4 bocas seminovo 250')
+  const [final] = marcarRepetidos([a], [{ id: 'abc', titulo: 'Fogão 4 bocas seminovo', preco: 250, whatsapp: null }])
+  assert.equal(final.ja_publicado_id, 'abc')
+})
+
+
+// -----------------------------------------------------------------------------
+// 5. O FLUXO COMPLETO (processar)
+// -----------------------------------------------------------------------------
+const CONVERSA = [
+  '20/10/2026 08:00 - Maria da Silva: Bom dia, grupo! Alguém viu um cachorro caramelo?',
+  '20/10/2026 08:14 - Jéssica Souza: Vendo fogão 4 bocas seminovo 250 zap 81 99900-1001',
+  '20/10/2026 08:20 - Zé: iPhone 15 lacrado R$ 900, só pix adiantado',
+].join('\n')
+
+test('sem chave da IA: usa o motor local (plano B) e a tela continua funcionando', async () => {
+  const resultado = await processarTexto(CONVERSA, null)
+  assert.equal(resultado.fonte, 'local')
+  assert.equal(resultado.resumo.mensagens_lidas, 3)
+  assert.equal(resultado.resumo.anuncios, 2)
+  assert.equal(resultado.resumo.para_revisar, 1)
+  assert.equal(resultado.resumo.ignoradas, 1)
+})
+
+test('com a IA respondendo: usa a resposta dela, validada', async () => {
+  const { config } = iaFalsa({
+    conteudo: JSON.stringify({ itens: [
+      { indice: 1, eh_anuncio: true, categoria: 'produtos', titulo: 'Fogão 4 bocas seminovo', preco: 250, tipo_preco: 'valor', whatsapp: '81999001001', confianca: 0.95 },
+      { indice: 2, eh_anuncio: true, categoria: 'produtos', titulo: 'iPhone 15 lacrado', preco: 900, tipo_preco: 'valor', alerta: 'Pagamento adiantado', confianca: 0.9 },
+    ] }),
+  })
+  const resultado = await processarTexto(CONVERSA, config)
+  assert.equal(resultado.fonte, 'ia')
+  assert.equal(resultado.itens.length, 2)
+  assert.equal(resultado.itens[0].confianca, 0.95)
+  assert.ok(resultado.itens[1].alerta)
+})
+
+test('IA fora do ar (erro 500) ou JSON quebrado: cai no plano B sem erro', async () => {
+  for (const falha of [{ status: 500 }, { conteudo: 'desculpe, não consegui' }]) {
+    const { config } = iaFalsa(falha)
+    const resultado = await processarTexto(CONVERSA, config)
+    assert.equal(resultado.fonte, 'local')
+    assert.equal(resultado.resumo.anuncios, 2)
+  }
+})
+
+test('PRIVACIDADE: nome de quem escreveu nunca vai para a IA', async () => {
+  const { config, pedidos } = iaFalsa({})
+  await processarTexto(CONVERSA, config)
+  const enviado = pedidos.join(' ')
+  for (const nome of ['Maria da Silva', 'Jéssica Souza']) assert.ok(!enviado.includes(nome), `${nome} vazou`)
+})
+
+test('PRIVACIDADE: conversa comum nem é enviada para a IA', async () => {
+  const { config, pedidos } = iaFalsa({})
+  await processarTexto(CONVERSA, config)
+  assert.ok(!pedidos.join(' ').includes('cachorro caramelo'))
+})

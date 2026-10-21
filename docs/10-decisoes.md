@@ -17,3 +17,4 @@ Registro do que já foi decidido e do porquê. Para mudar alguma decisão, adici
 | D11 | out/2026 | Cores dos status: Pendente azul, Ajuste amarelo, Ativo verde, Recusado vermelho, Encerrado cinza | Revisão de design de 15/out |
 | D12 | out/2026 | Visual "Vizinhança vibrante" (Bricolage Grotesque + DM Sans) e a logo da vitrine | Modernização do design; a logo do pino de localização foi descartada |
 | D13 | 20/out/2026 | **Dados privados em tabelas separadas:** `perfis_privados`, `anuncio_texto_original` e `anuncio_alerta_ia` | O RLS protege linhas, não colunas. Na mesma tabela, quem visse o anúncio ativo veria o texto colado (com telefones de terceiros) e o alerta de golpe |
+| D14 | 20/out/2026 | **IA: Groq no plano grátis** (`llama-3.3-70b-versatile`), pelo formato OpenAI, com o motor local de regras como plano B | Grátis, sem cartão e não usa os dados para treinar no plano grátis (o Gemini grátis usa). Trocar de serviço é só mudar os secrets |

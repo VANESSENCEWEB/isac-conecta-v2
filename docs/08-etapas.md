@@ -111,11 +111,11 @@
 **Objetivo:** do texto bagunçado ao anúncio na moderação.
 **Você aprende:** Edge Functions, chamar uma API de IA e validar JSON.
 
-- [ ] Edge Function `classificar-anuncio` (ver [05](05-motor-de-ia.md))
+- [x] Edge Function `classificar-anuncio` (ver [05](05-motor-de-ia.md) e [supabase/GUIA-IA.md](../supabase/GUIA-IA.md)), com o motor local de plano B e 35 testes
 - [ ] *Secret* `LLM_API_KEY` configurado no Supabase (**não** no `.env` do front)
 - [ ] Telas Entrada (colar texto e importar `.txt`), Processando, Revisão e Confirmação
 - [ ] Gravar como `pendente`, com o aceite de responsabilidade
-- [ ] `docs/exemplos-ia.md` com 20 mensagens de teste
+- [x] `docs/exemplos-ia.md` com 20 mensagens de teste
 
 **Pronto quando:** colar 3 mensagens gera os cards certos e eles aparecem como Pendente em Meus anúncios.
 
