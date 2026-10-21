@@ -34,7 +34,7 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | — | Design system e Vitrine desktop | Cursor | `cursor/vitrine-desktop-design-0eac` | No `main` |
 | 7a | Motor de IA: Edge Function `classificar-anuncio` | Claude | `claude/etapa-7-motor-ia` | No `main` · publicada no Supabase, com a chave |
 | 7m | Tela Processando com o robô e o motion + `services/ia.js` | Claude | `claude/motion-processando` | Pronta · Vanessa testa em `/demo-motion.html` |
-| 7b | Telas Entrada, Revisão e Confirmação, e ligar a Processando na rota `/publicar` | Cursor | (depois da 7m) | Próxima |
+| 7b | Telas Entrada, Revisão e Confirmação, e ligar a Processando na rota `/publicar` | Cursor | `cursor/etapa-7b-publicar-dfd0` | Pronta · aguardando entrar no `main` |
 
 ## Combinados entre as frentes
 
@@ -43,3 +43,4 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 - **Vitrine real (Etapa 6):** "Em destaque" = `anuncios.destaque_ate > agora`. O apelido e o selo vêm de `perfis(nome, verificado)`.
 - **Motion:** os componentes animados ficam em `src/components/motion/`. A tela só importa e usa. Como usar a `<ProcessandoIA />`: [src/components/motion/README.md](../src/components/motion/README.md).
 - **IA (Etapa 7):** o front chama `classificarTexto(texto)` em `src/services/ia.js` (já existe, feito pela frente do Claude), que invoca a função `classificar-anuncio` e devolve `{ resultado, erro }`. O formato da resposta está em [supabase/GUIA-IA.md](../supabase/GUIA-IA.md).
+- **Publicar (Etapa 7b):** quem grava é `criarAnuncios` em `src/services/anuncios.js`. O anúncio nasce `pendente`. O texto original vai em `anuncio_texto_original`. O alerta é enviado para `anuncio_alerta_ia`; o banco da etapa 4 recusa essa gravação vinda do morador (só a função do servidor pode gravar o alerta), e o anúncio segue para a moderação mesmo assim.
