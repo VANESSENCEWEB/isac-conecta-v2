@@ -14,13 +14,25 @@ export const LIMITE_DE_CARACTERES = 8000 // o mesmo limite da função (doc 05)
 // Recebe o erro do supabase.functions.invoke.
 // Devolve a frase da função, ou uma frase geral. Nunca mostra detalhe técnico.
 async function mensagemDoErro(erro) {
+  const status = erro?.context?.status // número da resposta: 401, 404, 500...
+
   try {
-    const corpo = await erro?.context?.json?.()
+    const corpo = await erro?.context?.clone?.().json?.()
     if (typeof corpo?.erro === 'string') {
       return corpo.erro
     }
   } catch {
     // a resposta não era JSON: usa a frase geral abaixo
+  }
+
+  // A porta do Supabase barrou antes da função: falta entrar com telefone e senha
+  if (status === 401) {
+    return 'Entre com seu telefone e senha para usar a IA. (O "Perfil de teste" não vale aqui.)'
+  }
+
+  // A função não está publicada neste projeto do Supabase
+  if (status === 404) {
+    return 'A IA ainda não foi publicada no Supabase. Rode: npx supabase functions deploy classificar-anuncio'
   }
 
   if (String(erro?.message || '').toLowerCase().includes('fetch')) {
