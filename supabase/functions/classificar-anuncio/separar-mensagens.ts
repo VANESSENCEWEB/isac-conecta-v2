@@ -1,0 +1,109 @@
+// =============================================================================
+// SEPARAR MENSAGENS
+// Transforma o texto colado (ou o .txt exportado do WhatsApp) numa lista de
+// mensagens, já SEM o nome de quem escreveu (LGPD: a IA não precisa do nome).
+//
+// Formatos do .txt do WhatsApp que entendemos:
+//   Android:          20/10/2026 08:14 - Jéssica: Vendo fogão...
+//   iPhone:           [20/10/2026, 08:14:33] Jéssica: Vendo fogão...
+//   iPhone em inglês: [10/20/26, 8:14:33 AM] Jéssica: Vendo fogão...
+//   (o "nome" pode ser um telefone, quando a pessoa não está nos contatos)
+// Uma linha sem data no começo é continuação da mensagem anterior.
+// =============================================================================
+
+// Uma mensagem pronta para ser analisada.
+export type Mensagem = {
+  indice: number   // posição na conversa (0, 1, 2...), usada para ligar a resposta da IA à mensagem
+  texto: string    // o conteúdo, sem o nome de quem escreveu
+  pessoa: string   // apelido anônimo ("pessoa-1"), só para achar repetidos da mesma pessoa
+}
+
+// Começo de linha do Android: "20/10/2026 08:14 - Nome: texto" (ano com 2 ou 4 dígitos)
+const LINHA_ANDROID = /^(\d{1,2}\/\d{1,2}\/\d{2,4}),?\s+(\d{1,2}:\d{2})(?::\d{2})?(?:\s?[AP]M)?\s*-\s*([^:]{1,60}?):\s?(.*)$/i
+
+// Começo de linha do iPhone: "[20/10/2026, 08:14:33] Nome: texto"
+const LINHA_IPHONE = /^‎?\[(\d{1,2}\/\d{1,2}\/\d{2,4}),?\s+(\d{1,2}:\d{2})(?::\d{2})?(?:\s?[AP]M)?\]\s*([^:]{1,60}?):\s?(.*)$/i
+
+// Linha com data e hora, mas SEM "Nome:" = aviso do próprio WhatsApp
+// ("Fulano entrou usando o link", "As mensagens são protegidas..."). É ignorada.
+const LINHA_DE_SISTEMA = /^\u200e?\[?\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}/
+
+// Conteúdos que aparecem como mensagem de alguém, mas não têm texto útil.
+// A mensagem inteira precisa ser só isso (^...$), para não apagar anúncio que cite essas palavras.
+const MENSAGENS_SEM_CONTEUDO = [
+  /^<?(mídia oculta|midia oculta|media omitted|imagem ocultada|figurinha omitida|áudio ocultado|vídeo omitido)>?$/i,
+  /^(esta mensagem foi apagada|mensagem apagada|você apagou esta mensagem|this message was deleted)\.?$/i,
+  // Mensagem que o celular não conseguiu baixar (aparece quando quem exportou não tem o histórico)
+  /^aguardando (por essa |esta )?mensagem/i,
+  // Marcadores vazios entre < >: "<Mensagem de unknown>", "<Mídia oculta>", "<attached: ...>"
+  /^<[^>]{1,60}>$/,
+]
+
+// Diz se o texto parece um .txt exportado do WhatsApp (tem data e hora no começo das linhas).
+export function pareceExportacaoDoWhatsApp(texto: string): boolean {
+  const linhas = texto.split(/\r?\n/).slice(0, 20)
+  return linhas.some((linha) => LINHA_ANDROID.test(linha) || LINHA_IPHONE.test(linha))
+}
+
+// Diz se a mensagem não tem conteúdo útil (mídia oculta, apagada).
+function ehMensagemSemConteudo(texto: string): boolean {
+  return MENSAGENS_SEM_CONTEUDO.some((regra) => regra.test(texto.trim()))
+}
+
+// Lê o .txt do WhatsApp.
+// Recebe o texto inteiro. Devolve as mensagens, sem nomes.
+function separarExportacao(texto: string): Mensagem[] {
+  const mensagens: Mensagem[] = []
+  const apelidos = new Map<string, string>() // nome real → "pessoa-N" (o nome real não sai desta função)
+
+  for (const linha of texto.split(/\r?\n/)) {
+    const partes = linha.match(LINHA_ANDROID) || linha.match(LINHA_IPHONE)
+
+    if (partes) {
+      const nome = partes[3].trim()
+      if (!apelidos.has(nome)) apelidos.set(nome, `pessoa-${apelidos.size + 1}`)
+      mensagens.push({ indice: mensagens.length, texto: partes[4], pessoa: apelidos.get(nome) as string })
+    } else if (LINHA_DE_SISTEMA.test(linha)) {
+      continue // aviso do WhatsApp: pula
+    } else if (mensagens.length > 0 && linha.trim() !== '') {
+      // Linha sem data: continuação da mensagem anterior (mensagem com "Enter" no meio)
+      mensagens[mensagens.length - 1].texto += '\n' + linha
+    }
+  }
+
+  return mensagens
+}
+
+// Lê o texto colado à mão.
+// Se tiver linha em branco, cada bloco é uma mensagem. Senão, cada linha é uma mensagem.
+function separarTextoColado(texto: string): Mensagem[] {
+  const temBlocos = /\n\s*\n/.test(texto)
+  const pedacos = temBlocos ? texto.split(/\n\s*\n/) : texto.split(/\r?\n/)
+
+  return pedacos
+    .map((pedaco) => pedaco.trim())
+    .filter((pedaco) => pedaco !== '')
+    .map((pedaco, indice) => ({ indice, texto: pedaco, pessoa: 'pessoa-1' }))
+}
+
+// Esconde dados que a IA não precisa ver: e-mails, CPFs e menções "@5581...".
+// O telefone de contato do anúncio continua (ele é o WhatsApp do anúncio).
+export function esconderDadosSensiveis(texto: string): string {
+  return texto
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[e-mail]')
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[cpf]')
+    .replace(/@⁨?\+?\d[\d\s-]{7,}⁩?/g, '@[contato]')
+    .replace(/‎|‏|⁨|⁩/g, '') // caracteres invisíveis que o WhatsApp coloca
+    .trim()
+}
+
+// Função principal deste arquivo.
+// Recebe o texto (colado ou .txt). Devolve as mensagens limpas, sem as automáticas.
+export function separarMensagens(texto: string): Mensagem[] {
+  const brutas = pareceExportacaoDoWhatsApp(texto) ? separarExportacao(texto) : separarTextoColado(texto)
+
+  return brutas
+    .map((mensagem) => ({ ...mensagem, texto: esconderDadosSensiveis(mensagem.texto) }))
+    .filter((mensagem) => mensagem.texto !== '' && !ehMensagemSemConteudo(mensagem.texto))
+    .map((mensagem, indice) => ({ ...mensagem, indice })) // renumera depois de tirar as automáticas
+}
