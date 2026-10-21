@@ -1,5 +1,7 @@
 # 05 · Motor de IA
 
+> **Implementado na Etapa 7** em `supabase/functions/classificar-anuncio/`. Passo a passo, contrato com o front e testes em [supabase/GUIA-IA.md](../supabase/GUIA-IA.md). O prompt em uso é a **versão 1.1** (`prompt.ts`); a versão 1 abaixo fica como histórico.
+
 ## O que ele faz
 
 Transforma texto informal em anúncios organizados.
@@ -86,7 +88,9 @@ Responda APENAS com um array JSON válido, sem texto antes ou depois.
 
 - Use um modelo **pequeno e barato**: é uma tarefa simples de extração.
 - Guarde o prompt em `supabase/functions/classificar-anuncio/prompt.ts` com número de versão. Quando mudar o prompt, troque a versão.
-- **Plano B, se a IA falhar ou a chave acabar:** a função devolve um rascunho vazio com o texto original na descrição, e a pessoa preenche à mão. A tela de Revisão continua funcionando.
+- **Plano B, se a IA falhar ou a chave acabar:** o **motor local** (`motor-local.ts`, regras sem IA) monta os rascunhos com preço, WhatsApp, categoria e alertas, e a resposta avisa `"fonte": "local"`. A tela de Revisão continua funcionando.
+- **Serviço de IA:** Groq, no plano grátis (decisão D14). Qualquer serviço no formato OpenAI funciona trocando os secrets `LLM_BASE_URL` e `LLM_MODEL`.
+- **Pré-filtro:** conversa comum é descartada pelo motor local antes de ir para a IA. Economiza chamadas e protege dados.
 
 ## Como testar
 
