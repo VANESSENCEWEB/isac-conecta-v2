@@ -36,6 +36,7 @@ Use esta lista **ao final de cada etapa**. Item que não se aplica ainda fica se
 - [ ] Aceite dos Termos e da Política com data e versão salvas
 - [ ] O telefone aparece **só** no botão de WhatsApp dos anúncios da própria pessoa, nunca numa lista
 - [ ] Importação do `.txt`: nomes e telefones de terceiros removidos **antes** de ir para a IA
+- [ ] Convites (D15): o anúncio de outra pessoa só vai ao ar com o sim dela; um convite por pessoa; "responda SAIR" em toda mensagem; dados do convite apagados na resposta ou em 7 dias (testado em `supabase/testes/convites_testes.sql`)
 - [ ] "Excluir minha conta" apaga o perfil e os anúncios (ou os anonimiza)
 - [ ] Documentos do pedido de selo ficam visíveis **só** para a equipe
 - [ ] Painel de impacto mostra **só** números somados
