@@ -10,6 +10,10 @@ Classificados com IA · Vitrine com busca · Moderação do ISAC · Renda recorr
 
 <br />
 
+<img src="./docs/imagens/capa.gif" alt="Animação da capa: uma mensagem do grupo do bairro, 'vendo fogão 4 bocas 250', no centro, ligada às seis categorias do app: Produtos, Serviços, Imóveis, Vagas, Eventos e Comunitário" width="800" />
+
+<br />
+
 ![React](https://img.shields.io/badge/React_19-20232A?style=flat&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
