@@ -107,6 +107,8 @@ export async function classificarTexto(texto) {
 
 **Modo "É anúncio"**: quando a pessoa marca uma mensagem ignorada, o front chama de novo com `{ texto, forcar_anuncio: true }`. A função trata o texto inteiro como **um** anúncio, chama a IA e devolve **um** item. Se nem a IA achar anúncio, devolve o rascunho das regras com confiança baixa ("confira tudo").
 
+**Limite da IA grátis** (D17): cada morador tem 10 análises com IA por dia (mude com o secret opcional `LIMITE_IA_POR_DIA`). Passou disso, a função responde do mesmo jeito, mas com o motor local, e manda `limite_ia: { atingido: true, por_dia: 10 }`. A tela Processando avisa "Você já usou as 10 análises com IA de hoje". Moderação e comércio verificado não têm limite. A contagem fica na tabela `uso_ia` (migration 007); se ela ainda não existir, a IA segue liberada.
+
 **Modo convites** (só moderador, decisão D15): o front chama com `{ texto, modo: 'convites' }`. A função confere no banco se quem chamou é moderador (senão, erro 403). Cada item volta com `nome_no_grupo` (como a pessoa aparece no grupo, sem o "~ ") e `telefone_do_autor` (quando o "nome" é um telefone, de quem não tem nome no WhatsApp). As ignoradas também trazem `nome_no_grupo`. **O nome nunca vai para a IA**: ele fica guardado só dentro da função e volta direto para o moderador. Fora desse modo, o nome não aparece em lugar nenhum da resposta (há teste para isso). Os itens seguem para a tabela `convites` (veja `supabase/GUIA-BANCO.md`).
 
 - **`resumo`** alimenta os contadores da tela Processando (lidas, anúncios, para revisar).

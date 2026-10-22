@@ -15,6 +15,8 @@
 //   LLM_API_KEY   chave da IA. Sem ela, a função usa só o motor local (plano B).
 //   LLM_MODEL     opcional. Padrão: llama-3.3-70b-versatile
 //   LLM_BASE_URL  opcional. Padrão: https://api.groq.com/openai/v1
+//   LIMITE_IA_POR_DIA  opcional. Padrão: 10 análises com IA por morador por dia (D17).
+//                      Passou do limite, a função usa o motor local: a pessoa continua publicando.
 // SUPABASE_URL e SUPABASE_ANON_KEY o Supabase já coloca sozinho.
 // =============================================================================
 
@@ -48,6 +50,12 @@ function lerConfigIA(): ConfigIA | null {
   }
 }
 
+// Lê o limite diário de análises com IA (D17). Valor inválido ou vazio = 10.
+function lerLimiteDiario(): number {
+  const valor = Number(Deno.env.get('LIMITE_IA_POR_DIA'))
+  return Number.isInteger(valor) && valor > 0 ? valor : 10
+}
+
 Deno.serve(async (pedido: Request) => {
   // O navegador pergunta antes se pode chamar (pré-voo do CORS)
   if (pedido.method === 'OPTIONS') return new Response('ok', { headers: CORS })
@@ -74,12 +82,28 @@ Deno.serve(async (pedido: Request) => {
     return responder({ erro: `O texto passou de ${LIMITE_DE_CARACTERES.toLocaleString('pt-BR')} caracteres. Mande em partes menores.` }, 413)
   }
 
-  // 2b. Modo convites: só a equipe do ISAC recebe o nome de quem postou no grupo.
-  //     O papel vem do banco (perfis_privados), não do que o front disser.
+  // 2b. O papel de quem chamou vem do banco (perfis_privados), não do que o front disser.
+  const { data: privado } = await supabase.from('perfis_privados').select('papel').eq('id', usuario.id).maybeSingle()
+  const papel = privado?.papel ?? 'morador'
+
+  // Modo convites: só a equipe do ISAC recebe o nome de quem postou no grupo.
   const modoConvites = corpo.modo === 'convites'
-  if (modoConvites) {
-    const { data: privado } = await supabase.from('perfis_privados').select('papel').eq('id', usuario.id).maybeSingle()
-    if (privado?.papel !== 'moderador') return responder({ erro: 'Só a equipe do ISAC importa conversas para convites.' }, 403)
+  if (modoConvites && papel !== 'moderador') {
+    return responder({ erro: 'Só a equipe do ISAC importa conversas para convites.' }, 403)
+  }
+
+  // 2c. Limite justo da IA grátis (D17). Moderação e comércio verificado não têm limite.
+  //     Passou do limite: configIA = null, e o motor local monta os cards (nada trava).
+  //     Se a contagem falhar (ex.: migration 007 ainda não rodou), a IA segue liberada.
+  let configIA = lerConfigIA()
+  const limiteDiario = lerLimiteDiario()
+  let limiteAtingido = false
+  if (configIA && papel !== 'moderador' && papel !== 'comercio') {
+    const { data: usadasHoje, error: erroContagem } = await supabase.rpc('contar_uso_ia')
+    if (!erroContagem && typeof usadasHoje === 'number' && usadasHoje > limiteDiario) {
+      limiteAtingido = true
+      configIA = null
+    }
   }
 
   // 3. Anúncios da pessoa nos últimos 30 dias, para achar repetidos (doc 05, passo 6).
@@ -94,11 +118,12 @@ Deno.serve(async (pedido: Request) => {
 
   // 4. Processa (separar → pré-filtro → IA → validar → repetidos)
   try {
-    const resultado = await processarTexto(texto, lerConfigIA(), recentes ?? [], {
+    const resultado = await processarTexto(texto, configIA, recentes ?? [], {
       forcarAnuncio: corpo.forcar_anuncio === true, // só o valor true liga o modo; qualquer outra coisa é false
       incluirAutor: modoConvites,
     })
-    return responder(resultado)
+    // limite_ia: a tela avisa "você já usou as N análises com IA de hoje"
+    return responder({ ...resultado, limite_ia: { atingido: limiteAtingido, por_dia: limiteDiario } })
   } catch (erro) {
     // Só a mensagem do erro no log, nunca o texto da pessoa (LGPD)
     console.error('Falha ao processar:', (erro as Error).message)
