@@ -7,10 +7,18 @@ import { IconeCamadas, IconeCoracao, IconePino, IconeVerificado } from './Icones
 import './CardAnuncio.css'
 
 // Monta a linha "bairro · distância · tempo".
+// A distância só aparece quando existe (vem com o "Perto de mim").
 // Recebe o anúncio.
 // Devolve o texto.
 function textoDoLocal(anuncio) {
-  return `${anuncio.bairro} · ${formatarDistancia(anuncio.distanciaKm)} · ${formatarQuando(anuncio.horasAtras)}`
+  const partes = [anuncio.bairro]
+
+  if (typeof anuncio.distanciaKm === 'number') {
+    partes.push(formatarDistancia(anuncio.distanciaKm))
+  }
+
+  partes.push(formatarQuando(anuncio.horasAtras))
+  return partes.join(' · ')
 }
 
 // Card horizontal da lista "Perto de você".

@@ -17,7 +17,7 @@ import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { buscarCategoria } from '../dados/categorias.js'
-import { buscarAnuncioPorId } from '../dados/anunciosFalsos.js'
+import { buscarAnuncio } from '../services/anuncios.js'
 import { formatarPreco } from '../utils/formatarPreco.js'
 import { formatarQuando } from '../utils/formatarQuando.js'
 import { iniciais } from '../utils/iniciais.js'
@@ -28,18 +28,40 @@ import './Detalhe.css'
 const AVISO_RESPONSABILIDADE =
   'Este anúncio é de responsabilidade de quem publica, inclusive a veracidade e a legalidade da oferta. O ISAC só disponibiliza o espaço e não participa da negociação.'
 
-// Tela de um anúncio, ainda com os dados de exemplo.
+// Tela de um anúncio, lendo do banco (etapa 6).
 // Não recebe propriedades: o id vem da rota /anuncio/:id.
-// Devolve a página, ou um aviso se o id não existir.
+// Devolve a página, ou um aviso se o anúncio não existir ou não estiver no ar.
 export default function Detalhe() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { logado } = useSessao()
-  const anuncio = buscarAnuncioPorId(id)
-  const { alternarFavorito, estaFavorito } = useFavoritos()
+  const { alternarFavorito, estaFavorito, erroFavoritos } = useFavoritos()
+  const [carga, setCarga] = useState({ id: null, anuncio: null, erro: '' })
+  const [tentativa, setTentativa] = useState(0)
   const [busca, setBusca] = useState('')
   const [aviso, setAviso] = useState('')
   const [copia, setCopia] = useState('')
+
+  // Busca o anúncio quando o id da rota muda (ou ao tentar de novo).
+  // "viva" ignora a resposta se a pessoa já foi para outra tela.
+  useEffect(() => {
+    let viva = true
+
+    buscarAnuncio(id).then((resultado) => {
+      if (viva) {
+        setCarga({ id, anuncio: resultado.anuncio, erro: resultado.erro })
+      }
+    })
+
+    return () => {
+      viva = false
+    }
+  }, [id, tentativa])
+
+  // Enquanto a resposta do id atual não chega, a tela mostra "Carregando".
+  const carregando = carga.id !== id
+  const anuncio = carregando ? null : carga.anuncio
+  const erroCarga = carregando ? '' : carga.erro
 
   useEffect(() => {
     const texto = busca.trim()
@@ -58,6 +80,7 @@ export default function Detalhe() {
   function avisarProximaEtapa() {
     setAviso('O menu entra numa etapa seguinte.')
   }
+
 
   // Salva o anúncio, ou pede login quando a pessoa ainda é visitante.
   // Não recebe argumentos.
@@ -123,15 +146,27 @@ export default function Detalhe() {
         <NavegacaoInferior />
       </div>
 
-      {aviso ? (
-        <div className="detalhe__aviso">
-          <Alerta tipo="informacao" titulo="Ainda não está nesta etapa">
-            {aviso}
+      {aviso || erroFavoritos ? (
+        <div className="detalhe__aviso" role="status">
+          <Alerta tipo="informacao" titulo="Aviso">
+            {aviso || erroFavoritos}
           </Alerta>
         </div>
       ) : null}
 
-      {anuncio ? (
+      {carregando ? (
+        <main className="detalhe__vazio" aria-busy="true">
+          <p>Carregando o anúncio…</p>
+        </main>
+      ) : erroCarga ? (
+        <main className="detalhe__vazio">
+          <h1>Não foi possível carregar</h1>
+          <p>Verifique sua internet e tente de novo.</p>
+          <button className="botao botao--primario" type="button" onClick={() => setTentativa((atual) => atual + 1)}>
+            Tentar novamente
+          </button>
+        </main>
+      ) : anuncio ? (
         <Conteudo
           anuncio={anuncio}
           favorito={estaFavorito(anuncio.id)}
