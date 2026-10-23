@@ -127,7 +127,8 @@
   gap: 6px;
 }
 
-.publicar .campo label {
+.publicar .campo label,
+.publicar .campo .campo__rotulo {
   font-size: 16px;
   font-weight: 600;
   line-height: 21px;
@@ -706,4 +707,115 @@
   .publicar-enviado .publicar__acao {
     align-items: center;
   }
+}
+
+/* --- "Qual desses é você?" (D16) ------------------------------------------ */
+.publicar__autores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo-superficie);
+}
+
+.publicar__autores h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  color: var(--cor-texto-principal);
+}
+
+.publicar__autores p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.publicar__autores-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.publicar__autor {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: 10px 16px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-pagina);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.publicar__autor:hover {
+  border-color: var(--cor-acao-principal);
+}
+
+.publicar__autor--sugerido {
+  border-color: var(--cor-acao-principal);
+  background: var(--cor-status-ativo-fundo);
+}
+
+.publicar__autor-nome {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.publicar__autor-qtd {
+  flex-shrink: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+.publicar__autor--sugerido .publicar__autor-qtd {
+  color: var(--cor-status-ativo-texto);
+  font-weight: 600;
+}
+
+.publicar__autores-cancelar,
+.publicar__trocar-autor {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.publicar__autor:focus-visible,
+.publicar__autores-cancelar:focus-visible,
+.publicar__trocar-autor:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+/* WhatsApp travado no número da conta */
+.publicar-card__travado {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-pagina);
+}
+
+.publicar-card__travado span {
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
 }

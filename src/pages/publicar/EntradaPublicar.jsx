@@ -2,12 +2,15 @@ import { useRef } from 'react'
 import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
 import { LIMITE_DE_CARACTERES } from '../../services/ia.js'
+import { nomeParaMostrar } from '../../utils/conversaWhatsApp.js'
 import { AvisoProibido, AvisoResponsabilidade } from './AvisosPublicar.jsx'
+import EscolherAutor from './EscolherAutor.jsx'
 import PassosPublicar from './PassosPublicar.jsx'
 
 // Primeiro passo: colar a mensagem ou importar o .txt do WhatsApp.
 // Recebe o texto, o que fazer ao digitar, o aviso de corte, o nome do arquivo,
-// a leitura do arquivo, a remoção do arquivo, o erro e o clique em analisar.
+// a leitura do arquivo, a remoção do arquivo, quem escreveu na conversa
+// ("Qual desses é você?"), o erro e o clique em analisar.
 // Devolve o campo, o botão de importar e o botão Processar com IA.
 export default function EntradaPublicar({
   texto,
@@ -16,11 +19,18 @@ export default function EntradaPublicar({
   nomeArquivo,
   onArquivo,
   onTirarArquivo,
+  autores = [],
+  autorEscolhido = '',
+  autorSugerido = '',
+  onEscolherAutor,
+  onTrocarAutor,
   erro,
   onAnalisar,
 }) {
   const refArquivo = useRef(null)
-  const podeAnalisar = texto.trim().length >= 5
+  // Conversa com várias pessoas e ninguém escolhido ainda: mostra a pergunta no lugar do campo.
+  const perguntarAutor = autores.length > 1 && !autorEscolhido
+  const podeAnalisar = !perguntarAutor && texto.trim().length >= 5
 
   // Abre o seletor de arquivo do aparelho.
   // Não recebe argumentos.
@@ -50,18 +60,20 @@ export default function EntradaPublicar({
         <p>A IA lê o texto do jeito que está no grupo e monta o anúncio para você conferir.</p>
       </header>
 
-      <div className="campo">
-        <label htmlFor="texto-anuncio">Cole a mensagem ou a conversa</label>
-        <textarea
-          id="texto-anuncio"
-          value={texto}
-          placeholder="Cole aqui, do jeito que está no WhatsApp: o que é, o preço, o bairro e o contato."
-          onChange={(evento) => onTexto(evento.target.value)}
-        />
-        <p className="campo__ajuda">
-          {texto.length.toLocaleString('pt-BR')} / {LIMITE_DE_CARACTERES.toLocaleString('pt-BR')} caracteres
-        </p>
-      </div>
+      {perguntarAutor ? null : (
+        <div className="campo">
+          <label htmlFor="texto-anuncio">{autorEscolhido ? 'Suas mensagens' : 'Cole a mensagem ou a conversa'}</label>
+          <textarea
+            id="texto-anuncio"
+            value={texto}
+            placeholder="Cole aqui, do jeito que está no WhatsApp: o que é, o preço, o bairro e o contato."
+            onChange={(evento) => onTexto(evento.target.value)}
+          />
+          <p className="campo__ajuda">
+            {texto.length.toLocaleString('pt-BR')} / {LIMITE_DE_CARACTERES.toLocaleString('pt-BR')} caracteres
+          </p>
+        </div>
+      )}
 
       <div className="publicar__importar">
         <input
@@ -81,12 +93,32 @@ export default function EntradaPublicar({
         <div className="publicar__arquivo-escolhido">
           <p>
             <strong>{nomeArquivo}</strong>
-            <span>Texto carregado no campo acima. Você pode editar antes de analisar.</span>
+            <span>
+              {autorEscolhido
+                ? `Só as mensagens de ${nomeParaMostrar(autorEscolhido)} estão no campo. Você pode editar antes de analisar.`
+                : perguntarAutor
+                  ? 'Conversa carregada. Escolha abaixo quem é você.'
+                  : 'Texto carregado no campo acima. Você pode editar antes de analisar.'}
+            </span>
+            {autorEscolhido && autores.length > 1 ? (
+              <button type="button" className="publicar__trocar-autor" onClick={onTrocarAutor}>
+                Não sou eu · trocar
+              </button>
+            ) : null}
           </p>
           <button type="button" onClick={onTirarArquivo} aria-label="Tirar o arquivo importado">
             ×
           </button>
         </div>
+      ) : null}
+
+      {perguntarAutor ? (
+        <EscolherAutor
+          autores={autores}
+          sugerido={autorSugerido}
+          onEscolher={onEscolherAutor}
+          onCancelar={onTirarArquivo}
+        />
       ) : null}
 
       {avisoCorte ? (
@@ -102,7 +134,7 @@ export default function EntradaPublicar({
       ) : null}
 
       <p className="publicar__privacidade">
-        Nomes e telefones de quem não anunciou são descartados antes de ir para a IA. Só os anúncios ficam salvos.
+        Só as suas mensagens vão para a IA. Os nomes são tirados antes do envio, e só os anúncios ficam salvos.
       </p>
 
       <details className="publicar__exportar">

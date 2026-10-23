@@ -109,3 +109,45 @@ export function filtrarPorAutor(texto, nome) {
     .map((bloco) => bloco.linhas.join('\n'))
     .join('\n')
 }
+
+// Deixa um nome comparável: sem acento, sem emoji, minúsculo e com um espaço só.
+// Recebe o nome.
+// Devolve o texto simplificado, por exemplo "Jéssica 🌸" vira "jessica".
+function nomeComparavel(nome) {
+  return nomeParaMostrar(nome)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+}
+
+// Tenta adivinhar qual autor é a pessoa logada, para marcar "Parece ser você".
+// Não escolhe sozinha: só sugere, quem decide é a pessoa.
+// Recebe a lista de listarAutores e a conta { nome, telefone } (telefone só com números).
+// Devolve o "nome" exato do autor sugerido, ou vazio quando não dá para saber.
+export function sugerirAutor(autores, { nome = '', telefone = '' } = {}) {
+  const meuNome = nomeComparavel(nome)
+  const meuTelefone = String(telefone || '').replace(/\D/g, '')
+
+  // 1. No Android, quem não está nos contatos aparece pelo número: "+55 81 99999-0000".
+  if (meuTelefone.length >= 10) {
+    const peloNumero = autores.find((autor) => String(autor.nome).replace(/\D/g, '').endsWith(meuTelefone))
+
+    if (peloNumero) {
+      return peloNumero.nome
+    }
+  }
+
+  // 2. O nome igual ao da conta (sem acento e sem emoji). Só vale se for um autor só.
+  if (meuNome.length >= 2) {
+    const peloNome = autores.filter((autor) => nomeComparavel(autor.nome) === meuNome)
+
+    if (peloNome.length === 1) {
+      return peloNome[0].nome
+    }
+  }
+
+  return ''
+}

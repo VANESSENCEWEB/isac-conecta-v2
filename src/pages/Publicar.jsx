@@ -4,12 +4,19 @@ import ProcessandoIA from '../components/motion/ProcessandoIA.jsx'
 import { useSessao } from '../hooks/useSessao.js'
 import { criarAnuncios } from '../services/anuncios.js'
 import { classificarTexto, LIMITE_DE_CARACTERES } from '../services/ia.js'
+import {
+  filtrarPorAutor,
+  listarAutores,
+  pareceConversaDoWhatsApp,
+  sugerirAutor,
+} from '../utils/conversaWhatsApp.js'
 import { cortarTexto } from '../utils/cortarTexto.js'
 import {
   atualizarRascunho,
   descartarRascunho,
   montarRascunhos,
   rascunhosProntos,
+  whatsappDaConta,
 } from '../utils/rascunhoAnuncio.js'
 import ConfirmacaoPublicar from './publicar/ConfirmacaoPublicar.jsx'
 import EntradaPublicar from './publicar/EntradaPublicar.jsx'
@@ -37,16 +44,27 @@ function arquivoTxt(arquivo) {
   return String(arquivo?.name || '').toLowerCase().endsWith('.txt')
 }
 
+// Uma conversa exportada sem mídia tem poucos KB. 5 MB já é um grupo enorme.
+// Acima disso, nem lemos: protege o celular de travar.
+const TAMANHO_MAXIMO_DO_ARQUIVO = 5 * 1024 * 1024
+
 // Página /publicar: Entrada, Processando, Revisão e Confirmação.
 // Não recebe propriedades. O bairro da conta completa o card quando a IA não acha.
 // Devolve o passo atual, dentro da casca com cabeçalho e barra.
 export default function Publicar() {
-  const { bairro } = useSessao()
+  const { bairro, nome, telefone, papel } = useSessao()
+  // Morador: o WhatsApp de todos os cards é o da conta, travado (D16).
+  // Comércio verificado e moderação podem usar outro número (o banco também confere).
+  const whatsappTravado = papel === 'morador' ? whatsappDaConta(telefone) : ''
   const exemploAplicado = useRef(false)
   const [passo, setPasso] = useState('entrada')
   const [texto, setTexto] = useState('')
   const [origem, setOrigem] = useState('colado')
   const [nomeArquivo, setNomeArquivo] = useState('')
+  // "Qual desses é você?": a conversa inteira fica só na memória do celular.
+  const [conversaCompleta, setConversaCompleta] = useState('')
+  const [autores, setAutores] = useState([])
+  const [autorEscolhido, setAutorEscolhido] = useState('')
   const [avisoCorte, setAvisoCorte] = useState('')
   const [erroEntrada, setErroEntrada] = useState('')
   const [resultado, setResultado] = useState(null)
@@ -87,7 +105,7 @@ export default function Publicar() {
       }
 
       exemploAplicado.current = true
-      setRascunhos(montarRascunhos(modulo.RESPOSTA_DE_EXEMPLO.itens, bairro))
+      setRascunhos(montarRascunhos(modulo.RESPOSTA_DE_EXEMPLO.itens, bairro, whatsappTravado))
       setFonte(modulo.RESPOSTA_DE_EXEMPLO.fonte || 'ia')
       setPasso('revisao')
     })
@@ -95,7 +113,7 @@ export default function Publicar() {
     return () => {
       viva = false
     }
-  }, [bairro])
+  }, [bairro, whatsappTravado])
 
   // Guarda o texto digitado. Se não veio de arquivo, a origem é "colado".
   // Recebe o texto novo.
@@ -111,12 +129,30 @@ export default function Publicar() {
     }
   }
 
-  // Lê o .txt com file.text(), corta em 8.000 e avisa se cortar.
+  // Coloca no campo só as mensagens da pessoa escolhida, cortadas em 8.000.
+  // Recebe a conversa inteira e o "nome" exato do autor (de listarAutores).
+  // Não devolve valor.
+  function usarMensagensDe(conversa, nomeDoAutor) {
+    const cortado = cortarTexto(filtrarPorAutor(conversa, nomeDoAutor), LIMITE_DE_CARACTERES)
+    setAutorEscolhido(nomeDoAutor)
+    setTexto(cortado.texto)
+    setAvisoCorte(avisoDoCorte(cortado))
+    setErroEntrada('')
+  }
+
+  // Lê o .txt com file.text().
+  // Se for uma conversa de grupo, pergunta "Qual desses é você?" antes de mostrar o texto.
+  // Se só tiver uma pessoa, já usa as mensagens dela. Se não for do WhatsApp, usa o texto todo.
   // Recebe o arquivo escolhido.
   // Não devolve valor.
   async function aoImportar(arquivo) {
     if (!arquivoTxt(arquivo)) {
       setErroEntrada('Escolha um arquivo .txt exportado do WhatsApp.')
+      return
+    }
+
+    if (arquivo.size > TAMANHO_MAXIMO_DO_ARQUIVO) {
+      setErroEntrada('Esse arquivo é grande demais. Exporte a conversa sem mídia.')
       return
     }
 
@@ -129,21 +165,58 @@ export default function Publicar() {
       return
     }
 
-    const cortado = cortarTexto(lido, LIMITE_DE_CARACTERES)
-
-    if (!cortado.texto.trim()) {
+    if (!lido.trim()) {
       setErroEntrada('Esse arquivo está vazio.')
       return
     }
 
-    setTexto(cortado.texto)
-    setAvisoCorte(avisoDoCorte(cortado))
+    const quemEscreveu = pareceConversaDoWhatsApp(lido) ? listarAutores(lido) : []
+
     setNomeArquivo(arquivo.name)
     setOrigem('importado')
     setErroEntrada('')
+    setAutores(quemEscreveu)
+    setAutorEscolhido('')
+
+    // Não é uma conversa exportada (ou não achamos ninguém): segue como texto colado.
+    if (quemEscreveu.length === 0) {
+      const cortado = cortarTexto(lido, LIMITE_DE_CARACTERES)
+      setConversaCompleta('')
+      setTexto(cortado.texto)
+      setAvisoCorte(avisoDoCorte(cortado))
+      return
+    }
+
+    setConversaCompleta(lido)
+
+    // Só uma pessoa escreveu: é ela.
+    if (quemEscreveu.length === 1) {
+      usarMensagensDe(lido, quemEscreveu[0].nome)
+      return
+    }
+
+    // Várias pessoas: o campo fica vazio até ela escolher quem é.
+    setTexto('')
+    setAvisoCorte('')
   }
 
-  // Esquece o arquivo importado e o texto que ele trouxe.
+  // A pessoa tocou no próprio nome em "Qual desses é você?".
+  // Recebe o "nome" exato do autor.
+  // Não devolve valor.
+  function escolherAutor(nomeDoAutor) {
+    usarMensagensDe(conversaCompleta, nomeDoAutor)
+  }
+
+  // Volta para a lista, para escolher outro nome.
+  // Não recebe argumentos.
+  // Não devolve valor.
+  function trocarAutor() {
+    setAutorEscolhido('')
+    setTexto('')
+    setAvisoCorte('')
+  }
+
+  // Esquece o arquivo importado, a conversa e quem foi escolhido.
   // Não recebe argumentos.
   // Não devolve valor.
   function tirarArquivo() {
@@ -151,6 +224,9 @@ export default function Publicar() {
     setTexto('')
     setOrigem('colado')
     setAvisoCorte('')
+    setConversaCompleta('')
+    setAutores([])
+    setAutorEscolhido('')
   }
 
   // Manda o texto para a IA e mostra a tela Processando enquanto espera.
@@ -184,7 +260,7 @@ export default function Publicar() {
   // Recebe a resposta que a tela Processando entrega no onRevisar.
   // Não devolve valor.
   function abrirRevisao(resposta) {
-    setRascunhos(montarRascunhos(resposta?.itens, bairro))
+    setRascunhos(montarRascunhos(resposta?.itens, bairro, whatsappTravado))
     setFonte(resposta?.fonte || '')
     setErroRevisao('')
     setPasso('revisao')
@@ -266,6 +342,9 @@ export default function Publicar() {
     setTexto('')
     setOrigem('colado')
     setNomeArquivo('')
+    setConversaCompleta('')
+    setAutores([])
+    setAutorEscolhido('')
     setAvisoCorte('')
     setErroEntrada('')
     setResultado(null)
@@ -289,6 +368,11 @@ export default function Publicar() {
             nomeArquivo={nomeArquivo}
             onArquivo={aoImportar}
             onTirarArquivo={tirarArquivo}
+            autores={autores}
+            autorEscolhido={autorEscolhido}
+            autorSugerido={sugerirAutor(autores, { nome, telefone })}
+            onEscolherAutor={escolherAutor}
+            onTrocarAutor={trocarAutor}
             erro={erroEntrada}
             onAnalisar={analisar}
           />

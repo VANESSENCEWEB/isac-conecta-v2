@@ -120,7 +120,7 @@
 - [x] Telas Entrada (colar texto e importar `.txt`), Revisão e Confirmação, ligadas à Processando
 - [x] Gravar como `pendente`, com o aceite de responsabilidade
 - [x] Só o que é meu (D16): leitura dos autores do `.txt` (`src/utils/conversaWhatsApp.js`) e WhatsApp da conta no banco (migration 006)
-- [ ] Tela "Qual desses é você?" e WhatsApp travado na Revisão
+- [x] Tela "Qual desses é você?" (`src/pages/publicar/EscolherAutor.jsx`, com a sugestão "Parece ser você") e WhatsApp travado na Revisão
 - [x] `docs/exemplos-ia.md` com 21 mensagens de teste
 
 **Pronto quando:** colar 3 mensagens gera os cards certos e eles aparecem como Pendente em Meus anúncios.
