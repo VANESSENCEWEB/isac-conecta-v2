@@ -4,7 +4,7 @@ export const ContextoFavoritos = createContext(null)
 
 // Lê a lista de favoritos de dentro de um componente.
 // Não recebe argumentos.
-// Devolve as funções alternarFavorito e estaFavorito.
+// Devolve alternarFavorito, estaFavorito e erroFavoritos (a frase do último erro, ou vazio).
 export function useFavoritos() {
   return useContext(ContextoFavoritos)
 }

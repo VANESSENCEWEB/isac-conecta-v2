@@ -149,6 +149,18 @@ values
 on conflict (id) do nothing;
 
 
+-- Fotos dos anúncios ativos. São arquivos da pasta public/fotos do próprio site
+-- (o caminho começa com "/"). Os outros anúncios ficam com o ícone da categoria.
+insert into public.anuncio_fotos (anuncio_id, caminho, ordem) values
+  ('10000000-0000-4000-a000-000000000001', '/fotos/fogao.jpg',       0),
+  ('10000000-0000-4000-a000-000000000002', '/fotos/geladeira.jpg',   0),
+  ('10000000-0000-4000-a000-000000000003', '/fotos/vaga.jpg',        0),
+  ('10000000-0000-4000-a000-000000000004', '/fotos/feira.jpg',       0),
+  ('10000000-0000-4000-a000-000000000005', '/fotos/apartamento.jpg', 0),
+  ('10000000-0000-4000-a000-000000000006', '/fotos/baba.jpg',        0)
+on conflict (anuncio_id, ordem) do nothing;
+
+
 -- -----------------------------------------------------------------------------
 -- 4. ANÚNCIOS PENDENTES (para a fila da moderação)
 -- -----------------------------------------------------------------------------

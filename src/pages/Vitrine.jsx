@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
@@ -13,29 +13,15 @@ import Botao from '../components/Botao.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { categorias, buscarCategoria } from '../dados/categorias.js'
-import { listarAnunciosFalsos, listarBairros } from '../dados/anunciosFalsos.js'
-import { filtrarAnuncios } from '../utils/filtrarAnuncios.js'
+import { buscarAnuncios, buscarDestaques, listarBairros } from '../services/anuncios.js'
 import './Vitrine.css'
 
+// "Mais perto" volta quando entrar o "Perto de mim" (localização da pessoa).
+// Hoje os anúncios ainda não guardam a distância.
 const ORDENS = [
   { id: 'recentes', rotulo: 'Recentes' },
-  { id: 'perto', rotulo: 'Mais perto' },
   { id: 'preco', rotulo: 'Menor preço' },
 ]
-
-const POR_VEZ = 4
-const RAIOS = [5, 10, 20]
-
-// Lê ?estado=erro ou ?estado=carregando, para conseguir ver esses estados de propósito.
-// Recebe o valor do parâmetro.
-// Devolve "erro", "carregando" ou "carregando" (o normal, que passa sozinho).
-function situacaoInicial(estado) {
-  if (estado === 'erro') {
-    return 'erro'
-  }
-
-  return 'carregando'
-}
 
 // Texto "8 anúncios encontrados", no singular quando for um.
 // Recebe a quantidade.
@@ -49,16 +35,19 @@ function textoDaContagem(quantidade) {
 }
 
 // Monta a linha de lugar da apresentação.
-// Recebe o bairro escolhido (vazio vira "Perto de mim") e o raio em km, ou null.
-// Devolve "Perto de mim · até 10 km".
-function textoPertoDeMim(bairro, raioKm) {
-  const nome = bairro || 'Perto de mim'
+// Recebe o bairro escolhido (vazio quer dizer todos).
+// Devolve "Vila Social" ou "Todos os bairros".
+function textoDoLugar(bairro) {
+  return bairro || 'Todos os bairros'
+}
 
-  if (raioKm == null) {
-    return nome
-  }
-
-  return `${nome} · até ${raioKm} km`
+// Junta a página nova na lista, sem repetir anúncio
+// (se alguém publicou enquanto a pessoa via, um anúncio pode "pular" de página).
+// Recebe a lista atual e a página nova.
+// Devolve a lista junta.
+function juntarSemRepetir(atual, novos) {
+  const vistos = new Set(atual.map((anuncio) => anuncio.id))
+  return [...atual, ...novos.filter((anuncio) => !vistos.has(anuncio.id))]
 }
 
 // Ícone de três tracinhos, ao lado do nome da ordem.
@@ -74,7 +63,7 @@ function IconeOrdenar() {
 
 // Escolhe a ordem da lista. No Figma é uma pílula, não três botões.
 // Recebe a ordem atual e a função que grava a próxima.
-// Devolve a pílula com a lista Recentes, Mais perto e Menor preço.
+// Devolve a pílula com a lista Recentes e Menor preço.
 function SeletorOrdem({ ordem, onOrdem }) {
   return (
     <label className="vitrine__ordenar">
@@ -112,60 +101,146 @@ function EsqueletoLista() {
   )
 }
 
-// A tela da vitrine, com dados de exemplo.
+// A tela da vitrine, lendo os anúncios do banco (etapa 6).
 // Não recebe propriedades.
 // Devolve a página inteira.
 export default function Vitrine() {
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { logado } = useSessao()
-  const { alternarFavorito, estaFavorito } = useFavoritos()
-  const [situacao, setSituacao] = useState(() => situacaoInicial(params.get('estado')))
+  const { alternarFavorito, estaFavorito, erroFavoritos } = useFavoritos()
+
+  // Filtros que a pessoa escolhe
   const [busca, setBusca] = useState(params.get('q') || '')
   const [buscaAplicada, setBuscaAplicada] = useState(params.get('q') || '')
   const [categoria, setCategoria] = useState('todos')
   const [bairro, setBairro] = useState('')
-  const [raioKm, setRaioKm] = useState(10)
   const [ordem, setOrdem] = useState('recentes')
-  const [quantidadeVisivel, setQuantidadeVisivel] = useState(POR_VEZ)
+
+  // O que veio do banco. "chave" diz de quais filtros é esta resposta:
+  // se a chave for diferente dos filtros da tela, a resposta nova ainda não chegou.
+  const [resposta, setResposta] = useState({
+    chave: '',
+    erro: false,
+    lista: [],
+    destaques: [],
+    total: 0,
+    temMais: false,
+    pagina: 0,
+  })
+  const [carregandoMais, setCarregandoMais] = useState(false)
+  const [bairros, setBairros] = useState([])
+  const [tentativa, setTentativa] = useState(0)
+
   const [painelLocal, setPainelLocal] = useState(params.get('painel') === '1')
   const painelAberto = pathname === '/buscar' || painelLocal
   const [aviso, setAviso] = useState('')
   const listaRef = useRef(null)
-  const relogioCarregar = useRef(null)
 
+  // Espera a pessoa parar de digitar (0,4 s) antes de buscar no banco.
   useEffect(() => {
-    const relogio = window.setTimeout(() => {
-      setBuscaAplicada(busca.trim())
-      setQuantidadeVisivel(POR_VEZ)
-    }, 400)
+    const relogio = window.setTimeout(() => setBuscaAplicada(busca.trim()), 400)
     return () => window.clearTimeout(relogio)
   }, [busca])
 
+  // A "chave" junta os filtros atuais num texto só.
+  const chave = JSON.stringify([buscaAplicada, categoria, bairro, ordem, tentativa])
+  let situacao = 'pronto'
+
+  if (resposta.chave !== chave) {
+    situacao = 'carregando'
+  } else if (resposta.erro) {
+    situacao = 'erro'
+  }
+
+  const { lista, destaques, total, temMais, pagina } = resposta
+
+  // Busca a primeira página e os destaques sempre que um filtro muda.
+  // Se uma resposta antiga chegar depois de uma nova, ela é ignorada,
+  // porque a tela só usa a resposta com a chave dos filtros atuais.
   useEffect(() => {
-    const estado = new URLSearchParams(window.location.search).get('estado')
+    let viva = true
+    const filtros = { busca: buscaAplicada, categoria, bairro }
+    const chaveDoPedido = JSON.stringify([buscaAplicada, categoria, bairro, ordem, tentativa])
 
-    if (estado === 'erro' || estado === 'carregando') {
-      return undefined
+    Promise.all([buscarAnuncios({ ...filtros, ordem, pagina: 0 }), buscarDestaques(filtros)]).then(
+      ([resultadoLista, resultadoDestaques]) => {
+        if (!viva) {
+          return
+        }
+
+        setResposta({
+          chave: chaveDoPedido,
+          erro: Boolean(resultadoLista.erro),
+          lista: resultadoLista.anuncios,
+          destaques: resultadoDestaques.anuncios,
+          total: resultadoLista.total,
+          temMais: resultadoLista.temMais,
+          pagina: 0,
+        })
+      },
+    )
+
+    return () => {
+      viva = false
     }
+  }, [buscaAplicada, categoria, bairro, ordem, tentativa])
 
-    relogioCarregar.current = window.setTimeout(() => setSituacao('pronto'), 700)
-    return () => window.clearTimeout(relogioCarregar.current)
+  // Carrega os bairros do painel uma vez só.
+  useEffect(() => {
+    let viva = true
+
+    listarBairros().then((resultado) => {
+      if (viva) {
+        setBairros(resultado.bairros)
+      }
+    })
+
+    return () => {
+      viva = false
+    }
   }, [])
 
-  const encontrados = useMemo(
-    () => filtrarAnuncios(listarAnunciosFalsos(), { busca: buscaAplicada, categoria, bairro, raioKm, ordem }),
-    [buscaAplicada, categoria, bairro, raioKm, ordem],
-  )
+  const vazio = situacao === 'pronto' && lista.length === 0 && destaques.length === 0
 
-  const destaques = encontrados.filter((anuncio) => anuncio.destaque && anuncio.fotos.length > 0)
-  const perto = encontrados.filter((anuncio) => !anuncio.destaque)
-  const visiveis = perto.slice(0, quantidadeVisivel)
-  const temMais = visiveis.length < perto.length
-  const vazio = situacao === 'pronto' && encontrados.length === 0
+  // Busca os próximos 20 e junta no fim da lista.
+  // Não recebe argumentos.
+  // Não devolve valor.
+  async function verMais() {
+    if (carregandoMais || !temMais) {
+      return
+    }
 
-  // Tira busca, categoria, bairro e raio.
+    const chaveDoPedido = chave
+    const proxima = pagina + 1
+    setCarregandoMais(true)
+
+    const resultado = await buscarAnuncios({ busca: buscaAplicada, categoria, bairro, ordem, pagina: proxima })
+
+    setCarregandoMais(false)
+
+    if (resultado.erro) {
+      setAviso('Não foi possível carregar mais anúncios. Tente de novo.')
+      return
+    }
+
+    // Só junta se a pessoa não trocou o filtro enquanto carregava.
+    setResposta((atual) => {
+      if (atual.chave !== chaveDoPedido) {
+        return atual
+      }
+
+      return {
+        ...atual,
+        lista: juntarSemRepetir(atual.lista, resultado.anuncios),
+        temMais: resultado.temMais,
+        pagina: proxima,
+      }
+    })
+  }
+
+  // Tira busca, categoria e bairro.
   // Não recebe argumentos.
   // Não devolve valor.
   function limparFiltros() {
@@ -173,32 +248,15 @@ export default function Vitrine() {
     setBuscaAplicada('')
     setCategoria('todos')
     setBairro('')
-    setRaioKm(null)
     setOrdem('recentes')
-    setQuantidadeVisivel(POR_VEZ)
     setPainelLocal(false)
   }
 
-  // Troca um filtro e volta a mostrar só os primeiros cards.
-  // Recebe a função que grava o filtro e o valor novo.
-  // Não devolve valor.
-  function mudarFiltro(gravar, valor) {
-    gravar(valor)
-    setQuantidadeVisivel(POR_VEZ)
-  }
-
-  // Sai do estado de erro e mostra o esqueleto de novo.
+  // Busca de novo depois de um erro.
   // Não recebe argumentos.
   // Não devolve valor.
   function tentarDeNovo() {
-    setParams((atual) => {
-      const proximo = new URLSearchParams(atual)
-      proximo.delete('estado')
-      return proximo
-    }, { replace: true })
-    setSituacao('carregando')
-    window.clearTimeout(relogioCarregar.current)
-    relogioCarregar.current = window.setTimeout(() => setSituacao('pronto'), 700)
+    setTentativa((atual) => atual + 1)
   }
 
   // Fecha o painel. Em /buscar, volta para a vitrine.
@@ -250,17 +308,15 @@ export default function Vitrine() {
     chips.push({
       id: 'categoria',
       texto: buscarCategoria(categoria).nome,
-      remover: () => mudarFiltro(setCategoria, 'todos'),
+      remover: () => setCategoria('todos'),
     })
   }
 
   if (bairro) {
-    chips.push({ id: 'bairro', texto: bairro, remover: () => mudarFiltro(setBairro, '') })
+    chips.push({ id: 'bairro', texto: bairro, remover: () => setBairro('') })
   }
 
-  if (raioKm != null) {
-    chips.push({ id: 'raio', texto: `Até ${raioKm} km`, remover: () => mudarFiltro(setRaioKm, null) })
-  }
+  const textoDoAviso = aviso || erroFavoritos
 
   return (
     <div className="tela">
@@ -275,10 +331,10 @@ export default function Vitrine() {
         <NavegacaoInferior />
       </div>
 
-      {aviso ? (
-        <div className="vitrine__aviso">
-          <Alerta tipo="informacao" titulo="Ainda não está nesta etapa">
-            {aviso}
+      {textoDoAviso ? (
+        <div className="vitrine__aviso" role="status">
+          <Alerta tipo="informacao" titulo="Aviso">
+            {textoDoAviso}
           </Alerta>
         </div>
       ) : null}
@@ -286,30 +342,30 @@ export default function Vitrine() {
       {painelAberto ? (
         <PainelFiltros
           bairro={bairro}
-          raioKm={raioKm}
-          onBairro={(valor) => mudarFiltro(setBairro, valor)}
-          onRaio={(valor) => mudarFiltro(setRaioKm, valor)}
+          bairros={bairros}
+          onBairro={setBairro}
           onFechar={fecharPainel}
         />
       ) : null}
 
-      <main className="vitrine">
+      <main className="vitrine" aria-busy={situacao === 'carregando'}>
         {situacao === 'pronto' && !vazio ? (
           <VitrineCheia
-            lugar={textoPertoDeMim(bairro, raioKm)}
+            lugar={textoDoLugar(bairro)}
             onAbrirLugar={() => setPainelLocal(true)}
             categoria={categoria}
-            onCategoria={(valor) => mudarFiltro(setCategoria, valor)}
+            onCategoria={setCategoria}
             destaques={destaques}
             onVerTodos={() => listaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            quantidade={perto.length}
+            quantidade={total}
             ordem={ordem}
-            onOrdem={(valor) => mudarFiltro(setOrdem, valor)}
+            onOrdem={setOrdem}
             chips={chips}
             onLimpar={limparFiltros}
-            visiveis={visiveis}
+            visiveis={lista}
             temMais={temMais}
-            onVerMais={() => setQuantidadeVisivel((atual) => atual + POR_VEZ)}
+            carregandoMais={carregandoMais}
+            onVerMais={verMais}
             listaRef={listaRef}
             estaFavorito={estaFavorito}
             onFavoritar={aoFavoritar}
@@ -319,7 +375,7 @@ export default function Vitrine() {
           <EstadoDaLista
             situacao={situacao === 'pronto' ? 'vazio' : situacao}
             categoria={categoria}
-            onCategoria={(valor) => mudarFiltro(setCategoria, valor)}
+            onCategoria={setCategoria}
             onLimpar={limparFiltros}
             onTentar={tentarDeNovo}
           />
@@ -329,10 +385,11 @@ export default function Vitrine() {
   )
 }
 
-// Painel simples de bairro e distância. A folha completa do Figma entra depois.
-// Recebe o bairro, o raio e as funções de mudar e fechar.
+// Painel simples de bairro. A folha completa do Figma (com distância) entra
+// junto com o "Perto de mim".
+// Recebe o bairro escolhido, a lista de bairros e as funções de mudar e fechar.
 // Devolve o painel.
-function PainelFiltros({ bairro, raioKm, onBairro, onRaio, onFechar }) {
+function PainelFiltros({ bairro, bairros, onBairro, onFechar }) {
   return (
     <section className="painel-filtro" aria-label="Filtros de lugar">
       <div className="painel-filtro__topo">
@@ -344,7 +401,7 @@ function PainelFiltros({ bairro, raioKm, onBairro, onRaio, onFechar }) {
         <button type="button" aria-pressed={bairro === ''} className={bairro === '' ? 'painel-filtro__opcao painel-filtro__opcao--ativa' : 'painel-filtro__opcao'} onClick={() => onBairro('')}>
           Todos
         </button>
-        {listarBairros().map((nome) => (
+        {bairros.map((nome) => (
           <button
             key={nome}
             type="button"
@@ -355,28 +412,6 @@ function PainelFiltros({ bairro, raioKm, onBairro, onRaio, onFechar }) {
             {nome}
           </button>
         ))}
-      </div>
-      <p>Distância</p>
-      <div className="painel-filtro__opcoes">
-        {RAIOS.map((km) => (
-          <button
-            key={km}
-            type="button"
-            aria-pressed={raioKm === km}
-            className={raioKm === km ? 'painel-filtro__opcao painel-filtro__opcao--ativa' : 'painel-filtro__opcao'}
-            onClick={() => onRaio(km)}
-          >
-            Até {km} km
-          </button>
-        ))}
-        <button
-          type="button"
-          aria-pressed={raioKm == null}
-          className={raioKm == null ? 'painel-filtro__opcao painel-filtro__opcao--ativa' : 'painel-filtro__opcao'}
-          onClick={() => onRaio(null)}
-        >
-          Sem limite
-        </button>
       </div>
     </section>
   )
@@ -399,6 +434,7 @@ function VitrineCheia({
   onLimpar,
   visiveis,
   temMais,
+  carregandoMais,
   onVerMais,
   listaRef,
   estaFavorito,
@@ -483,9 +519,9 @@ function VitrineCheia({
           ))}
         </div>
         {temMais ? (
-          <button className="vitrine__mais" type="button" onClick={onVerMais}>
-            Ver mais anúncios
-            <IconeSeta direcao="baixo" />
+          <button className="vitrine__mais" type="button" onClick={onVerMais} disabled={carregandoMais}>
+            {carregandoMais ? 'Carregando…' : 'Ver mais anúncios'}
+            {carregandoMais ? null : <IconeSeta direcao="baixo" />}
           </button>
         ) : null}
       </section>
