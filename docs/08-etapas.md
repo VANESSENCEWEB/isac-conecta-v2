@@ -98,10 +98,13 @@
 **Objetivo:** a Vitrine lendo do banco.
 **Você aprende:** consultas com filtros, paginação e `useEffect`.
 
-- [ ] `services/anuncios.js`: `buscarAnuncios({ busca, categoria, bairro, ordem, pagina })`
-- [ ] Trocar os dados falsos pelos reais na Vitrine e no Detalhe
-- [ ] "Ver mais anúncios" (20 por vez)
-- [ ] Favoritos (só logado)
+- [x] `services/anuncios.js`: `buscarAnuncios({ busca, categoria, bairro, ordem, pagina })`, `buscarDestaques`, `buscarAnuncio` e `listarBairros`
+- [x] Trocar os dados falsos pelos reais na Vitrine e no Detalhe (`src/utils/converterAnuncio.js` faz a ponte, com 6 testes)
+- [x] "Ver mais anúncios" (20 por vez)
+- [x] Favoritos (só logado): `services/favoritos.js`, gravando na tabela `favoritos`
+- [x] Fotos da demo no `seed.sql` (caminhos de `public/fotos`)
+
+> A ordem "Mais perto" e o filtro de distância saíram por enquanto: os anúncios ainda não guardam a localização. Eles voltam com o "Perto de mim".
 
 **Pronto quando:** a Vitrine mostra os anúncios do `seed`, e os filtros funcionam no banco.
 

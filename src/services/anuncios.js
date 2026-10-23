@@ -1,4 +1,5 @@
 import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+import { converterAnuncio, limparTextoDaBusca } from '../utils/converterAnuncio.js'
 import {
   alertaParaGuardar,
   idsDosGrupos,
@@ -9,7 +10,8 @@ import {
 // =============================================================================
 // SERVIÇO DOS ANÚNCIOS
 // Quem publica é a pessoa, depois de revisar (RN05). A IA não grava nada.
-// Esta etapa só cria. A busca da vitrine entra na etapa 6.
+// Criar: criarAnuncios (etapa 7).
+// Ler a vitrine: buscarAnuncios, buscarDestaques, buscarAnuncio e listarBairros (etapa 6).
 // =============================================================================
 
 // Traduz o erro do Supabase para uma frase curta.
@@ -212,4 +214,173 @@ export async function criarAnuncios(rascunhos, { origem = 'colado', textoColado 
   }
 
   return { anuncios: gravados, erro: '' }
+}
+
+// =============================================================================
+// LEITURA DA VITRINE (etapa 6)
+// O RLS deixa o visitante ver só anúncios "ativo". Mas a pessoa logada também
+// enxerga os próprios pendentes, então a vitrine sempre pede status = 'ativo'.
+// =============================================================================
+
+export const ANUNCIOS_POR_PAGINA = 20
+
+// As colunas que a vitrine e o detalhe usam. Nada de texto original, alerta da IA
+// ou telefone da conta: esses ficam em tabelas que o visitante nem consegue ler.
+// "categorias!inner" faz o filtro por categoria valer para a lista inteira.
+// "perfis!anuncios_autor_id_fkey" diz qual ligação usar: anúncio e perfil também
+// se ligam pelos favoritos, e sem esse nome o Supabase não sabe qual escolher.
+const COLUNAS_DA_VITRINE = `
+  id, titulo, descricao, preco, tipo_preco, whatsapp, bairro, cidade, detalhes,
+  origem, destaque_ate, criado_em,
+  categorias!inner ( slug ),
+  perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em ),
+  anuncio_fotos ( caminho, ordem )
+`
+
+// Confere se o texto tem o formato de um id do banco (uuid).
+// Recebe o id da rota.
+// Devolve true ou false. Assim um link quebrado vira "não encontrado", não erro.
+function pareceId(id) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ''))
+}
+
+// Aplica busca, categoria e bairro numa consulta que já foi começada.
+// Recebe a consulta do Supabase e os filtros.
+// Devolve a mesma consulta, com os filtros.
+function aplicarFiltros(consulta, { busca = '', categoria = 'todos', bairro = '' }) {
+  let resultado = consulta.eq('status', 'ativo')
+  const texto = limparTextoDaBusca(busca)
+
+  if (categoria && categoria !== 'todos') {
+    resultado = resultado.eq('categorias.slug', categoria)
+  }
+
+  if (bairro) {
+    resultado = resultado.eq('bairro', bairro)
+  }
+
+  if (texto) {
+    resultado = resultado.or(`titulo.ilike.%${texto}%,descricao.ilike.%${texto}%`)
+  }
+
+  return resultado
+}
+
+// Busca uma página da lista "Perto de você" (sem os destaques, que têm o carrossel).
+// Recebe { busca, categoria, bairro, ordem, pagina }. ordem: "recentes" ou "preco".
+// pagina começa em 0 e traz 20 anúncios por vez.
+// Devolve { anuncios, total, temMais, erro }.
+export async function buscarAnuncios({ busca = '', categoria = 'todos', bairro = '', ordem = 'recentes', pagina = 0 } = {}) {
+  if (!supabaseEstaConfigurado()) {
+    return { anuncios: [], total: 0, temMais: false, erro: 'A vitrine ainda não está ligada ao banco neste computador.' }
+  }
+
+  const supabase = obterSupabase()
+  const inicio = pagina * ANUNCIOS_POR_PAGINA
+  const agora = new Date().toISOString()
+
+  let consulta = supabase.from('anuncios').select(COLUNAS_DA_VITRINE, { count: 'exact' })
+  consulta = aplicarFiltros(consulta, { busca, categoria, bairro })
+  consulta = consulta.or(`destaque_ate.is.null,destaque_ate.lte.${agora}`)
+
+  if (ordem === 'preco') {
+    consulta = consulta.order('preco', { ascending: true, nullsFirst: false })
+  }
+
+  consulta = consulta
+    .order('criado_em', { ascending: false })
+    .range(inicio, inicio + ANUNCIOS_POR_PAGINA - 1)
+
+  const { data, count, error } = await consulta
+
+  // PGRST103 = pediu uma página depois da última (por exemplo, a lista encolheu
+  // enquanto a pessoa via). Não é erro: só não tem mais nada para mostrar.
+  if (error?.code === 'PGRST103') {
+    return { anuncios: [], total: count ?? 0, temMais: false, erro: '' }
+  }
+
+  if (error) {
+    return { anuncios: [], total: 0, temMais: false, erro: 'Não foi possível carregar os anúncios.' }
+  }
+
+  const anuncios = (data || []).map((linha) => converterAnuncio(linha))
+  const total = count ?? anuncios.length
+
+  return { anuncios, total, temMais: inicio + anuncios.length < total, erro: '' }
+}
+
+// Busca os anúncios com destaque pago ainda valendo, para o carrossel.
+// Recebe { busca, categoria, bairro }, os mesmos filtros da lista.
+// Devolve { anuncios, erro }. Só entram os que têm foto, como no Figma.
+export async function buscarDestaques({ busca = '', categoria = 'todos', bairro = '' } = {}) {
+  if (!supabaseEstaConfigurado()) {
+    return { anuncios: [], erro: '' }
+  }
+
+  const supabase = obterSupabase()
+  let consulta = supabase.from('anuncios').select(COLUNAS_DA_VITRINE)
+  consulta = aplicarFiltros(consulta, { busca, categoria, bairro })
+
+  const { data, error } = await consulta
+    .gt('destaque_ate', new Date().toISOString())
+    .order('destaque_ate', { ascending: false })
+    .limit(10)
+
+  if (error) {
+    return { anuncios: [], erro: 'Não foi possível carregar os destaques.' }
+  }
+
+  const anuncios = (data || [])
+    .map((linha) => converterAnuncio(linha))
+    .filter((anuncio) => anuncio.fotos.length > 0)
+
+  return { anuncios, erro: '' }
+}
+
+// Busca um anúncio para a tela de Detalhe.
+// Recebe o id da rota.
+// Devolve { anuncio, erro }. anuncio é null quando não existe ou não está no ar.
+// O dono ainda vê o próprio anúncio pendente (o RLS deixa).
+export async function buscarAnuncio(id) {
+  if (!pareceId(id)) {
+    return { anuncio: null, erro: '' }
+  }
+
+  if (!supabaseEstaConfigurado()) {
+    return { anuncio: null, erro: 'O app ainda não está ligado ao banco neste computador.' }
+  }
+
+  const { data, error } = await obterSupabase()
+    .from('anuncios')
+    .select(COLUNAS_DA_VITRINE)
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error) {
+    return { anuncio: null, erro: 'Não foi possível carregar o anúncio.' }
+  }
+
+  return { anuncio: data ? converterAnuncio(data) : null, erro: '' }
+}
+
+// Lista os bairros que têm anúncio no ar, para o painel "Onde buscar".
+// Não recebe argumentos.
+// Devolve { bairros, erro }, sem repetir e em ordem alfabética.
+export async function listarBairros() {
+  if (!supabaseEstaConfigurado()) {
+    return { bairros: [], erro: '' }
+  }
+
+  const { data, error } = await obterSupabase()
+    .from('anuncios')
+    .select('bairro')
+    .eq('status', 'ativo')
+    .limit(1000)
+
+  if (error) {
+    return { bairros: [], erro: 'Não foi possível carregar os bairros.' }
+  }
+
+  const nomes = (data || []).map((linha) => linha.bairro).filter(Boolean)
+  return { bairros: [...new Set(nomes)].sort((a, b) => a.localeCompare(b, 'pt-BR')), erro: '' }
 }
