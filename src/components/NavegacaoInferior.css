@@ -79,8 +79,8 @@
   border: 0;
   border-radius: var(--raio-pilula);
   background: var(--cor-acao-publicar);
-  color: var(--cor-texto-principal);
-  box-shadow: 0 8px 18px -4px rgb(201 63 39 / 35%);
+  color: var(--cor-texto-sobre-publicar);
+  box-shadow: 0 8px 18px -4px rgb(180 83 47 / 35%);
   cursor: pointer;
 }
 

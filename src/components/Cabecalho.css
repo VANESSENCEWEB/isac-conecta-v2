@@ -39,12 +39,12 @@
   border: 0;
   border-radius: var(--raio-pilula);
   background: var(--cor-acao-publicar);
-  color: var(--cor-texto-principal);
+  color: var(--cor-texto-sobre-publicar);
   font-family: var(--fonte-texto);
   font-size: 14px;
   font-weight: 700;
   line-height: 20px;
-  box-shadow: 0 4px 12px -2px rgb(201 63 39 / 25%);
+  box-shadow: 0 4px 12px -2px rgb(180 83 47 / 25%);
   cursor: pointer;
 }
 
