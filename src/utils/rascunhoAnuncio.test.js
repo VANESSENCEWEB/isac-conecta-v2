@@ -146,3 +146,8 @@ test('morador: o WhatsApp vem da conta e não muda na revisão (D16)', () => {
   const [depois] = atualizarRascunho([rascunho], rascunho.chave, 'whatsapp', '81911112222')
   assert.equal(depois.whatsapp, '5581999990000')
 })
+
+test('máscara do WhatsApp tira o 55 do Brasil antes do DDD', () => {
+  assert.equal(mascararWhatsapp('5581999001001'), '(81) 9 9900-••••')
+  assert.equal(mascararWhatsapp('81999001001'), '(81) 9 9900-••••')
+})

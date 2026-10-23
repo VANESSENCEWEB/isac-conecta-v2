@@ -142,8 +142,8 @@
 ## Etapa 9 · Moderação
 **Objetivo:** a equipe do ISAC decide o que vai ao ar.
 
-- [ ] Entrar da equipe (confere `papel = moderador`)
-- [ ] Fila, Análise e a folha de Motivo (com gravação no `moderacao_log`)
+- [x] Entrar da equipe (confere `papel = moderador`): `src/pages/equipe/EntrarEquipe.jsx`
+- [x] Fila, Análise e a folha de Motivo (com gravação no `moderacao_log`): `migrations/008_moderar_anuncio.sql`, com 8 testes, e as telas em `src/pages/equipe/`
 - [ ] Denúncias: Edge Function `denunciar`, lista, manter ou retirar, e RN09 (3 denúncias = sai do ar)
 - [ ] Usuários (suspender) e Categorias (ligar e desligar)
 - [x] Banco dos convites (D15): `migrations/005_convites.sql`, com 25 testes

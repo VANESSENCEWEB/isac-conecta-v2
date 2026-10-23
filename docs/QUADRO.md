@@ -40,6 +40,7 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | 7e | Limite da IA grátis (D17): migration 007, contagem na função e aviso na tela Processando | Claude | `claude/limite-ia` | Pronta · Vanessa roda a 007 |
 | 6 | Vitrine real: Vitrine e Detalhe lendo do banco, "Ver mais" e favoritos | Claude | `vitrine-real` | Pronta · Vanessa roda o `seed.sql` de novo (fotos) |
 | 7d | Tela "Qual desses é você?" e WhatsApp travado na Revisão | Claude | `qual-desses-e-voce` | Pronta |
+| 9a | Moderação: Entrar da equipe, Fila, Análise e folha de Motivo (migration 008) | Claude | `moderacao` | Pronta · Vanessa roda a 008 e vira moderadora |
 | 9d | Telas dos convites: Importar o grupo, Fila de convites e `/convite/:codigo` | Cursor | (depois da 9) | Aguardando |
 
 ## Combinados entre as frentes
