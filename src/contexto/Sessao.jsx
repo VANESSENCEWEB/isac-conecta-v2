@@ -113,6 +113,7 @@ export function ProvedorSessao({ children }) {
       contaReal,
       nome: conta?.nome || '',
       bairro: conta?.bairro || '',
+      telefone: conta?.telefone || '',
       carregando,
       trocarPapel,
     }

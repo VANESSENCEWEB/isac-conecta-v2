@@ -9,6 +9,7 @@ import {
   listarAutores,
   nomeParaMostrar,
   pareceConversaDoWhatsApp,
+  sugerirAutor,
 } from './conversaWhatsApp.js'
 
 const IPHONE = [
@@ -69,4 +70,16 @@ test('mensagem de várias linhas fica inteira, e quem não existe devolve vazio'
 test('nome bonito: sem o "~ " e sem caracteres invisíveis', () => {
   assert.equal(nomeParaMostrar('~ Marcone 🙏'), 'Marcone 🙏')
   assert.equal(nomeParaMostrar('⁨Ana⁩'), 'Ana')
+})
+
+test('sugere quem é você pelo número (Android) ou pelo nome da conta', () => {
+  assert.equal(sugerirAutor(listarAutores(ANDROID), { nome: 'Fulana', telefone: '81977770000' }), '+55 81 97777-0000')
+  assert.equal(sugerirAutor(listarAutores(IPHONE), { nome: 'vanessa', telefone: '81900000000' }), '~ Vanessa')
+  assert.equal(sugerirAutor(listarAutores(ANDROID), { nome: 'Jessica' }), 'Jéssica', 'sem acento também acha')
+})
+
+test('não sugere quando não tem certeza', () => {
+  assert.equal(sugerirAutor(listarAutores(IPHONE), { nome: 'Ninguém', telefone: '' }), '')
+  assert.equal(sugerirAutor([{ nome: 'Ana' }, { nome: '~ Ana' }], { nome: 'Ana' }), '', 'duas Anas: deixa a pessoa escolher')
+  assert.equal(sugerirAutor(listarAutores(IPHONE), {}), '')
 })

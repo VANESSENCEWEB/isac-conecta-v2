@@ -184,7 +184,7 @@ export async function buscarPerfil(usuarioId) {
   const supabase = obterSupabase()
   const [publico, privado] = await Promise.all([
     supabase.from('perfis').select('nome, bairro').eq('id', usuarioId).maybeSingle(),
-    supabase.from('perfis_privados').select('papel').eq('id', usuarioId).maybeSingle(),
+    supabase.from('perfis_privados').select('papel, telefone').eq('id', usuarioId).maybeSingle(),
   ])
 
   if (publico.error || privado.error || !privado.data) {
@@ -201,6 +201,9 @@ export async function buscarPerfil(usuarioId) {
     nome: publico.data?.nome || '',
     bairro: publico.data?.bairro || '',
     papel,
+    // O telefone da própria conta (o RLS só deixa ler o seu). Usado para travar o
+    // WhatsApp do anúncio na Revisão. Nunca vai para o console.
+    telefone: privado.data.telefone || '',
   }
 }
 

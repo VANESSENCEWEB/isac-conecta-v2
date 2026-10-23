@@ -10,6 +10,7 @@ import {
   mascararWhatsapp,
   montarLinhaAnuncio,
   montarRascunhos,
+  whatsappDaConta,
   resumoDaRevisao,
   rascunhosProntos,
   textoDoPreco,
@@ -134,4 +135,14 @@ test('mascara o WhatsApp na revisão', () => {
   assert.equal(mascara.includes('81'), true)
   assert.equal(mascara.includes('••••'), true)
   assert.equal(mascara.includes('1001'), false)
+})
+
+test('morador: o WhatsApp vem da conta e não muda na revisão (D16)', () => {
+  assert.equal(whatsappDaConta('81999990000'), '5581999990000')
+  assert.equal(whatsappDaConta('123'), '')
+  const [rascunho] = montarRascunhos([{ ...ITEM, whatsapp: '81988887777' }], '', whatsappDaConta('81999990000'))
+  assert.equal(rascunho.whatsapp, '5581999990000', 'o número de outra pessoa na mensagem é ignorado')
+  assert.equal(rascunho.whatsappTravado, true)
+  const [depois] = atualizarRascunho([rascunho], rascunho.chave, 'whatsapp', '81911112222')
+  assert.equal(depois.whatsapp, '5581999990000')
 })

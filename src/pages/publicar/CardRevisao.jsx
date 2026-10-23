@@ -108,17 +108,28 @@ export default function CardRevisao({ rascunho, erros, repetidoNaLista, onMudar,
             </div>
 
             <div className="publicar-card__par">
-              <div className={erroWhatsapp ? 'campo campo--invalido' : 'campo'}>
-                <label htmlFor={`whatsapp-${rascunho.chave}`}>WhatsApp com DDD</label>
-                <input
-                  id={`whatsapp-${rascunho.chave}`}
-                  value={rascunho.whatsapp}
-                  inputMode="numeric"
-                  placeholder="81999999999"
-                  onChange={(evento) => onMudar('whatsapp', evento.target.value)}
-                />
-                {erroWhatsapp ? <p className="campo__erro">{erroWhatsapp}</p> : null}
-              </div>
+              {rascunho.whatsappTravado ? (
+                // Morador: o número é o da conta e não muda aqui (D16).
+                <div className="campo">
+                  <span className="campo__rotulo">WhatsApp</span>
+                  <p className="publicar-card__travado">
+                    <strong>{contato}</strong>
+                    <span>É o número da sua conta. Ninguém publica com o número de outra pessoa.</span>
+                  </p>
+                </div>
+              ) : (
+                <div className={erroWhatsapp ? 'campo campo--invalido' : 'campo'}>
+                  <label htmlFor={`whatsapp-${rascunho.chave}`}>WhatsApp com DDD</label>
+                  <input
+                    id={`whatsapp-${rascunho.chave}`}
+                    value={rascunho.whatsapp}
+                    inputMode="numeric"
+                    placeholder="81999999999"
+                    onChange={(evento) => onMudar('whatsapp', evento.target.value)}
+                  />
+                  {erroWhatsapp ? <p className="campo__erro">{erroWhatsapp}</p> : null}
+                </div>
+              )}
               <div className={erroBairro ? 'campo campo--invalido' : 'campo'}>
                 <label htmlFor={`bairro-${rascunho.chave}`}>Bairro</label>
                 <input

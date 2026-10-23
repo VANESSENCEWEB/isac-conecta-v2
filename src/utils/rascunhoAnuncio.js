@@ -145,10 +145,20 @@ export function mascararWhatsapp(digitos) {
   return ddd ? `(${ddd}) ${corpo}` : corpo
 }
 
+// Monta o WhatsApp do anúncio a partir do telefone da conta (D16).
+// Recebe o telefone salvo na conta, só números, com DDD (ex.: "81999990000").
+// Devolve "5581999990000" (com o 55 do Brasil, como o banco guarda), ou vazio.
+export function whatsappDaConta(telefone) {
+  const digitos = String(telefone || '').replace(/\D/g, '')
+  return digitos.length === 10 || digitos.length === 11 ? `55${digitos}` : ''
+}
+
 // Transforma os itens da IA em rascunhos que a revisão consegue editar.
-// Recebe a lista de itens e o bairro da conta (usado quando a IA não achou bairro).
+// Recebe a lista de itens, o bairro da conta (usado quando a IA não achou bairro)
+// e o WhatsApp da conta. Quando ele vem, todos os cards usam esse número e o campo
+// fica travado: o morador só publica com o número dele (D16; o banco também garante).
 // Devolve uma lista nova. Não muda a resposta da IA.
-export function montarRascunhos(itens, bairroDaConta = '') {
+export function montarRascunhos(itens, bairroDaConta = '', whatsappTravado = '') {
   return (itens || []).map((item, indice) => ({
     chave: `${item?.indice ?? 'n'}-${indice}`,
     titulo: String(item?.titulo || '').slice(0, LIMITE_TITULO),
@@ -156,7 +166,8 @@ export function montarRascunhos(itens, bairroDaConta = '') {
     precoTexto: textoInicialDoPreco(item),
     tipoPreco: TIPOS_DE_PRECO.includes(item?.tipo_preco) ? item.tipo_preco : 'a_combinar',
     descricao: String(item?.descricao || '').slice(0, LIMITE_DESCRICAO),
-    whatsapp: String(item?.whatsapp || '').replace(/\D/g, '').slice(0, 13),
+    whatsapp: whatsappTravado || String(item?.whatsapp || '').replace(/\D/g, '').slice(0, 13),
+    whatsappTravado: Boolean(whatsappTravado),
     bairro: String(item?.bairro || bairroDaConta || '').slice(0, LIMITE_BAIRRO),
     alerta: String(item?.alerta || '').slice(0, LIMITE_ALERTA),
     textoOriginal: String(item?.texto_original || '').slice(0, LIMITE_TEXTO_ORIGINAL),
@@ -175,6 +186,10 @@ export function atualizarRascunho(rascunhos, chave, campo, valor) {
   return rascunhos.map((rascunho) => {
     if (rascunho.chave !== chave) {
       return rascunho
+    }
+
+    if (campo === 'whatsapp' && rascunho.whatsappTravado) {
+      return rascunho // o número da conta não muda pela revisão
     }
 
     if (campo === 'whatsapp') {
