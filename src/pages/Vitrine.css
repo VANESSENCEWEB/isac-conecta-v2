@@ -593,3 +593,10 @@
     justify-content: flex-end;
   }
 }
+
+/* Código técnico do erro, pequeno, para a pessoa mandar para quem ajuda */
+.estado__mensagem .estado__codigo {
+  color: var(--cor-texto-secundario);
+  font-family: ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
