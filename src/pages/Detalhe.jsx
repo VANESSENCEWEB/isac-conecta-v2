@@ -18,6 +18,7 @@ import { useFavoritos } from '../contexto/favoritos.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { buscarCategoria } from '../dados/categorias.js'
 import { buscarAnuncio } from '../services/anuncios.js'
+import { EXPLICACOES } from '../utils/erroDoBanco.js'
 import { formatarPreco } from '../utils/formatarPreco.js'
 import { formatarQuando } from '../utils/formatarQuando.js'
 import { iniciais } from '../utils/iniciais.js'
@@ -49,7 +50,7 @@ export default function Detalhe() {
 
     buscarAnuncio(id).then((resultado) => {
       if (viva) {
-        setCarga({ id, anuncio: resultado.anuncio, erro: resultado.erro })
+        setCarga({ id, anuncio: resultado.anuncio, erro: resultado.erro, tipoErro: resultado.tipoErro || '' })
       }
     })
 
@@ -160,8 +161,8 @@ export default function Detalhe() {
         </main>
       ) : erroCarga ? (
         <main className="detalhe__vazio">
-          <h1>Não foi possível carregar</h1>
-          <p>Verifique sua internet e tente de novo.</p>
+          <h1>{(EXPLICACOES[carga.tipoErro] || EXPLICACOES.desconhecido).titulo}</h1>
+          <p>{(EXPLICACOES[carga.tipoErro] || EXPLICACOES.desconhecido).texto}</p>
           <button className="botao botao--primario" type="button" onClick={() => setTentativa((atual) => atual + 1)}>
             Tentar novamente
           </button>

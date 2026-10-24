@@ -1,5 +1,6 @@
 import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
 import { converterAnuncio, limparTextoDaBusca } from '../utils/converterAnuncio.js'
+import { tipoDoErro } from '../utils/erroDoBanco.js'
 import {
   alertaParaGuardar,
   idsDosGrupos,
@@ -270,10 +271,41 @@ function aplicarFiltros(consulta, { busca = '', categoria = 'todos', bairro = ''
 // Recebe { busca, categoria, bairro, ordem, pagina }. ordem: "recentes" ou "preco".
 // pagina começa em 0 e traz 20 anúncios por vez.
 // Devolve { anuncios, total, temMais, erro }.
-export async function buscarAnuncios({ busca = '', categoria = 'todos', bairro = '', ordem = 'recentes', pagina = 0 } = {}) {
-  if (!supabaseEstaConfigurado()) {
-    return { anuncios: [], total: 0, temMais: false, erro: 'A vitrine ainda não está ligada ao banco neste computador.' }
+// Monta a resposta de erro da vitrine, com o tipo do problema para a tela explicar.
+// Também deixa o detalhe técnico no console (código e mensagem do banco, sem dados de ninguém).
+// Recebe o erro do Supabase (ou da conexão).
+// Devolve { anuncios, total, temMais, erro, tipoErro, codigoErro }.
+function respostaDeErro(erro) {
+  console.warn('[vitrine] o banco não respondeu:', erro?.code || '', erro?.message || erro)
+
+  return {
+    anuncios: [],
+    total: 0,
+    temMais: false,
+    erro: 'Não foi possível carregar os anúncios.',
+    tipoErro: tipoDoErro(erro),
+    codigoErro: String(erro?.code || ''),
   }
+}
+
+export async function buscarAnuncios(filtros = {}) {
+  if (!supabaseEstaConfigurado()) {
+    return { ...respostaDeErro('O Supabase não está configurado.'), codigoErro: '' }
+  }
+
+  // Se a URL estiver num formato errado, o cliente nem é criado e lança um erro.
+  // O try/catch transforma isso numa resposta, para a tela não ficar carregando para sempre.
+  try {
+    return await consultarAnuncios(filtros)
+  } catch (erro) {
+    return respostaDeErro(erro)
+  }
+}
+
+// A consulta da lista, separada para o buscarAnuncios cuidar dos erros.
+// Recebe os mesmos filtros do buscarAnuncios.
+// Devolve { anuncios, total, temMais, erro }.
+async function consultarAnuncios({ busca = '', categoria = 'todos', bairro = '', ordem = 'recentes', pagina = 0 }) {
 
   const supabase = obterSupabase()
   const inicio = pagina * ANUNCIOS_POR_PAGINA
@@ -300,7 +332,7 @@ export async function buscarAnuncios({ busca = '', categoria = 'todos', bairro =
   }
 
   if (error) {
-    return { anuncios: [], total: 0, temMais: false, erro: 'Não foi possível carregar os anúncios.' }
+    return respostaDeErro(error)
   }
 
   const anuncios = (data || []).map((linha) => converterAnuncio(linha))
@@ -317,14 +349,21 @@ export async function buscarDestaques({ busca = '', categoria = 'todos', bairro 
     return { anuncios: [], erro: '' }
   }
 
-  const supabase = obterSupabase()
-  let consulta = supabase.from('anuncios').select(COLUNAS_DA_VITRINE)
-  consulta = aplicarFiltros(consulta, { busca, categoria, bairro })
+  let data = null
+  let error = null
 
-  const { data, error } = await consulta
-    .gt('destaque_ate', new Date().toISOString())
-    .order('destaque_ate', { ascending: false })
-    .limit(10)
+  try {
+    let consulta = obterSupabase().from('anuncios').select(COLUNAS_DA_VITRINE)
+    consulta = aplicarFiltros(consulta, { busca, categoria, bairro })
+    const resposta = await consulta
+      .gt('destaque_ate', new Date().toISOString())
+      .order('destaque_ate', { ascending: false })
+      .limit(10)
+    data = resposta.data
+    error = resposta.error
+  } catch (erro) {
+    error = erro
+  }
 
   if (error) {
     return { anuncios: [], erro: 'Não foi possível carregar os destaques.' }
@@ -347,17 +386,23 @@ export async function buscarAnuncio(id) {
   }
 
   if (!supabaseEstaConfigurado()) {
-    return { anuncio: null, erro: 'O app ainda não está ligado ao banco neste computador.' }
+    return { anuncio: null, erro: 'O app ainda não está ligado ao banco.', tipoErro: 'configuracao', codigoErro: '' }
   }
 
-  const { data, error } = await obterSupabase()
-    .from('anuncios')
-    .select(COLUNAS_DA_VITRINE)
-    .eq('id', id)
-    .maybeSingle()
+  let data = null
+  let error = null
+
+  try {
+    const resposta = await obterSupabase().from('anuncios').select(COLUNAS_DA_VITRINE).eq('id', id).maybeSingle()
+    data = resposta.data
+    error = resposta.error
+  } catch (erro) {
+    error = erro
+  }
 
   if (error) {
-    return { anuncio: null, erro: 'Não foi possível carregar o anúncio.' }
+    const tipo = tipoDoErro(error)
+    return { anuncio: null, erro: 'Não foi possível carregar o anúncio.', tipoErro: tipo, codigoErro: String(error?.code || '') }
   }
 
   return { anuncio: data ? converterAnuncio(data) : null, erro: '' }

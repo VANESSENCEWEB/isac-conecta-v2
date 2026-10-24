@@ -14,6 +14,7 @@ import { useFavoritos } from '../contexto/favoritos.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { categorias, buscarCategoria } from '../dados/categorias.js'
 import { buscarAnuncios, buscarDestaques, listarBairros } from '../services/anuncios.js'
+import { EXPLICACOES } from '../utils/erroDoBanco.js'
 import './Vitrine.css'
 
 // "Mais perto" volta quando entrar o "Perto de mim" (localização da pessoa).
@@ -123,6 +124,8 @@ export default function Vitrine() {
   const [resposta, setResposta] = useState({
     chave: '',
     erro: false,
+    tipoErro: '',
+    codigoErro: '',
     lista: [],
     destaques: [],
     total: 0,
@@ -173,6 +176,8 @@ export default function Vitrine() {
         setResposta({
           chave: chaveDoPedido,
           erro: Boolean(resultadoLista.erro),
+          tipoErro: resultadoLista.tipoErro || '',
+          codigoErro: resultadoLista.codigoErro || '',
           lista: resultadoLista.anuncios,
           destaques: resultadoDestaques.anuncios,
           total: resultadoLista.total,
@@ -378,6 +383,8 @@ export default function Vitrine() {
             onCategoria={setCategoria}
             onLimpar={limparFiltros}
             onTentar={tentarDeNovo}
+            tipoErro={resposta.tipoErro}
+            codigoErro={resposta.codigoErro}
           />
         )}
       </main>
@@ -622,9 +629,12 @@ function FaixaCategorias({ categoria, onCategoria }) {
 }
 
 // Carregando, nenhum resultado ou erro.
-// Recebe qual estado mostrar, a categoria ativa e as ações de limpar ou tentar de novo.
+// Recebe qual estado mostrar, a categoria ativa, as ações de limpar ou tentar de novo
+// e, no erro, o tipo do problema (para explicar a causa) e o código do banco.
 // Devolve esse miolo no lugar da lista.
-function EstadoDaLista({ situacao, categoria, onCategoria, onLimpar, onTentar }) {
+function EstadoDaLista({ situacao, categoria, onCategoria, onLimpar, onTentar, tipoErro = '', codigoErro = '' }) {
+  const explicacao = EXPLICACOES[tipoErro] || EXPLICACOES.desconhecido
+
   return (
     <div className="estado">
       <h1 className="vitrine__titulo">O que o bairro tem hoje?</h1>
@@ -643,8 +653,9 @@ function EstadoDaLista({ situacao, categoria, onCategoria, onLimpar, onTentar })
       {situacao === 'erro' ? (
         <div className="estado__mensagem">
           <span className="estado__icone estado__icone--erro" aria-hidden="true">!</span>
-          <h2>Não foi possível carregar</h2>
-          <p>Verifique sua internet e tente de novo. Se continuar, tente em alguns minutos.</p>
+          <h2>{explicacao.titulo}</h2>
+          <p>{explicacao.texto}</p>
+          {codigoErro ? <p className="estado__codigo">Código do erro: {codigoErro}</p> : null}
           <Botao tipo="primario" className="botao--largo" onClick={onTentar}>Tentar novamente</Botao>
         </div>
       ) : null}
