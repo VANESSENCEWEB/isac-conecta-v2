@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
-import { erroDaDecisao, LIMITE_MENSAGEM, MOTIVOS, TEXTOS_DA_ACAO } from '../../utils/decisaoModeracao.js'
+import { erroDaDecisao, LIMITE_MENSAGEM, modeloDoMotivo, MOTIVOS, TEXTOS_DA_ACAO } from '../../utils/decisaoModeracao.js'
 
 // Tipo do botão de confirmar em cada ação: aprovar é verde, recusar é vermelho.
 const BOTAO_DA_ACAO = { aprovar: 'primario', ajuste: 'destaque', recusar: 'perigo' }
@@ -23,6 +23,22 @@ export default function FolhaDecisao({ acao, enviando, erroServidor, onConfirmar
   useEffect(() => {
     tituloRef.current?.focus()
   }, [acao])
+
+  // Escolhe o motivo e já escreve a mensagem pronta daquele motivo.
+  // Se a pessoa da equipe já tinha mudado a mensagem, não apaga o que ela escreveu.
+  // Recebe o motivo.
+  // Não devolve valor.
+  function escolherMotivo(proximo) {
+    const mensagemEraModelo = !mensagem.trim() || mensagem === modeloDoMotivo(motivo)
+    setMotivo(proximo)
+
+    if (mensagemEraModelo) {
+      setMensagem(modeloDoMotivo(proximo))
+    }
+  }
+
+  const modelo = modeloDoMotivo(motivo)
+  const editouOModelo = Boolean(modelo) && mensagem !== modelo
 
   // Confere e manda a decisão para a página.
   // Recebe o envio do formulário.
@@ -55,7 +71,7 @@ export default function FolhaDecisao({ acao, enviando, erroServidor, onConfirmar
                   name="motivo"
                   value={item}
                   checked={motivo === item}
-                  onChange={() => setMotivo(item)}
+                  onChange={() => escolherMotivo(item)}
                 />
                 {item}
               </label>
@@ -68,11 +84,19 @@ export default function FolhaDecisao({ acao, enviando, erroServidor, onConfirmar
               id="mensagem-decisao"
               value={mensagem}
               maxLength={LIMITE_MENSAGEM}
-              rows={3}
+              rows={5}
               placeholder={acao === 'ajuste' ? 'Ex.: Coloque o bairro onde você entrega e o preço.' : 'Ex.: Venda de remédio com receita não é permitida.'}
               onChange={(evento) => setMensagem(evento.target.value)}
             />
-            <p className="campo__ajuda">{mensagem.length} / {LIMITE_MENSAGEM} · Escreva com respeito: a pessoa vai ler.</p>
+            <p className="campo__ajuda">
+              {modelo && !editouOModelo ? 'Mensagem pronta para este motivo. Você pode editar. · ' : ''}
+              {mensagem.length} / {LIMITE_MENSAGEM} · A pessoa vai ler esta mensagem.
+            </p>
+            {editouOModelo ? (
+              <button type="button" className="folha__modelo" onClick={() => setMensagem(modelo)}>
+                Voltar para a mensagem pronta
+              </button>
+            ) : null}
           </div>
         </>
       )}

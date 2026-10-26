@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { erroDaDecisao, MOTIVOS, tempoNaFila } from './decisaoModeracao.js'
+import { erroDaDecisao, LIMITE_MENSAGEM, modeloDoMotivo, MOTIVOS, tempoNaFila } from './decisaoModeracao.js'
 
 test('aprovar não pede motivo', () => {
   assert.equal(erroDaDecisao({ acao: 'aprovar' }), '')
@@ -33,4 +33,18 @@ test('tempo na fila em minutos, horas e dias', () => {
   assert.equal(tempoNaFila('2026-10-23T09:00:00Z', agora), 'há 3 h')
   assert.equal(tempoNaFila('2026-10-22T11:00:00Z', agora), 'há 1 dia')
   assert.equal(tempoNaFila('2026-10-20T12:00:00Z', agora), 'há 3 dias')
+})
+
+test('todo motivo (menos "Outro") tem mensagem pronta, e ela cabe no banco', () => {
+  for (const motivo of [...MOTIVOS.ajuste, ...MOTIVOS.recusar]) {
+    const modelo = modeloDoMotivo(motivo)
+
+    if (motivo === 'Outro motivo') {
+      assert.equal(modelo, '')
+      continue
+    }
+
+    assert.ok(modelo.length > 20, motivo)
+    assert.ok(modelo.length <= LIMITE_MENSAGEM, motivo)
+  }
 })

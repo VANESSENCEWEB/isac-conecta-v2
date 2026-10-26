@@ -25,6 +25,34 @@ export const MOTIVOS = {
   ],
 }
 
+// Mensagens prontas, educadas e formais, para cada motivo (a equipe pode editar antes de enviar).
+// Escritas para quem anunciou: começam com cumprimento, explicam e dizem o que fazer.
+export const MODELOS_DE_MENSAGEM = {
+  'Falta informação (preço, bairro ou como entregar)':
+    'Olá! Obrigado por anunciar no ISAC Conecta. Para publicar, falta uma informação importante: confira o preço, o bairro e se você entrega ou se é para retirar. Edite o anúncio e reenvie, que a gente aprova rapidinho.',
+  'Título ou categoria não combinam com o anúncio':
+    'Olá! Seu anúncio está quase pronto. O título ou a categoria não combinam com o que você está oferecendo, e isso atrapalha quem procura. Ajuste o título e a categoria e reenvie, por favor.',
+  'Descrição confusa':
+    'Olá! Ficamos com dúvida sobre o que está sendo oferecido. Explique em poucas palavras o que é, o estado (novo ou usado) e as condições. Depois é só reenviar.',
+  'Item proibido nos Termos de uso':
+    'Olá. Não podemos publicar este anúncio porque o item está na lista do que é proibido nos Termos de uso do ISAC Conecta. Se você acha que houve um engano, fale com a equipe do ISAC.',
+  'Possível golpe':
+    'Olá. Este anúncio tem sinais comuns de golpe (como pedido de pagamento adiantado ou preço muito abaixo do normal) e, para proteger a vizinhança, ele não foi publicado. Se houve um engano, fale com a equipe do ISAC.',
+  'Anúncio repetido':
+    'Olá! Já existe um anúncio igual a este no ar, então não publicamos a cópia. Se quiser mudar alguma coisa, edite o anúncio que já está publicado em Meus anúncios.',
+  'Não é um anúncio':
+    'Olá! A mensagem parece um recado ou uma conversa, e não uma oferta. O ISAC Conecta é só para anúncios de produtos, serviços, vagas, imóveis, eventos e ações comunitárias.',
+  'Usa dados de outra pessoa':
+    'Olá. Este anúncio usa o nome ou o contato de outra pessoa. Por segurança, cada pessoa só pode publicar os próprios anúncios, com o número da própria conta.',
+}
+
+// Devolve a mensagem pronta de um motivo.
+// Recebe o motivo escolhido.
+// Devolve o texto, ou vazio para "Outro motivo" (a equipe escreve).
+export function modeloDoMotivo(motivo) {
+  return MODELOS_DE_MENSAGEM[motivo] || ''
+}
+
 // Textos da folha para cada ação.
 export const TEXTOS_DA_ACAO = {
   aprovar: { titulo: 'Aprovar anúncio', botao: 'Aprovar e publicar', resultado: 'Aprovado. O anúncio já está na vitrine.' },
