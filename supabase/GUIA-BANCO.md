@@ -13,6 +13,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 | `migrations/005_convites.sql` | Os convites: o ISAC importa o grupo e convida o dono de cada anúncio (decisão D15). Explicação no fim deste guia |
 | `migrations/006_whatsapp_da_conta.sql` | O WhatsApp do anúncio do morador é sempre o telefone da conta (decisão D16). Comércio verificado pode usar o número da loja |
 | `migrations/007_limite_da_ia.sql` | Conta as análises com IA de cada pessoa por dia (limite justo da IA grátis, decisão D17) |
+| `migrations/009_fotos.sql` | Fotos no Storage (bucket `anuncios`, 1 MB, WebP ou JPEG), regras da pasta de cada pessoa e foto obrigatória em produtos e imóveis (D19) |
 | `migrations/008_moderar_anuncio.sql` | A função `moderar_anuncio`: aprovar, pedir ajuste ou recusar, gravando no histórico junto (Etapa 9) |
 | `seed.sql` | Os dados da demo: 6 categorias, 12 contas, 10 anúncios ativos, 3 pendentes, 2 destaques |
 | `testes/rls_testes.sql` | 31 testes que tentam burlar a segurança e mostram OK ou FALHOU |
@@ -30,7 +31,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 6. Depois com `seed.sql`.
 7. Por último, `testes/rls_testes.sql`. Aparece uma tabela com 31 linhas. **Todas precisam dizer OK.**
 
-> **Já rodou até o 7 antes?** Rode só a `migrations/005_convites.sql` e depois `testes/convites_testes.sql` (25 linhas, todas OK). Depois, a `migrations/006_whatsapp_da_conta.sql` e `testes/whatsapp_testes.sql` (4 linhas, todas OK). Depois, a `migrations/007_limite_da_ia.sql` e `testes/uso_ia_testes.sql` (4 linhas, todas OK). Depois, a `migrations/008_moderar_anuncio.sql` e `testes/moderacao_testes.sql` (8 linhas, todas OK). E o `testes/meus_anuncios_testes.sql` (8 linhas, todas OK). Aparece o aviso "pg_cron indisponível"? Veja a seção Convites no fim deste guia.
+> **Já rodou até o 7 antes?** Rode só a `migrations/005_convites.sql` e depois `testes/convites_testes.sql` (25 linhas, todas OK). Depois, a `migrations/006_whatsapp_da_conta.sql` e `testes/whatsapp_testes.sql` (4 linhas, todas OK). Depois, a `migrations/007_limite_da_ia.sql` e `testes/uso_ia_testes.sql` (4 linhas, todas OK). Depois, a `migrations/008_moderar_anuncio.sql` e `testes/moderacao_testes.sql` (8 linhas, todas OK). E o `testes/meus_anuncios_testes.sql` (8 linhas, todas OK). Depois, a `migrations/009_fotos.sql` e `testes/fotos_testes.sql` (8 linhas, todas OK). Aparece o aviso "pg_cron indisponível"? Veja a seção Convites no fim deste guia.
 
 > Já rodou o seed antes da 004? Sem problema: rode a 004 agora e os testes de novo. As duas ordens foram testadas.
 

@@ -10,6 +10,7 @@ export const LIMITE_MENSAGEM = 500
 // Motivos de cada ação, na ordem em que aparecem na folha.
 export const MOTIVOS = {
   ajuste: [
+    'Falta foto (obrigatória em produtos e imóveis)',
     'Falta informação (preço, bairro ou como entregar)',
     'Título ou categoria não combinam com o anúncio',
     'Descrição confusa',
@@ -28,6 +29,8 @@ export const MOTIVOS = {
 // Mensagens prontas, educadas e formais, para cada motivo (a equipe pode editar antes de enviar).
 // Escritas para quem anunciou: começam com cumprimento, explicam e dizem o que fazer.
 export const MODELOS_DE_MENSAGEM = {
+  'Falta foto (obrigatória em produtos e imóveis)':
+    'Olá! Seu anúncio está quase pronto. Para produtos e imóveis, pedimos pelo menos 1 foto: ela passa confiança e ajuda quem procura. Toque em Editar, adicione a foto e reenvie.',
   'Falta informação (preço, bairro ou como entregar)':
     'Olá! Obrigado por anunciar no ISAC Conecta. Para publicar, falta uma informação importante: confira o preço, o bairro e se você entrega ou se é para retirar. Edite o anúncio e reenvie, que a gente aprova rapidinho.',
   'Título ou categoria não combinam com o anúncio':

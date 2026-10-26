@@ -54,6 +54,9 @@ export default function RevisaoPublicar({
   fonte,
   onMudar,
   onDescartar,
+  onAdicionarFotos,
+  onRemoverFoto,
+  otimizando = '',
   erro,
   onVoltar,
   onContinuar,
@@ -113,6 +116,9 @@ export default function RevisaoPublicar({
               repetidoNaLista={Boolean(rascunho.grupo) && grupos.get(rascunho.grupo) > 1}
               onMudar={(campo, valor) => onMudar(rascunho.chave, campo, valor)}
               onDescartar={() => onDescartar(rascunho.chave)}
+              onAdicionarFotos={(arquivos) => onAdicionarFotos(rascunho.chave, arquivos)}
+              onRemoverFoto={(chaveDaFoto) => onRemoverFoto(rascunho.chave, chaveDaFoto)}
+              otimizando={otimizando === rascunho.chave}
             />
           ))}
         </div>

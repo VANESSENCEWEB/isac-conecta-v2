@@ -1,4 +1,4 @@
-import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+import { baseDasFotos, obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
 import { converterAnuncio } from '../utils/converterAnuncio.js'
 import { buscarPerfil, entrar, sair } from './auth.js'
 
@@ -16,7 +16,7 @@ const COLUNAS_DA_MODERACAO = `
   origem, grupo_duplicado, destaque_ate, criado_em, status,
   categorias ( slug ),
   perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em ),
-  anuncio_fotos ( caminho, ordem ),
+  anuncio_fotos ( id, caminho, ordem ),
   anuncio_texto_original ( texto_original ),
   anuncio_alerta_ia ( alerta )
 `
@@ -43,7 +43,7 @@ function mensagemDoErro(erro) {
 // Recebe a linha do banco e os grupos repetidos (Map de grupo para quantidade).
 // Devolve o anúncio com textoOriginal, alertaIa, status, criadoEm e repetidos.
 function montarItemDaModeracao(linha, repetidos = new Map()) {
-  const base = converterAnuncio(linha)
+  const base = converterAnuncio(linha, new Date(), baseDasFotos())
   const quantos = linha.grupo_duplicado ? repetidos.get(linha.grupo_duplicado) || 1 : 1
 
   return {

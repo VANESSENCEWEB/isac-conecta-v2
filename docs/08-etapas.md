@@ -161,10 +161,12 @@
 ---
 
 ## Etapa 9f · Fotos com WebP
-- [ ] Escolher até 4 fotos na Revisão e no Editar; o celular reduz para 1280 px e converte para WebP antes de enviar
-- [ ] Supabase Storage com limite de tamanho e só imagens; caminho por pessoa
-- [ ] **Foto obrigatória em produtos e imóveis (D19)**: o app pede a foto e o banco confere
-- [ ] A moderação vê as fotos na Análise; foto de perfil com o mesmo envio
+- [x] Escolher até 4 fotos na Revisão e no Editar; o celular reduz para 1280 px e converte para WebP antes de enviar (`src/utils/otimizarFoto.js`, `src/components/SeletorFotos.jsx`, `src/services/fotos.js`)
+- [x] Supabase Storage com limite de 1 MB e só WebP ou JPEG; cada pessoa só mexe na própria pasta (`migrations/009_fotos.sql`)
+- [x] **Foto obrigatória em produtos e imóveis (D19)**: o app pede a foto e o banco só aprova com foto
+- [x] Foto nova ou removida num anúncio no ar volta para a análise
+- [x] A moderação vê todas as fotos na Análise, e tem o motivo "Falta foto"
+- [ ] Foto de perfil com o mesmo envio
 
 ## Etapa 10 · Comércio (nível 2)
 - [ ] Área do comércio, Contratar destaque (Pix **simulado**, selo "Ambiente de teste"), Em análise / Ativado com comprovante, Status e Renovar
