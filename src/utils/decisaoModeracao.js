@@ -26,6 +26,9 @@ export const MOTIVOS = {
   ],
 }
 
+// "Retirar do ar" (denúncias, etapa 9b) usa os mesmos motivos e mensagens de "Recusar".
+MOTIVOS.retirar = MOTIVOS.recusar
+
 // Mensagens prontas, educadas e formais, para cada motivo (a equipe pode editar antes de enviar).
 // Escritas para quem anunciou: começam com cumprimento, explicam e dizem o que fazer.
 export const MODELOS_DE_MENSAGEM = {
@@ -61,13 +64,14 @@ export const TEXTOS_DA_ACAO = {
   aprovar: { titulo: 'Aprovar anúncio', botao: 'Aprovar e publicar', resultado: 'Aprovado. O anúncio já está na vitrine.' },
   ajuste: { titulo: 'Pedir ajuste', botao: 'Enviar pedido de ajuste', resultado: 'Pedido de ajuste enviado para quem anunciou.' },
   recusar: { titulo: 'Recusar anúncio', botao: 'Recusar anúncio', resultado: 'Anúncio recusado. Quem anunciou vai ver o motivo.' },
+  retirar: { titulo: 'Retirar do ar', botao: 'Retirar do ar', resultado: 'Anúncio retirado do ar. Quem anunciou vai ver o motivo.' },
 }
 
 // Confere a decisão antes de mandar para o banco.
 // Recebe { acao, motivo, mensagem }.
 // Devolve a frase do problema, ou vazio quando dá para enviar.
 export function erroDaDecisao({ acao, motivo = '', mensagem = '' }) {
-  if (!['aprovar', 'ajuste', 'recusar'].includes(acao)) {
+  if (!['aprovar', 'ajuste', 'recusar', 'retirar'].includes(acao)) {
     return 'Escolha Aprovar, Pedir ajuste ou Recusar.'
   }
 

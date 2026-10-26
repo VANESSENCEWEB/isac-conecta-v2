@@ -15,6 +15,7 @@ import Vitrine from './pages/Vitrine.jsx'
 import AnaliseAnuncio from './pages/equipe/AnaliseAnuncio.jsx'
 import EntrarEquipe from './pages/equipe/EntrarEquipe.jsx'
 import FilaModeracao from './pages/equipe/FilaModeracao.jsx'
+import ListaDenuncias from './pages/equipe/ListaDenuncias.jsx'
 import EditarAnuncio from './pages/morador/EditarAnuncio.jsx'
 import MeuAnuncio from './pages/morador/MeuAnuncio.jsx'
 import MeusAnuncios from './pages/morador/MeusAnuncios.jsx'
@@ -158,7 +159,7 @@ export default function App() {
               path="/equipe/denuncias"
               element={
                 <RotaProtegida papeis={['moderador']}>
-                  <TelaEtapa titulo="Denúncias" etapa="9" texto="A lista de denúncias entra na etapa 9." />
+                  <ListaDenuncias />
                 </RotaProtegida>
               }
             />

@@ -471,3 +471,48 @@
   color: var(--cor-texto-principal);
   font-size: 0.875rem;
 }
+
+/* --- Denúncias (etapa 9b) -------------------------------------------------- */
+.denunciado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-left: 5px solid var(--cor-selo-recusado-faixa);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.denunciado h2 {
+  margin: 0;
+}
+
+.denunciado h2 a {
+  color: var(--cor-texto-principal);
+}
+
+.denunciado h2 a:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.denunciado p {
+  margin: 0;
+}
+
+.denunciado__motivos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.denunciado__motivos li {
+  padding: 4px 10px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+}

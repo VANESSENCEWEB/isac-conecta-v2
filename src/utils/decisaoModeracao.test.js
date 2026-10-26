@@ -48,3 +48,9 @@ test('todo motivo (menos "Outro") tem mensagem pronta, e ela cabe no banco', () 
     assert.ok(modelo.length <= LIMITE_MENSAGEM, motivo)
   }
 })
+
+test('"Retirar do ar" (denúncias) usa os motivos de Recusar e pede motivo e mensagem', () => {
+  assert.deepEqual(MOTIVOS.retirar, MOTIVOS.recusar)
+  assert.equal(erroDaDecisao({ acao: 'retirar' }), 'Escolha o motivo.')
+  assert.equal(erroDaDecisao({ acao: 'retirar', motivo: 'Possível golpe', mensagem: 'Retiramos por segurança.' }), '')
+})

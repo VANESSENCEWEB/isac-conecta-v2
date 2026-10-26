@@ -355,8 +355,14 @@ begin
 
   begin
     execute 'reset role';
-    insert into public.denuncias (anuncio_id, motivo)
-    select v_apto_ana, 'Teste RN09' from generate_series(1, 3);
+    -- Desde a migration 010, contam só denúncias de contas diferentes (visitante não derruba sozinho).
+    insert into public.denuncias (anuncio_id, perfil_id, motivo)
+    select v_apto_ana, p, 'Teste RN09'
+    from unnest(array[
+      '00000000-0000-4000-a000-000000000002',
+      '00000000-0000-4000-a000-000000000004',
+      '00000000-0000-4000-a000-000000000005'
+    ]::uuid[]) as p;
     select status into t from public.anuncios where id = v_apto_ana;
     if t = 'pendente' then raise exception 'resultado:OK'; end if;
     raise exception 'resultado:depois de 3 denúncias, ficou %', t;
