@@ -52,15 +52,22 @@ export function destaqueEstaValendo(destaqueAte, agora = new Date()) {
   return !Number.isNaN(fim.getTime()) && fim.getTime() > agora.getTime()
 }
 
-// Só aceita foto que seja um caminho do próprio site ("/fotos/fogao.jpg")
-// ou um endereço https. Qualquer outra coisa (javascript:, data:, http:) é ignorada.
-// Recebe o caminho guardado no banco.
-// Devolve o caminho seguro, ou vazio.
-export function caminhoSeguroDaFoto(caminho) {
+// Só aceita foto que seja:
+//   • um caminho do próprio site ("/fotos/fogao.jpg", as fotos da demo);
+//   • uma foto do Storage ("<id da conta>/<id da foto>.webp"), que vira o endereço público;
+//   • um endereço https.
+// Qualquer outra coisa (javascript:, data:, http:) é ignorada.
+// Recebe o caminho guardado no banco e o endereço público da pasta de fotos do Storage.
+// Devolve o endereço seguro, ou vazio.
+export function caminhoSeguroDaFoto(caminho, baseDasFotos = '') {
   const texto = String(caminho || '').trim()
 
   if (texto.startsWith('/') && !texto.startsWith('//')) {
     return texto
+  }
+
+  if (/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|jpg)$/.test(texto)) {
+    return baseDasFotos ? `${baseDasFotos}${texto}` : ''
   }
 
   if (texto.startsWith('https://')) {
@@ -71,13 +78,13 @@ export function caminhoSeguroDaFoto(caminho) {
 }
 
 // Coloca as fotos na ordem (0 a 3) e tira as que não são seguras.
-// Recebe a lista de { caminho, ordem } que veio de anuncio_fotos.
-// Devolve só os caminhos, em ordem.
-function ordenarFotos(fotos) {
+// Recebe a lista de { id, caminho, ordem } que veio de anuncio_fotos e a base do Storage.
+// Devolve [{ id, caminho, ordem, url }], em ordem.
+export function fotosOrdenadas(fotos, baseDasFotos = '') {
   return [...(fotos || [])]
     .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
-    .map((foto) => caminhoSeguroDaFoto(foto.caminho))
-    .filter(Boolean)
+    .map((foto) => ({ id: foto.id, caminho: foto.caminho, ordem: foto.ordem ?? 0, url: caminhoSeguroDaFoto(foto.caminho, baseDasFotos) }))
+    .filter((foto) => foto.url)
 }
 
 // Garante que os detalhes sejam uma lista de { rotulo, valor } com texto.
@@ -108,9 +115,11 @@ function converterPreco(preco) {
 
 // Converte uma linha do banco no anúncio que as telas usam.
 // Recebe a linha com: categorias { slug }, perfis { nome, verificado, criado_em }
-// e anuncio_fotos [{ caminho, ordem }]. Recebe também "agora" (para os testes).
+// e anuncio_fotos [{ id, caminho, ordem }]. Recebe também "agora" (para os testes)
+// e o endereço público da pasta de fotos do Storage (vem de lib/supabase.js).
 // Devolve o objeto do anúncio. Não traz telefone de ninguém além do WhatsApp do anúncio.
-export function converterAnuncio(linha, agora = new Date()) {
+export function converterAnuncio(linha, agora = new Date(), baseDasFotos = '') {
+  const listaDeFotos = fotosOrdenadas(linha.anuncio_fotos, baseDasFotos)
   const perfil = linha.perfis || {}
   const nome = perfil.nome || 'Morador do bairro'
   const verificado = Boolean(perfil.verificado)
@@ -135,7 +144,8 @@ export function converterAnuncio(linha, agora = new Date()) {
     origem: linha.origem === 'importado' ? 'importado' : 'colado',
     textoOrigem: TEXTO_DO_GRUPO,
     qtdAgrupados: 1,
-    fotos: ordenarFotos(linha.anuncio_fotos),
+    fotos: listaDeFotos.map((foto) => foto.url),
+    listaDeFotos,
     detalhes: limparDetalhes(linha.detalhes),
   }
 }

@@ -73,7 +73,9 @@ test('exige título, categoria, WhatsApp e bairro', () => {
   const [rascunho] = montarRascunhos([{ titulo: 'Oi', categoria: null, whatsapp: null, bairro: null }])
   const campos = errosDoRascunho(rascunho).map((erro) => erro.campo)
   assert.deepEqual(campos, ['titulo', 'categoria', 'whatsapp', 'bairro'])
-  assert.equal(rascunhosProntos([montarRascunhos([ITEM])[0]]), true)
+  assert.equal(rascunhosProntos([{ ...montarRascunhos([ITEM])[0], fotos: [{ chave: 'f1' }] }]), true)
+  assert.equal(rascunhosProntos([montarRascunhos([ITEM])[0]]), false, 'produto sem foto não está pronto (D19)')
+  assert.equal(rascunhosProntos([montarRascunhos([{ ...ITEM, categoria: 'servicos' }])[0]]), true, 'serviço pode ir sem foto')
   assert.equal(rascunhosProntos([]), false)
 })
 

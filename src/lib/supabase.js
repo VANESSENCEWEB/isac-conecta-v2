@@ -68,6 +68,14 @@ function criarClienteSupabase() {
   return createClient(limparUrlDoSupabase(url), chaveAnon)
 }
 
+// Endereço público da pasta de fotos dos anúncios no Storage (bucket "anuncios", migration 009).
+// Não recebe argumentos.
+// Devolve "https://xxxx.supabase.co/storage/v1/object/public/anuncios/", ou vazio sem .env.
+export function baseDasFotos() {
+  const url = limparUrlDoSupabase(lerVariavelDeAmbiente('VITE_SUPABASE_URL'))
+  return url ? `${url}/storage/v1/object/public/anuncios/` : ''
+}
+
 // Entrega o cliente pronto.
 // Não recebe argumentos.
 // Devolve o mesmo cliente em todas as chamadas.

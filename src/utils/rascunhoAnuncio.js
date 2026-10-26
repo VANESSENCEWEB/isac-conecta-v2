@@ -182,6 +182,7 @@ export function montarRascunhos(itens, bairroDaConta = '', whatsappTravado = '')
     jaPublicado: Boolean(item?.ja_publicado_id),
     incluidoManual: Boolean(item?.incluido_manual),
     grupo: item?.grupo_duplicado ? String(item.grupo_duplicado) : '',
+    fotos: [], // as fotos otimizadas que a pessoa escolher na Revisão
   }))
 }
 
@@ -228,6 +229,13 @@ export function descartarRascunho(rascunhos, chave) {
 // Confere um card antes de enviar.
 // Recebe o rascunho da revisão.
 // Devolve a lista de erros { campo, mensagem }. Lista vazia significa que pode enviar.
+// D19: produtos e imóveis só vão ao ar com pelo menos 1 foto.
+// Recebe o slug da categoria.
+// Devolve true quando a foto é obrigatória.
+export function precisaDeFoto(categoria) {
+  return categoria === 'produtos' || categoria === 'imoveis'
+}
+
 export function errosDoRascunho(rascunho) {
   const erros = []
   const titulo = String(rascunho.titulo || '').trim()
@@ -256,6 +264,10 @@ export function errosDoRascunho(rascunho) {
 
   if (bairro.length < 2) {
     erros.push({ campo: 'bairro', mensagem: 'Informe o bairro.' })
+  }
+
+  if (precisaDeFoto(rascunho.categoria) && !(rascunho.fotos || []).length) {
+    erros.push({ campo: 'fotos', mensagem: 'Produtos e imóveis precisam de pelo menos 1 foto.' })
   }
 
   return erros

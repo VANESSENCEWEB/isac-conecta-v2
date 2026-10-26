@@ -439,3 +439,35 @@
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 2px;
 }
+
+/* Fotos na Análise: a capa grande e as outras em miniatura. Tocar abre a foto inteira. */
+.analise__galeria {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.analise__galeria a:first-child {
+  grid-column: 1 / -1;
+}
+
+.analise__miniatura {
+  width: 100%;
+  height: 84px;
+  border-radius: var(--raio-pequeno);
+  object-fit: cover;
+}
+
+.analise__galeria a:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.analise__sem-foto {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-selo-pendente-claro);
+  color: var(--cor-texto-principal);
+  font-size: 0.875rem;
+}

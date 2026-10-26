@@ -1,7 +1,7 @@
 -- =============================================================================
 -- TESTES DA MODERAÇÃO (migration 008)
 -- Como rodar: Supabase → SQL Editor → cole este arquivo → Run.
--- Precisa das migrations 001 a 008 e do seed.sql.
+-- Precisa das migrations 001 a 009 e do seed.sql.
 -- Não muda nada no banco: cada teste desfaz o que fez (o "raise exception" no fim
 -- de cada bloco desfaz as gravações daquele bloco).
 -- Resultado: uma tabela com cada teste e "OK" ou "FALHOU".
@@ -43,7 +43,9 @@ declare
   n           integer;
 begin
   -- 1. Aprovar: vira ativo, sem motivo, e entra no histórico
+  --    (a Cesta é um produto, então ganha uma foto antes: D19, migration 009)
   begin
+    insert into public.anuncio_fotos (anuncio_id, caminho, ordem) values (v_pendente, '/fotos/feira.jpg', 0);
     perform pg_temp.como('authenticated', v_moderador);
     t := public.moderar_anuncio(v_pendente, 'aprovar');
     select status, coalesce(motivo_moderacao, '') into t, m from public.anuncios where id = v_pendente;

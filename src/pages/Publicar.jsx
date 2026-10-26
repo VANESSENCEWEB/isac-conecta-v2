@@ -11,6 +11,7 @@ import {
   sugerirAutor,
 } from '../utils/conversaWhatsApp.js'
 import { cortarTexto } from '../utils/cortarTexto.js'
+import { FOTOS_POR_ANUNCIO, otimizarFoto } from '../utils/otimizarFoto.js'
 import {
   atualizarRascunho,
   descartarRascunho,
@@ -72,6 +73,7 @@ export default function Publicar() {
   const [rascunhos, setRascunhos] = useState([])
   const [fonte, setFonte] = useState('')
   const [erroRevisao, setErroRevisao] = useState('')
+  const [otimizando, setOtimizando] = useState('') // a chave do card que está otimizando fotos
   const [aceitou, setAceitou] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erroEnvio, setErroEnvio] = useState('')
@@ -283,6 +285,55 @@ export default function Publicar() {
     setErroRevisao('')
   }
 
+  // Otimiza as fotos escolhidas (1280 px, WebP) e junta no card. No máximo 4 por card.
+  // Recebe a chave do card e os arquivos escolhidos.
+  // Não devolve valor. Se alguma foto não servir, mostra o motivo na revisão.
+  async function adicionarFotos(chave, arquivos) {
+    const card = rascunhos.find((rascunho) => rascunho.chave === chave)
+    const cabem = FOTOS_POR_ANUNCIO - (card?.fotos?.length || 0)
+    const novas = []
+    let problema = ''
+
+    setOtimizando(chave)
+
+    for (const arquivo of arquivos.slice(0, cabem)) {
+      const foto = await otimizarFoto(arquivo)
+
+      if (foto.erro) {
+        problema = foto.erro
+        continue
+      }
+
+      // A prévia usa um endereço temporário do próprio navegador (some ao fechar a página).
+      novas.push({ ...foto, chave: crypto.randomUUID(), url: URL.createObjectURL(foto.arquivo) })
+    }
+
+    setOtimizando('')
+    setRascunhos((atual) => atual.map((rascunho) => (
+      rascunho.chave === chave ? { ...rascunho, fotos: [...(rascunho.fotos || []), ...novas] } : rascunho
+    )))
+    setErroRevisao(arquivos.length > cabem ? `Cada anúncio pode ter até ${FOTOS_POR_ANUNCIO} fotos.` : problema)
+  }
+
+  // Tira uma foto de um card (e libera a prévia da memória).
+  // Recebe a chave do card e a chave da foto.
+  // Não devolve valor.
+  function removerFotoDoCard(chave, chaveDaFoto) {
+    setRascunhos((atual) => atual.map((rascunho) => {
+      if (rascunho.chave !== chave) {
+        return rascunho
+      }
+
+      const foto = rascunho.fotos.find((item) => item.chave === chaveDaFoto)
+
+      if (foto?.url) {
+        URL.revokeObjectURL(foto.url)
+      }
+
+      return { ...rascunho, fotos: rascunho.fotos.filter((item) => item.chave !== chaveDaFoto) }
+    }))
+  }
+
   // Tira um card da lista que vai para a moderação.
   // Recebe a chave do card.
   // Não devolve valor.
@@ -397,6 +448,9 @@ export default function Publicar() {
             fonte={fonte}
             onMudar={mudarRascunho}
             onDescartar={descartar}
+            onAdicionarFotos={adicionarFotos}
+            onRemoverFoto={removerFotoDoCard}
+            otimizando={otimizando}
             erro={erroRevisao}
             onVoltar={voltarEntrada}
             onContinuar={irParaConfirmacao}

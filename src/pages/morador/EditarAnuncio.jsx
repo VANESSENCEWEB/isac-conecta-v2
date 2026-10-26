@@ -3,10 +3,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
+import SeletorFotos from '../../components/SeletorFotos.jsx'
 import { IconeVoltar } from '../../components/Icones.jsx'
+import { enviarFotos, posicoesLivres, removerFoto } from '../../services/fotos.js'
 import { buscarMeuAnuncio, salvarEdicao } from '../../services/meusAnuncios.js'
 import { acoesDoStatus, errosDaEdicao, formularioDoAnuncio } from '../../utils/meusAnuncios.js'
-import { CATEGORIAS_DO_ANUNCIO, mascararWhatsapp } from '../../utils/rascunhoAnuncio.js'
+import { FOTOS_POR_ANUNCIO, otimizarFoto } from '../../utils/otimizarFoto.js'
+import { CATEGORIAS_DO_ANUNCIO, mascararWhatsapp, precisaDeFoto } from '../../utils/rascunhoAnuncio.js'
 import './MeusAnuncios.css'
 
 // Acha a mensagem de erro de um campo.
@@ -28,6 +31,11 @@ export default function EditarAnuncio() {
   const [tentou, setTentou] = useState(false)
   const [salvando, setSalvando] = useState(false)
   const [erroServidor, setErroServidor] = useState('')
+  // Fotos: as que já estão no anúncio (podem sair) e as novas (ainda no aparelho).
+  const [fotosQueFicam, setFotosQueFicam] = useState([])
+  const [fotosNovas, setFotosNovas] = useState([])
+  const [otimizando, setOtimizando] = useState(false)
+  const [erroFoto, setErroFoto] = useState('')
 
   useEffect(() => {
     let viva = true
@@ -36,6 +44,8 @@ export default function EditarAnuncio() {
       if (viva) {
         setCarga({ id, ...resultado })
         setFormulario(resultado.anuncio ? formularioDoAnuncio(resultado.anuncio) : null)
+        setFotosQueFicam(resultado.anuncio?.listaDeFotos || [])
+        setFotosNovas([])
       }
     })
 
@@ -45,7 +55,81 @@ export default function EditarAnuncio() {
   }, [id])
 
   const anuncio = carga.id === id ? carga.anuncio : null
+  const totalDeFotos = fotosQueFicam.length + fotosNovas.length
+  const faltaFoto = Boolean(formulario) && precisaDeFoto(formulario.categoria) && totalDeFotos === 0
   const erros = formulario && tentou ? errosDaEdicao(formulario) : []
+
+  // As fotos na ordem em que aparecem: primeiro as que já estavam, depois as novas.
+  const fotosNaTela = [
+    ...fotosQueFicam.map((foto) => ({ chave: `salva-${foto.id}`, url: foto.url })),
+    ...fotosNovas,
+  ]
+
+  // Otimiza as fotos escolhidas e guarda para enviar ao salvar.
+  // Recebe os arquivos escolhidos.
+  // Não devolve valor.
+  async function adicionarFotos(arquivos) {
+    const cabem = FOTOS_POR_ANUNCIO - totalDeFotos
+    const novas = []
+    let problema = arquivos.length > cabem ? `O anúncio pode ter até ${FOTOS_POR_ANUNCIO} fotos.` : ''
+
+    setOtimizando(true)
+
+    for (const arquivo of arquivos.slice(0, cabem)) {
+      const foto = await otimizarFoto(arquivo)
+
+      if (foto.erro) {
+        problema = foto.erro
+        continue
+      }
+
+      novas.push({ ...foto, chave: crypto.randomUUID(), url: URL.createObjectURL(foto.arquivo) })
+    }
+
+    setOtimizando(false)
+    setFotosNovas((atual) => [...atual, ...novas])
+    setErroFoto(problema)
+  }
+
+  // Tira uma foto da tela. A que já estava no anúncio só sai de verdade ao salvar.
+  // Recebe a chave da foto.
+  // Não devolve valor.
+  function tirarFoto(chave) {
+    if (chave.startsWith('salva-')) {
+      setFotosQueFicam((atual) => atual.filter((foto) => `salva-${foto.id}` !== chave))
+      return
+    }
+
+    setFotosNovas((atual) => {
+      const foto = atual.find((item) => item.chave === chave)
+      if (foto) {
+        URL.revokeObjectURL(foto.url)
+      }
+      return atual.filter((item) => item.chave !== chave)
+    })
+  }
+
+  // Aplica as mudanças das fotos: tira as removidas e sobe as novas nas posições livres.
+  // Não recebe argumentos.
+  // Devolve a frase do erro, ou vazio.
+  async function salvarFotos() {
+    const removidas = (anuncio.listaDeFotos || []).filter((foto) => !fotosQueFicam.some((fica) => fica.id === foto.id))
+
+    for (const foto of removidas) {
+      const resultado = await removerFoto(foto)
+
+      if (resultado.erro) {
+        return resultado.erro
+      }
+    }
+
+    if (fotosNovas.length) {
+      const envio = await enviarFotos(id, fotosNovas, posicoesLivres(fotosQueFicam))
+      return envio.erro
+    }
+
+    return ''
+  }
 
   // Muda um campo do formulário.
   // Recebe o nome do campo e o valor novo.
@@ -62,16 +146,17 @@ export default function EditarAnuncio() {
     evento.preventDefault()
     setTentou(true)
 
-    if (errosDaEdicao(formulario).length > 0) {
+    if (errosDaEdicao(formulario).length > 0 || faltaFoto) {
       return
     }
 
     setSalvando(true)
     const resultado = await salvarEdicao(id, formulario)
+    const erroDasFotos = resultado.erro ? '' : await salvarFotos()
     setSalvando(false)
 
-    if (resultado.erro) {
-      setErroServidor(resultado.erro)
+    if (resultado.erro || erroDasFotos) {
+      setErroServidor(resultado.erro || erroDasFotos)
       return
     }
 
@@ -150,6 +235,16 @@ export default function EditarAnuncio() {
           <Campo id="bairro" rotulo="Bairro" erro={erroDoCampo(erros, 'bairro')}>
             <input id="bairro" value={formulario.bairro} maxLength={60} onChange={(e) => mudar('bairro', e.target.value)} />
           </Campo>
+
+          <SeletorFotos
+            id="fotos-editar"
+            fotos={fotosNaTela}
+            obrigatoria={precisaDeFoto(formulario.categoria)}
+            otimizando={otimizando}
+            erro={erroFoto || (tentou && faltaFoto ? 'Produtos e imóveis precisam de pelo menos 1 foto.' : '')}
+            onEscolher={adicionarFotos}
+            onRemover={tirarFoto}
+          />
 
           <p className="meu__whatsapp">
             <span>WhatsApp</span>

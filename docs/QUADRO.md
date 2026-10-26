@@ -41,6 +41,7 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | 6 | Vitrine real: Vitrine e Detalhe lendo do banco, "Ver mais" e favoritos | Claude | `vitrine-real` | Pronta · Vanessa roda o `seed.sql` de novo (fotos) |
 | 7d | Tela "Qual desses é você?" e WhatsApp travado na Revisão | Claude | `qual-desses-e-voce` | Pronta |
 | 8 | Meus anúncios: lista por status, retorno da moderação, editar, encerrar e excluir | Claude | `meus-anuncios` | Pronta |
+| 9f | Fotos com WebP: Storage, otimizar no celular, Revisão, Editar e Análise (migration 009) | Claude | `fotos-webp` | Pronta · Vanessa roda a 009 |
 | 9a | Moderação: Entrar da equipe, Fila, Análise e folha de Motivo (migration 008) | Claude | `moderacao` | Pronta · Vanessa roda a 008 e vira moderadora |
 | 9d | Telas dos convites: Importar o grupo, Fila de convites e `/convite/:codigo` | Cursor | (depois da 9) | Aguardando |
 

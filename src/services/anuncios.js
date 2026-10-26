@@ -1,5 +1,6 @@
-import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+import { baseDasFotos, obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
 import { converterAnuncio, limparTextoDaBusca } from '../utils/converterAnuncio.js'
+import { enviarFotos } from './fotos.js'
 import { tipoDoErro } from '../utils/erroDoBanco.js'
 import {
   alertaParaGuardar,
@@ -207,6 +208,15 @@ export async function criarAnuncios(rascunhos, { origem = 'colado', textoColado 
 
     if (resultado.anuncio) {
       gravados.push(resultado.anuncio)
+
+      // Sobe as fotos já otimizadas e liga ao anúncio novo (Etapa 9f).
+      if (rascunho.fotos?.length) {
+        const envio = await enviarFotos(resultado.anuncio.id, rascunho.fotos)
+
+        if (envio.erro) {
+          return { anuncios: gravados, erro: `O anúncio "${linha.titulo}" foi enviado, mas ${envio.erro.charAt(0).toLowerCase()}${envio.erro.slice(1)}` }
+        }
+      }
     }
 
     if (resultado.erro) {
@@ -235,7 +245,7 @@ const COLUNAS_DA_VITRINE = `
   origem, destaque_ate, criado_em,
   categorias!inner ( slug ),
   perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em ),
-  anuncio_fotos ( caminho, ordem )
+  anuncio_fotos ( id, caminho, ordem )
 `
 
 // Confere se o texto tem o formato de um id do banco (uuid).
@@ -335,7 +345,7 @@ async function consultarAnuncios({ busca = '', categoria = 'todos', bairro = '',
     return respostaDeErro(error)
   }
 
-  const anuncios = (data || []).map((linha) => converterAnuncio(linha))
+  const anuncios = (data || []).map((linha) => converterAnuncio(linha, new Date(), baseDasFotos()))
   const total = count ?? anuncios.length
 
   return { anuncios, total, temMais: inicio + anuncios.length < total, erro: '' }
@@ -370,7 +380,7 @@ export async function buscarDestaques({ busca = '', categoria = 'todos', bairro 
   }
 
   const anuncios = (data || [])
-    .map((linha) => converterAnuncio(linha))
+    .map((linha) => converterAnuncio(linha, new Date(), baseDasFotos()))
     .filter((anuncio) => anuncio.fotos.length > 0)
 
   return { anuncios, erro: '' }
@@ -405,7 +415,7 @@ export async function buscarAnuncio(id) {
     return { anuncio: null, erro: 'Não foi possível carregar o anúncio.', tipoErro: tipo, codigoErro: String(error?.code || '') }
   }
 
-  return { anuncio: data ? converterAnuncio(data) : null, erro: '' }
+  return { anuncio: data ? converterAnuncio(data, new Date(), baseDasFotos()) : null, erro: '' }
 }
 
 // Lista os bairros que têm anúncio no ar, para o painel "Onde buscar".
@@ -451,7 +461,7 @@ export async function buscarAnunciosPorIds(ids) {
       return { anuncios: [], erro: 'Não foi possível carregar os salvos.' }
     }
 
-    const porId = new Map((data || []).map((linha) => [linha.id, converterAnuncio(linha)]))
+    const porId = new Map((data || []).map((linha) => [linha.id, converterAnuncio(linha, new Date(), baseDasFotos())]))
     return { anuncios: validos.map((id) => porId.get(id)).filter(Boolean), erro: '' }
   } catch {
     return { anuncios: [], erro: 'Não foi possível carregar os salvos.' }

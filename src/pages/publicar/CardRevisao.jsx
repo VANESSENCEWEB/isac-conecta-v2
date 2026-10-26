@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import Botao from '../../components/Botao.jsx'
+import SeletorFotos from '../../components/SeletorFotos.jsx'
 import {
   CATEGORIAS_DO_ANUNCIO,
   mascararWhatsapp,
   nomeDaCategoria,
+  precisaDeFoto,
   textoDoPreco,
 } from '../../utils/rascunhoAnuncio.js'
 
@@ -14,12 +16,24 @@ function erroDoCampo(erros, campo) {
   return erros.find((erro) => erro.campo === campo)?.mensagem || ''
 }
 
-// Um card da revisão: dá para editar título, categoria, preço e descrição, ou descartar.
-// Recebe o rascunho, os erros daquele card, a mudança de um campo e o descarte.
+// Um card da revisão: dá para editar título, categoria, preço e descrição, pôr fotos ou descartar.
+// Recebe o rascunho, os erros daquele card, a mudança de um campo, o descarte,
+// e as fotos: adicionar (arquivos), tirar (chave da foto) e se está otimizando.
 // Devolve o card. Se tiver alerta, o aviso aparece em cima.
-export default function CardRevisao({ rascunho, erros, repetidoNaLista, onMudar, onDescartar }) {
-  const [editando, setEditando] = useState(() => erros.length > 0)
-  const aberto = editando || erros.length > 0
+export default function CardRevisao({
+  rascunho,
+  erros,
+  repetidoNaLista,
+  onMudar,
+  onDescartar,
+  onAdicionarFotos,
+  onRemoverFoto,
+  otimizando = false,
+}) {
+  // A falta de foto não abre os campos de texto: a foto tem o lugar dela embaixo.
+  const errosDeTexto = erros.filter((erro) => erro.campo !== 'fotos')
+  const [editando, setEditando] = useState(() => errosDeTexto.length > 0)
+  const aberto = editando || errosDeTexto.length > 0
   const mostrarRepetido = Boolean(repetidoNaLista || rascunho.repetido)
   const contato = mascararWhatsapp(rascunho.whatsapp)
   const preco = textoDoPreco(rascunho.precoTexto, rascunho.tipoPreco)
@@ -160,9 +174,19 @@ export default function CardRevisao({ rascunho, erros, repetidoNaLista, onMudar,
           </>
         )}
 
+        <SeletorFotos
+          id={`fotos-${rascunho.chave}`}
+          fotos={rascunho.fotos || []}
+          obrigatoria={precisaDeFoto(rascunho.categoria)}
+          otimizando={otimizando}
+          erro={erroDoCampo(erros, 'fotos')}
+          onEscolher={onAdicionarFotos}
+          onRemover={onRemoverFoto}
+        />
+
         <div className="publicar-card__acoes">
           <Botao tipo="perigo-contorno" onClick={onDescartar}>Descartar</Botao>
-          {erros.length === 0 ? (
+          {errosDeTexto.length === 0 ? (
             <button type="button" className="publicar-card__editar" onClick={() => setEditando((atual) => !atual)}>
               {editando ? 'Fechar edição' : 'Editar'}
             </button>

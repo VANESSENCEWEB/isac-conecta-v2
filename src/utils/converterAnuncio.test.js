@@ -79,6 +79,14 @@ test('só aceita foto do próprio site ou https', () => {
   assert.equal(caminhoSeguroDaFoto('http://sem-cadeado.com/a.jpg'), '')
 })
 
+test('foto do Storage vira o endereço público', () => {
+  const caminho = '00000000-0000-4000-a000-000000000002/aaaaaaaa-0000-4000-a000-000000000001.webp'
+  const base = 'https://abcd.supabase.co/storage/v1/object/public/anuncios/'
+  assert.equal(caminhoSeguroDaFoto(caminho, base), base + caminho)
+  assert.equal(caminhoSeguroDaFoto(caminho), '', 'sem a base, não monta')
+  assert.equal(caminhoSeguroDaFoto('../../segredo.webp', base), '')
+})
+
 test('busca sem os caracteres que mudam o filtro do Supabase', () => {
   assert.equal(limparTextoDaBusca('fogão'), 'fogão')
   assert.equal(limparTextoDaBusca('a,status.eq.pendente'), 'a status eq pendente')

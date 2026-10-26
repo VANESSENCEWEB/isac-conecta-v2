@@ -33,7 +33,17 @@ function CardMontado({ anuncio }) {
     <section className="analise__bloco" aria-labelledby="titulo-card">
       <h2 id="titulo-card" className="analise__rotulo">Como vai aparecer na vitrine</h2>
       <div className="analise__card">
-        {anuncio.fotos[0] ? <img className="analise__foto" src={anuncio.fotos[0]} alt="" /> : null}
+        {anuncio.fotos.length ? (
+          <div className="analise__galeria">
+            {anuncio.fotos.map((url, posicao) => (
+              <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir a foto ${posicao + 1} em tamanho grande`}>
+                <img className={posicao === 0 ? 'analise__foto' : 'analise__miniatura'} src={url} alt={`Foto ${posicao + 1} do anúncio`} />
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p className="analise__sem-foto">Sem foto{['produtos', 'imoveis'].includes(anuncio.categoria) ? ': produto e imóvel precisam de foto para aprovar (D19).' : '.'}</p>
+        )}
         <span className={`fila__selo fila__selo--${categoria.circulo}`}>{categoria.selo}</span>
         <h3>{anuncio.titulo}</h3>
         <p className="analise__preco">

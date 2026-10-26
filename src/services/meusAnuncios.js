@@ -1,4 +1,4 @@
-import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+import { baseDasFotos, obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
 import { converterAnuncio } from '../utils/converterAnuncio.js'
 import { tipoDoErro } from '../utils/erroDoBanco.js'
 import { mudancasDaEdicao } from '../utils/meusAnuncios.js'
@@ -14,7 +14,7 @@ const COLUNAS = `
   id, titulo, descricao, preco, tipo_preco, whatsapp, bairro, cidade, detalhes,
   origem, destaque_ate, criado_em, atualizado_em, status, motivo_moderacao, mensagem_moderacao,
   categorias ( slug ),
-  anuncio_fotos ( caminho, ordem )
+  anuncio_fotos ( id, caminho, ordem )
 `
 
 // Traduz o erro do banco numa frase curta para a tela.
@@ -51,7 +51,7 @@ async function idDaPessoa(supabase) {
 // Devolve o anúncio com status, motivo, mensagem e as datas.
 function montarMeuAnuncio(linha) {
   return {
-    ...converterAnuncio(linha),
+    ...converterAnuncio(linha, new Date(), baseDasFotos()),
     status: linha.status,
     motivo: linha.motivo_moderacao || '',
     mensagem: linha.mensagem_moderacao || '',
