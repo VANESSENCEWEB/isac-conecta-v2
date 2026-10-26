@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import Alerta from '../components/Alerta.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
 import ProcessandoIA from '../components/motion/ProcessandoIA.jsx'
+import { useCategoriasLigadas } from '../hooks/useCategoriasLigadas.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { criarAnuncios } from '../services/anuncios.js'
 import { classificarTexto, LIMITE_DE_CARACTERES } from '../services/ia.js'
+import { buscarMinhaSuspensao } from '../services/usuarios.js'
+import { categoriaLigada } from '../utils/categoriasLigadas.js'
+import { textoDaSuspensao } from '../utils/contas.js'
 import {
   filtrarPorAutor,
   listarAutores,
@@ -78,6 +83,25 @@ export default function Publicar() {
   const [enviando, setEnviando] = useState(false)
   const [erroEnvio, setErroEnvio] = useState('')
   const [enviados, setEnviados] = useState([])
+  // Conta suspensa (RN10): avisa antes de a pessoa colar o texto. O banco barra de qualquer jeito.
+  const [suspensao, setSuspensao] = useState(null)
+  // Categorias que a equipe deixou ligadas (Etapa 9c).
+  const ligadas = useCategoriasLigadas()
+
+  // Confere a suspensão ao abrir a tela.
+  useEffect(() => {
+    let viva = true
+
+    buscarMinhaSuspensao().then((resposta) => {
+      if (viva && resposta.suspensa) {
+        setSuspensao(resposta)
+      }
+    })
+
+    return () => {
+      viva = false
+    }
+  }, [])
 
   // Sobe a página a cada passo, para o título não ficar escondido atrás do cabeçalho.
   // A dependência é o passo.
@@ -262,7 +286,11 @@ export default function Publicar() {
   // Recebe a resposta que a tela Processando entrega no onRevisar.
   // Não devolve valor.
   function abrirRevisao(resposta) {
-    setRascunhos(montarRascunhos(resposta?.itens, bairro, whatsappTravado))
+    // Se a IA escolheu uma categoria desligada, a pessoa escolhe outra na revisão.
+    const rascunhosNovos = montarRascunhos(resposta?.itens, bairro, whatsappTravado).map((rascunho) => (
+      categoriaLigada(rascunho.categoria, ligadas) ? rascunho : { ...rascunho, categoria: '' }
+    ))
+    setRascunhos(rascunhosNovos)
     setFonte(resposta?.fonte || '')
     setErroRevisao('')
     setPasso('revisao')
@@ -411,7 +439,15 @@ export default function Publicar() {
   return (
     <CascaPagina>
       <main className={`publicar publicar--${passo}`}>
-        {passo === 'entrada' ? (
+        {suspensao ? (
+          <Alerta tipo="erro" titulo={`Sua conta está suspensa ${textoDaSuspensao(suspensao.ate)}`}>
+            {suspensao.motivo ? <>Motivo: {suspensao.motivo} </> : null}
+            Enquanto isso, você não publica nem edita anúncios, mas pode encerrar os que já tem.
+            Se acha que houve um engano, fale com a equipe do ISAC em Perfil → Ajuda e segurança.
+          </Alerta>
+        ) : null}
+
+        {passo === 'entrada' && !suspensao ? (
           <EntradaPublicar
             texto={texto}
             onTexto={aoDigitar}

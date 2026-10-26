@@ -15,7 +15,9 @@ import Vitrine from './pages/Vitrine.jsx'
 import AnaliseAnuncio from './pages/equipe/AnaliseAnuncio.jsx'
 import EntrarEquipe from './pages/equipe/EntrarEquipe.jsx'
 import FilaModeracao from './pages/equipe/FilaModeracao.jsx'
+import ListaCategorias from './pages/equipe/ListaCategorias.jsx'
 import ListaDenuncias from './pages/equipe/ListaDenuncias.jsx'
+import ListaUsuarios from './pages/equipe/ListaUsuarios.jsx'
 import EditarAnuncio from './pages/morador/EditarAnuncio.jsx'
 import MeuAnuncio from './pages/morador/MeuAnuncio.jsx'
 import MeusAnuncios from './pages/morador/MeusAnuncios.jsx'
@@ -183,7 +185,7 @@ export default function App() {
               path="/equipe/usuarios"
               element={
                 <RotaProtegida papeis={['moderador']}>
-                  <TelaEtapa titulo="Usuários" etapa="9" texto="Suspender uma conta entra na etapa 9." />
+                  <ListaUsuarios />
                 </RotaProtegida>
               }
             />
@@ -191,7 +193,7 @@ export default function App() {
               path="/equipe/categorias"
               element={
                 <RotaProtegida papeis={['moderador']}>
-                  <TelaEtapa titulo="Categorias" etapa="9" texto="Ligar e desligar categorias entra na etapa 9." />
+                  <ListaCategorias />
                 </RotaProtegida>
               }
             />

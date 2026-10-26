@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import Botao from '../../components/Botao.jsx'
 import SeletorFotos from '../../components/SeletorFotos.jsx'
+import { useCategoriasLigadas } from '../../hooks/useCategoriasLigadas.js'
+import { filtrarLigadas } from '../../utils/categoriasLigadas.js'
 import {
   CATEGORIAS_DO_ANUNCIO,
   mascararWhatsapp,
@@ -33,6 +35,8 @@ export default function CardRevisao({
   // A falta de foto não abre os campos de texto: a foto tem o lugar dela embaixo.
   const errosDeTexto = erros.filter((erro) => erro.campo !== 'fotos')
   const [editando, setEditando] = useState(() => errosDeTexto.length > 0)
+  // Só as categorias que a equipe deixou ligadas (Etapa 9c).
+  const ligadas = useCategoriasLigadas()
   const aberto = editando || errosDeTexto.length > 0
   const mostrarRepetido = Boolean(repetidoNaLista || rascunho.repetido)
   const contato = mascararWhatsapp(rascunho.whatsapp)
@@ -91,7 +95,7 @@ export default function CardRevisao({
                 onChange={(evento) => onMudar('categoria', evento.target.value)}
               >
                 <option value="">Escolha a categoria</option>
-                {CATEGORIAS_DO_ANUNCIO.map((categoria) => (
+                {filtrarLigadas(CATEGORIAS_DO_ANUNCIO, ligadas).map((categoria) => (
                   <option key={categoria.id} value={categoria.id}>{categoria.nome}</option>
                 ))}
               </select>

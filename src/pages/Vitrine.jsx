@@ -11,9 +11,11 @@ import { IconeBusca, IconeEstrela, IconePino, IconeSeta } from '../components/Ic
 import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
 import Botao from '../components/Botao.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
+import { useCategoriasLigadas } from '../hooks/useCategoriasLigadas.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { categorias, buscarCategoria } from '../dados/categorias.js'
 import { buscarAnuncios, buscarDestaques, listarBairros } from '../services/anuncios.js'
+import { filtrarLigadas } from '../utils/categoriasLigadas.js'
 import { EXPLICACOES } from '../utils/erroDoBanco.js'
 import './Vitrine.css'
 
@@ -554,6 +556,9 @@ function FaixaCategorias({ categoria, onCategoria }) {
   const faixaRef = useRef(null)
   const [podeEsquerda, setPodeEsquerda] = useState(false)
   const [podeDireita, setPodeDireita] = useState(true)
+  // Só as categorias que a equipe deixou ligadas, na ordem dela (Etapa 9c).
+  const ligadas = useCategoriasLigadas()
+  const lista = filtrarLigadas(categorias, ligadas, categoria)
 
   // Atualiza quais setas aparecem, para a da esquerda não cobrir "Todos" no começo.
   // Não recebe argumentos.
@@ -603,7 +608,7 @@ function FaixaCategorias({ categoria, onCategoria }) {
   return (
     <section className="vitrine__categorias" aria-label="Categorias">
       <div className="vitrine__faixa-categorias" role="tablist" ref={faixaRef} onScroll={atualizarSetas}>
-        {categorias.map((item) => (
+        {lista.map((item) => (
           <Categoria
             key={item.id}
             nome={item.nome}

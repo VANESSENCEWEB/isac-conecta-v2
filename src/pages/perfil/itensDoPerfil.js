@@ -7,6 +7,7 @@ import {
   IconeEscudo,
   IconeFila,
   IconeLista,
+  IconeCamadas,
   IconeLoja,
   IconePessoa,
 } from '../../components/Icones.jsx'
@@ -26,6 +27,8 @@ export const MENU_POR_PAPEL = {
     { id: 'resumo', rotulo: 'Resumo', Icone: IconeCasa, aba: 'resumo' },
     { id: 'fila', rotulo: 'Fila de moderação', Icone: IconeFila, para: '/equipe/fila' },
     { id: 'denuncias', rotulo: 'Denúncias', Icone: IconeBandeira, para: '/equipe/denuncias' },
+    { id: 'usuarios', rotulo: 'Usuários', Icone: IconePessoa, para: '/equipe/usuarios' },
+    { id: 'categorias', rotulo: 'Categorias', Icone: IconeCamadas, para: '/equipe/categorias' },
     { id: 'dados', rotulo: 'Meus dados', Icone: IconePessoa, aba: 'dados' },
     { id: 'senha', rotulo: 'Trocar senha', Icone: IconeCadeado, aba: 'senha' },
   ],
