@@ -134,6 +134,8 @@
 - [x] Retorno Ajuste e Recusado, com o motivo e a mensagem (`MeuAnuncio.jsx`)
 - [x] Editar (volta para `pendente`), Encerrar e Excluir com confirmação (`EditarAnuncio.jsx`, `services/meusAnuncios.js`, 8 testes em `supabase/testes/meus_anuncios_testes.sql`)
 - [x] Perfil: sair
+- [x] Perfil novo (`src/pages/Perfil.jsx` e `src/pages/perfil/`): resumo, salvos, vistos e contatos (só no aparelho), meus dados, trocar senha e ajuda; menu lateral no computador e faixa no celular, e um menu diferente para a equipe
+- [x] "Acha que foi um engano?": fala com o ISAC pelo WhatsApp ou e-mail (`VITE_ISAC_WHATSAPP` e `VITE_ISAC_EMAIL`)
 - [ ] Perfil: excluir a conta (precisa de uma Edge Function com a chave de servidor, porque o navegador não pode apagar o login)
 
 **Pronto quando:** o ciclo pendente → ajuste → editar → pendente funciona.
@@ -144,6 +146,7 @@
 **Objetivo:** a equipe do ISAC decide o que vai ao ar.
 
 - [x] Entrar da equipe (confere `papel = moderador`): `src/pages/equipe/EntrarEquipe.jsx`
+- [x] Mensagens prontas e educadas para cada motivo na folha (`MODELOS_DE_MENSAGEM` em `src/utils/decisaoModeracao.js`)
 - [x] Fila, Análise e a folha de Motivo (com gravação no `moderacao_log`): `migrations/008_moderar_anuncio.sql`, com 8 testes, e as telas em `src/pages/equipe/`
 - [ ] Denúncias: Edge Function `denunciar`, lista, manter ou retirar, e RN09 (3 denúncias = sai do ar)
 - [ ] Usuários (suspender) e Categorias (ligar e desligar)

@@ -106,9 +106,17 @@ export function ProvedorSessao({ children }) {
       setPapelSimulado(proximo)
     }
 
+    // Atualiza o nome ou o bairro na tela, depois que o Perfil salvou no banco.
+    // Recebe { nome, bairro }.
+    // Não devolve valor.
+    function atualizarConta(mudancas) {
+      setConta((atual) => (atual ? { ...atual, ...mudancas } : atual))
+    }
+
     return {
       papel,
       papelConta: conta?.papel || null,
+      atualizarConta,
       logado: contaReal || papel !== 'visitante',
       contaReal,
       nome: conta?.nome || '',

@@ -19,6 +19,7 @@ import { useSessao } from '../hooks/useSessao.js'
 import { buscarCategoria } from '../dados/categorias.js'
 import { buscarAnuncio } from '../services/anuncios.js'
 import { EXPLICACOES } from '../utils/erroDoBanco.js'
+import { registrarNoHistorico } from '../utils/historicoLocal.js'
 import { formatarPreco } from '../utils/formatarPreco.js'
 import { formatarQuando } from '../utils/formatarQuando.js'
 import { iniciais } from '../utils/iniciais.js'
@@ -51,6 +52,8 @@ export default function Detalhe() {
     buscarAnuncio(id).then((resultado) => {
       if (viva) {
         setCarga({ id, anuncio: resultado.anuncio, erro: resultado.erro, tipoErro: resultado.tipoErro || '' })
+        // Guarda em "Vistos recentemente" do Perfil (só neste aparelho).
+        registrarNoHistorico('vistos', resultado.anuncio)
       }
     })
 
@@ -290,7 +293,13 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
             {preco.sufixo}
           </strong>
         </p>
-        <a className="botao botao--primario detalhe__whatsapp" href={link} target="_blank" rel="noopener noreferrer">
+        <a
+          className="botao botao--primario detalhe__whatsapp"
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => registrarNoHistorico('contatos', anuncio)}
+        >
           Chamar no WhatsApp
         </a>
       </section>

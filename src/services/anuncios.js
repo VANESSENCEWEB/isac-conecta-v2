@@ -429,3 +429,31 @@ export async function listarBairros() {
   const nomes = (data || []).map((linha) => linha.bairro).filter(Boolean)
   return { bairros: [...new Set(nomes)].sort((a, b) => a.localeCompare(b, 'pt-BR')), erro: '' }
 }
+
+// Busca alguns anúncios pelo id (os salvos do Perfil). Só os que estão no ar.
+// Recebe a lista de ids.
+// Devolve { anuncios, erro }, na mesma ordem dos ids.
+export async function buscarAnunciosPorIds(ids) {
+  const validos = (ids || []).filter((id) => pareceId(id)).slice(0, 50)
+
+  if (!validos.length || !supabaseEstaConfigurado()) {
+    return { anuncios: [], erro: '' }
+  }
+
+  try {
+    const { data, error } = await obterSupabase()
+      .from('anuncios')
+      .select(COLUNAS_DA_VITRINE)
+      .eq('status', 'ativo')
+      .in('id', validos)
+
+    if (error) {
+      return { anuncios: [], erro: 'Não foi possível carregar os salvos.' }
+    }
+
+    const porId = new Map((data || []).map((linha) => [linha.id, converterAnuncio(linha)]))
+    return { anuncios: validos.map((id) => porId.get(id)).filter(Boolean), erro: '' }
+  } catch {
+    return { anuncios: [], erro: 'Não foi possível carregar os salvos.' }
+  }
+}

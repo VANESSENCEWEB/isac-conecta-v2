@@ -6,8 +6,10 @@ import CascaPagina from '../../components/CascaPagina.jsx'
 import { IconeVoltar } from '../../components/Icones.jsx'
 import SeloStatus from '../../components/SeloStatus.jsx'
 import { buscarCategoria } from '../../dados/categorias.js'
+import { CONTATO_ISAC } from '../../dados/contatoIsac.js'
 import { buscarMeuAnuncio, encerrarAnuncio, excluirAnuncio } from '../../services/meusAnuncios.js'
 import { formatarPreco } from '../../utils/formatarPreco.js'
+import { linksDeRevisao } from '../../utils/contatoIsac.js'
 import { acoesDoStatus, explicacaoDoStatus } from '../../utils/meusAnuncios.js'
 import './MeusAnuncios.css'
 
@@ -39,7 +41,36 @@ function RetornoDaModeracao({ anuncio }) {
       <p><strong>Motivo:</strong> {anuncio.motivo}</p>
       {anuncio.mensagem ? <blockquote>{anuncio.mensagem}</blockquote> : null}
       <p className="meu__assinatura">Equipe ISAC</p>
+      <PedirRevisao anuncio={anuncio} />
     </section>
+  )
+}
+
+// "Acha que foi um engano?": a pessoa fala com a equipe do ISAC, já com o anúncio na mensagem.
+// Recebe o anúncio.
+// Devolve os botões de WhatsApp e e-mail, ou um aviso se o ISAC ainda não informou o contato.
+function PedirRevisao({ anuncio }) {
+  const links = linksDeRevisao(anuncio, CONTATO_ISAC)
+  const temContato = Boolean(links.whatsapp || links.email)
+
+  return (
+    <div className="meu__revisao">
+      <p><strong>Acha que foi um engano?</strong> Fale com a equipe do ISAC. A mensagem já vai com o nome e o código do anúncio.</p>
+      {temContato ? (
+        <div className="meu__revisao-links">
+          {links.whatsapp ? (
+            <a className="botao botao--secundario" href={links.whatsapp} target="_blank" rel="noopener noreferrer">
+              Falar pelo WhatsApp
+            </a>
+          ) : null}
+          {links.email ? (
+            <a className="botao botao--secundario" href={links.email}>Mandar e-mail</a>
+          ) : null}
+        </div>
+      ) : (
+        <p className="meu__assinatura">O contato do ISAC ainda vai ser informado aqui.</p>
+      )}
+    </div>
   )
 }
 

@@ -70,8 +70,8 @@ export function ProvedorFavoritos({ children }) {
   const estaFavorito = useCallback((id) => ids.includes(id), [ids])
 
   const valor = useMemo(
-    () => ({ alternarFavorito, estaFavorito, erroFavoritos: erro }),
-    [alternarFavorito, estaFavorito, erro],
+    () => ({ alternarFavorito, estaFavorito, erroFavoritos: erro, idsFavoritos: ids }),
+    [alternarFavorito, estaFavorito, erro, ids],
   )
 
   return <ContextoFavoritos.Provider value={valor}>{children}</ContextoFavoritos.Provider>
