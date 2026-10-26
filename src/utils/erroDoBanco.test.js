@@ -16,6 +16,7 @@ test('reconhece cada tipo de problema', () => {
   assert.equal(tipoDoErro({ code: '42501', message: 'permission denied for table anuncios' }), 'permissao')
   assert.equal(tipoDoErro({ message: 'TypeError: Failed to fetch' }), 'rede')
   assert.equal(tipoDoErro({ message: 'Load failed' }), 'rede')
+  assert.equal(tipoDoErro({ code: 'PGRST125', message: 'Invalid path specified in request URL' }), 'url')
   assert.equal(tipoDoErro({ message: 'algo estranho' }), 'desconhecido')
 })
 

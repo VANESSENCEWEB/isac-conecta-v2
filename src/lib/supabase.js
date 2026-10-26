@@ -26,6 +26,20 @@ function lerVariavelDeAmbiente(nome) {
   return valor.trim()
 }
 
+// Arruma a URL do projeto, caso tenha vindo com pedaços a mais.
+// Um erro comum é colar a "API URL" com /rest/v1 no fim, ou com uma barra no fim.
+// O cliente do Supabase já coloca o /rest/v1 sozinho; com ele duas vezes, o banco
+// responde o erro PGRST125 ("caminho inválido").
+// Recebe a URL do .env (ou do Vercel).
+// Devolve só "https://xxxx.supabase.co".
+export function limparUrlDoSupabase(url) {
+  return String(url || '')
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/(rest|auth|storage|functions)\/v1.*$/i, '')
+    .replace(/\/+$/, '')
+}
+
 // Diz se a URL e a chave anon já estão no .env.
 // Não recebe argumentos.
 // Devolve true quando as duas estão preenchidas, e false enquanto o cadastro não termina.
@@ -51,7 +65,7 @@ function criarClienteSupabase() {
     )
   }
 
-  return createClient(url, chaveAnon)
+  return createClient(limparUrlDoSupabase(url), chaveAnon)
 }
 
 // Entrega o cliente pronto.
