@@ -496,7 +496,7 @@
   padding: 2px 8px;
   border-radius: var(--raio-pilula);
   background: var(--cor-acao-publicar);
-  color: var(--cor-texto-principal);
+  color: var(--cor-texto-sobre-publicar);
   font-size: 10px;
   font-weight: 700;
   animation: bolha-chip 260ms var(--mola) both;
