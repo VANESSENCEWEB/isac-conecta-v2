@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
+import FormDenuncia from '../components/FormDenuncia.jsx'
 import {
   IconeAviso,
   IconeBandeira,
@@ -172,6 +173,7 @@ export default function Detalhe() {
         </main>
       ) : anuncio ? (
         <Conteudo
+          key={anuncio.id}
           anuncio={anuncio}
           favorito={estaFavorito(anuncio.id)}
           onFavoritar={aoFavoritar}
@@ -199,6 +201,8 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
   const preco = formatarPreco(anuncio)
   const foto = anuncio.fotos[0]
   const link = montarLinkWhatsApp(anuncio.whatsapp, anuncio.titulo)
+  // Abre o formulário de denúncia dentro da página (sem trocar de tela).
+  const [denunciando, setDenunciando] = useState(false)
 
   return (
     <main className="detalhe">
@@ -278,10 +282,14 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
             <IconeAviso />
             <span>{AVISO_RESPONSABILIDADE}</span>
           </p>
-          <button className="detalhe__denunciar" type="button" onClick={() => onAviso('A denúncia entra numa etapa seguinte.')}>
-            <IconeBandeira />
-            Denunciar anúncio
-          </button>
+          {denunciando ? (
+            <FormDenuncia anuncioId={anuncio.id} onFechar={() => setDenunciando(false)} />
+          ) : (
+            <button className="detalhe__denunciar" type="button" onClick={() => setDenunciando(true)}>
+              <IconeBandeira />
+              Denunciar anúncio
+            </button>
+          )}
         </section>
       </div>
 

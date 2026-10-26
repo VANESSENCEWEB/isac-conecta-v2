@@ -148,7 +148,9 @@
 - [x] Entrar da equipe (confere `papel = moderador`): `src/pages/equipe/EntrarEquipe.jsx`
 - [x] Mensagens prontas e educadas para cada motivo na folha (`MODELOS_DE_MENSAGEM` em `src/utils/decisaoModeracao.js`)
 - [x] Fila, Análise e a folha de Motivo (com gravação no `moderacao_log`): `migrations/008_moderar_anuncio.sql`, com 8 testes, e as telas em `src/pages/equipe/`
-- [ ] Denúncias: Edge Function `denunciar`, lista, manter ou retirar, e RN09 (3 denúncias = sai do ar)
+- [x] Denúncias (D20): botão "Denunciar anúncio" no Detalhe, com motivos da lista (funciona sem conta); função `denunciar_anuncio` contra abuso (uma por conta, limite para visitantes, nada do próprio anúncio)
+- [x] Lista de Denúncias da equipe (`/equipe/denuncias`): anúncios agrupados, motivos e o que as pessoas escreveram; **Manter no ar** ou **Retirar do ar** (com a mensagem pronta do motivo)
+- [x] RN09: 3 denúncias abertas de **contas diferentes** tiram o anúncio do ar sozinho (`migrations/010_denuncias.sql`, com 10 testes)
 - [ ] Usuários (suspender) e Categorias (ligar e desligar)
 - [x] Banco dos convites (D15): `migrations/005_convites.sql`, com 25 testes
 - [ ] Convites: Importar o grupo (IA no modo convites), Fila de convites com o botão Convidar (abre o WhatsApp do ISAC), registrar SAIR

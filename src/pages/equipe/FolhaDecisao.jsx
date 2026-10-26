@@ -5,7 +5,7 @@ import { erroDaDecisao, LIMITE_MENSAGEM, modeloDoMotivo, MOTIVOS, TEXTOS_DA_ACAO
 
 // Tipo do botão de confirmar em cada ação: a ação é terracota; recusar é vermelho,
 // porque barra o anúncio. O Cancelar é sempre branco (tipo "cancelar").
-const BOTAO_DA_ACAO = { aprovar: 'destaque', ajuste: 'destaque', recusar: 'perigo' }
+const BOTAO_DA_ACAO = { aprovar: 'destaque', ajuste: 'destaque', recusar: 'perigo', retirar: 'perigo' }
 
 // Folha "Motivo da decisão" (RF33).
 // Aprovar só confirma. Pedir ajuste e Recusar pedem o motivo da lista e uma mensagem,
@@ -56,7 +56,7 @@ export default function FolhaDecisao({ acao, enviando, erroServidor, onConfirmar
   }
 
   return (
-    <form className={`folha folha--${acao}`} onSubmit={aoEnviar} aria-labelledby="titulo-folha" noValidate>
+    <form className={`folha folha--${acao === 'retirar' ? 'recusar' : acao}`} onSubmit={aoEnviar} aria-labelledby="titulo-folha" noValidate>
       <h2 id="titulo-folha" tabIndex={-1} ref={tituloRef}>{textos.titulo}</h2>
 
       {acao === 'aprovar' ? (

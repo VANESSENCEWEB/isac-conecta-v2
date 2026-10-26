@@ -74,7 +74,7 @@ Os códigos (RF = requisito funcional, RN = regra de negócio, RNF = requisito n
 | RN06 | Destaque só fica `ativo` depois da revisão da moderação. Pode ser **retirado na hora** se houver denúncia consistente |
 | RN07 | O selo "Verificado" significa "o ISAC conhece quem anuncia". **Não** garante o produto nem o serviço |
 | RN08 | Categorias iniciais: Produtos, Serviços, Imóveis, Vagas, Eventos, Comunitário |
-| RN09 | Um anúncio com 3 ou mais denúncias abertas sai da vitrine automaticamente até a moderação decidir |
+| RN09 | Um anúncio com denúncias abertas de 3 ou mais contas diferentes sai da vitrine automaticamente até a moderação decidir (denúncia de visitante vai para a equipe, mas não conta aqui; D20) |
 | RN10 | Usuário suspenso não publica nem edita até a data de fim da suspensão |
 | RN11 | O aceite dos Termos guarda a data e a versão (`aceitou_termos_em`, `versao_termos = "1.0"`) |
 
