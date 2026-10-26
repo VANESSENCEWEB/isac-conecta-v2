@@ -46,6 +46,10 @@ function mensagemDoErro(erro) {
     return 'Confira o preço. Se não tiver valor, deixe em branco.'
   }
 
+  if (texto.includes('desligada')) {
+    return 'Esta categoria está desligada no momento. Escolha outra.'
+  }
+
   if (texto.includes('categoria')) {
     return 'Escolha uma categoria.'
   }

@@ -5,8 +5,10 @@ import Botao from '../../components/Botao.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import SeletorFotos from '../../components/SeletorFotos.jsx'
 import { IconeVoltar } from '../../components/Icones.jsx'
+import { useCategoriasLigadas } from '../../hooks/useCategoriasLigadas.js'
 import { enviarFotos, posicoesLivres, removerFoto } from '../../services/fotos.js'
 import { buscarMeuAnuncio, salvarEdicao } from '../../services/meusAnuncios.js'
+import { filtrarLigadas } from '../../utils/categoriasLigadas.js'
 import { acoesDoStatus, errosDaEdicao, formularioDoAnuncio } from '../../utils/meusAnuncios.js'
 import { FOTOS_POR_ANUNCIO, otimizarFoto } from '../../utils/otimizarFoto.js'
 import { CATEGORIAS_DO_ANUNCIO, mascararWhatsapp, precisaDeFoto } from '../../utils/rascunhoAnuncio.js'
@@ -28,6 +30,8 @@ export default function EditarAnuncio() {
   const navigate = useNavigate()
   const [carga, setCarga] = useState({ id: null, anuncio: null, erro: '' })
   const [formulario, setFormulario] = useState(null)
+  // Categorias ligadas (a do anúncio continua na lista mesmo se a equipe desligou).
+  const ligadas = useCategoriasLigadas()
   const [tentou, setTentou] = useState(false)
   const [salvando, setSalvando] = useState(false)
   const [erroServidor, setErroServidor] = useState('')
@@ -218,7 +222,7 @@ export default function EditarAnuncio() {
           <Campo id="categoria" rotulo="Categoria" erro={erroDoCampo(erros, 'categoria')}>
             <select id="categoria" value={formulario.categoria} onChange={(e) => mudar('categoria', e.target.value)}>
               <option value="">Escolha a categoria</option>
-              {CATEGORIAS_DO_ANUNCIO.map((categoria) => (
+              {filtrarLigadas(CATEGORIAS_DO_ANUNCIO, ligadas, anuncio?.categoria).map((categoria) => (
                 <option key={categoria.id} value={categoria.id}>{categoria.nome}</option>
               ))}
             </select>

@@ -1,0 +1,151 @@
+import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+import { estaSuspensa, lerBuscaDeConta } from '../utils/contas.js'
+import { tipoDoErro } from '../utils/erroDoBanco.js'
+
+// =============================================================================
+// SERVIÇO DE USUÁRIOS (Etapa 9c · tela da equipe)
+// Ler: a equipe lê perfis e perfis_privados de todos (o RLS só deixa a equipe ver
+// o telefone e o papel dos outros). Suspender e reativar: funções da migration 011.
+// =============================================================================
+
+const POR_PAGINA = 50
+
+// Mensagens que o banco já escreve em português para a tela.
+const MENSAGENS_DO_BANCO = ['Só a equipe', 'própria conta', 'motivo', 'prazo', 'equipe do ISAC', 'não encontrada']
+
+// Traduz o erro do banco numa frase curta.
+// Recebe o erro.
+// Devolve a frase.
+function mensagemDoErro(erro) {
+  const texto = String(erro?.message || '')
+
+  if (MENSAGENS_DO_BANCO.some((trecho) => texto.includes(trecho))) {
+    return texto
+  }
+
+  if (tipoDoErro(erro) === 'rede') {
+    return 'Sem conexão. Verifique a internet e tente de novo.'
+  }
+
+  return 'Não foi possível concluir agora. Tente de novo.'
+}
+
+// Converte a linha do banco no formato da tela.
+// Recebe a linha (perfis + perfis_privados + contagem de anúncios).
+// Devolve { id, nome, bairro, verificado, desde, telefone, papel, suspensoAte, motivoSuspensao, suspensa, anuncios }.
+function converterConta(linha) {
+  const privado = linha.perfis_privados || {}
+
+  return {
+    id: linha.id,
+    nome: linha.nome || '',
+    bairro: linha.bairro || '',
+    verificado: Boolean(linha.verificado),
+    desde: linha.criado_em,
+    telefone: privado.telefone || '',
+    papel: privado.papel || 'morador',
+    suspensoAte: privado.suspenso_ate || null,
+    motivoSuspensao: privado.motivo_suspensao || '',
+    suspensa: estaSuspensa(privado.suspenso_ate),
+    anuncios: linha.anuncios?.[0]?.count ?? 0,
+  }
+}
+
+// Lista as contas para a equipe, com busca e filtro.
+// Recebe { busca, filtro: "todas" | "suspensas" | "comercio" | "equipe" }.
+// Devolve { contas, erro }.
+export async function listarContas({ busca = '', filtro = 'todas' } = {}) {
+  if (!supabaseEstaConfigurado()) {
+    return { contas: [], erro: 'O app ainda não está ligado ao banco.' }
+  }
+
+  // "!inner" faz o filtro na tabela privada valer para a lista inteira.
+  let consulta = obterSupabase()
+    .from('perfis')
+    .select(`
+      id, nome, bairro, verificado, criado_em,
+      perfis_privados!inner ( telefone, papel, suspenso_ate, motivo_suspensao ),
+      anuncios!anuncios_autor_id_fkey ( count )
+    `)
+    .order('criado_em', { ascending: false })
+    .limit(POR_PAGINA)
+
+  const pesquisa = lerBuscaDeConta(busca)
+
+  if (pesquisa.tipo === 'telefone') {
+    consulta = consulta.like('perfis_privados.telefone', `%${pesquisa.valor}%`)
+  } else if (pesquisa.tipo === 'nome') {
+    consulta = consulta.ilike('nome', `%${pesquisa.valor}%`)
+  }
+
+  if (filtro === 'suspensas') {
+    consulta = consulta.gt('perfis_privados.suspenso_ate', new Date().toISOString())
+  } else if (filtro === 'comercio') {
+    consulta = consulta.eq('perfis_privados.papel', 'comercio')
+  } else if (filtro === 'equipe') {
+    consulta = consulta.eq('perfis_privados.papel', 'moderador')
+  }
+
+  const { data, error } = await consulta
+
+  if (error) {
+    return { contas: [], erro: mensagemDoErro(error) }
+  }
+
+  return { contas: (data || []).map(converterConta), erro: '' }
+}
+
+// Suspende uma conta (RN10).
+// Recebe { perfilId, dias (1 a 365, ou null = sem prazo), motivo }.
+// Devolve { ate, erro }. ate é a data do fim ("infinity" quando é sem prazo).
+export async function suspenderConta({ perfilId, dias, motivo }) {
+  const { data, error } = await obterSupabase().rpc('suspender_conta', {
+    p_perfil_id: perfilId,
+    p_dias: dias,
+    p_motivo: motivo.trim(),
+  })
+
+  if (error) {
+    return { ate: null, erro: mensagemDoErro(error) }
+  }
+
+  return { ate: data, erro: '' }
+}
+
+// Tira a suspensão de uma conta.
+// Recebe o id da conta.
+// Devolve { erro }, vazio quando deu certo.
+export async function reativarConta(perfilId) {
+  const { error } = await obterSupabase().rpc('reativar_conta', { p_perfil_id: perfilId })
+  return { erro: error ? mensagemDoErro(error) : '' }
+}
+
+// A suspensão da própria conta (para avisar no Publicar e no Perfil).
+// Não recebe argumentos.
+// Devolve { suspensa, ate, motivo }. Se não der para ler, devolve suspensa: false
+// (o banco barra de qualquer jeito: este aviso é só para a pessoa entender).
+export async function buscarMinhaSuspensao() {
+  if (!supabaseEstaConfigurado()) {
+    return { suspensa: false, ate: null, motivo: '' }
+  }
+
+  const supabase = obterSupabase()
+  const { data: sessao } = await supabase.auth.getUser()
+  const id = sessao?.user?.id
+
+  if (!id) {
+    return { suspensa: false, ate: null, motivo: '' }
+  }
+
+  const { data } = await supabase
+    .from('perfis_privados')
+    .select('suspenso_ate, motivo_suspensao')
+    .eq('id', id)
+    .maybeSingle()
+
+  return {
+    suspensa: estaSuspensa(data?.suspenso_ate),
+    ate: data?.suspenso_ate || null,
+    motivo: data?.motivo_suspensao || '',
+  }
+}

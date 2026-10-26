@@ -151,7 +151,10 @@
 - [x] Denúncias (D20): botão "Denunciar anúncio" no Detalhe, com motivos da lista (funciona sem conta); função `denunciar_anuncio` contra abuso (uma por conta, limite para visitantes, nada do próprio anúncio)
 - [x] Lista de Denúncias da equipe (`/equipe/denuncias`): anúncios agrupados, motivos e o que as pessoas escreveram; **Manter no ar** ou **Retirar do ar** (com a mensagem pronta do motivo)
 - [x] RN09: 3 denúncias abertas de **contas diferentes** tiram o anúncio do ar sozinho (`migrations/010_denuncias.sql`, com 10 testes)
-- [ ] Usuários (suspender) e Categorias (ligar e desligar)
+- [x] Usuários (`/equipe/usuarios`): buscar por nome ou telefone, filtrar (suspensas, comércio, equipe), avisar pelo WhatsApp do ISAC, suspender com prazo e motivo, reativar (`migrations/011_usuarios_e_categorias.sql`, com 12 testes)
+- [x] A conta suspensa vê o aviso com a data e o motivo no Publicar (RN10)
+- [x] Categorias (`/equipe/categorias`): ligar, desligar e mudar a ordem da vitrine (D21)
+- [ ] Criar categoria nova pela tela (precisa de ícone e cor; por enquanto entra pelo código)
 - [x] Banco dos convites (D15): `migrations/005_convites.sql`, com 25 testes
 - [ ] Convites: Importar o grupo (IA no modo convites), Fila de convites com o botão Convidar (abre o WhatsApp do ISAC), registrar SAIR
 - [ ] Tela `/convite/:codigo`: ver o anúncio, Entrar e publicar, ou Não quero
