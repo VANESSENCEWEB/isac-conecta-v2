@@ -130,10 +130,11 @@
 ## Etapa 8 · Meus anúncios
 **Objetivo:** o morador acompanha e corrige o que publicou.
 
-- [ ] Lista por status, com o `SeloStatus`
-- [ ] Retorno Ajuste e Recusado, com o motivo e a mensagem
-- [ ] Editar (volta para `pendente`), Encerrar e Excluir com confirmação
-- [ ] Perfil: sair e excluir a conta
+- [x] Lista por status, com o `SeloStatus` e filtros (`src/pages/morador/MeusAnuncios.jsx`)
+- [x] Retorno Ajuste e Recusado, com o motivo e a mensagem (`MeuAnuncio.jsx`)
+- [x] Editar (volta para `pendente`), Encerrar e Excluir com confirmação (`EditarAnuncio.jsx`, `services/meusAnuncios.js`, 8 testes em `supabase/testes/meus_anuncios_testes.sql`)
+- [x] Perfil: sair
+- [ ] Perfil: excluir a conta (precisa de uma Edge Function com a chave de servidor, porque o navegador não pode apagar o login)
 
 **Pronto quando:** o ciclo pendente → ajuste → editar → pendente funciona.
 

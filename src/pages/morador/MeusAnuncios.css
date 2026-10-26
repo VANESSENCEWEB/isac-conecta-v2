@@ -1,0 +1,375 @@
+/* =============================================================================
+   MEUS ANÚNCIOS, SEU ANÚNCIO E EDITAR (Etapa 8)
+   Só cores dos tokens. As cores dos status seguem o combinado:
+   pendente azul, ajuste amarelo, ativo verde, recusado vermelho, encerrado cinza.
+   ============================================================================= */
+
+.meus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--espaco-4) 16px 120px;
+}
+
+.meus__cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.meus__cabeca h1,
+.meu__cabeca h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: var(--cor-texto-principal);
+}
+
+.meus__novo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cor-texto-link);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.meus__filtros {
+  display: flex;
+  gap: var(--espaco-2);
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.meus__filtro {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.meus__filtro--ativo {
+  border-color: var(--cor-acao-principal);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.meus__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meus__item {
+  display: flex;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-left-width: 5px;
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  text-decoration: none;
+}
+
+.meus__item:hover {
+  border-color: var(--cor-acao-principal);
+}
+
+.meus__item--pendente { border-left-color: var(--cor-status-pendente-texto); }
+.meus__item--ajuste { border-left-color: var(--cor-status-ajuste-texto); }
+.meus__item--ativo { border-left-color: var(--cor-status-ativo-texto); }
+.meus__item--recusado { border-left-color: var(--cor-status-recusado-texto); }
+.meus__item--encerrado { border-left-color: var(--cor-status-encerrado-texto); }
+
+.meus__foto {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--raio-medio);
+  object-fit: cover;
+  background: var(--cor-fundo-pagina);
+}
+
+.meus__foto--produtos { background: var(--cor-categoria-produtos); }
+.meus__foto--servicos { background: var(--cor-categoria-servicos); }
+.meus__foto--imoveis { background: var(--cor-categoria-imoveis-clara); }
+.meus__foto--vagas { background: var(--cor-categoria-vagas); }
+.meus__foto--eventos { background: var(--cor-categoria-eventos); }
+.meus__foto--comunitario { background: var(--cor-categoria-comunitario); }
+
+.meus__info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.meus__titulo {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.meus__linha {
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+.meus__retorno {
+  color: var(--cor-texto-principal);
+  font-size: 0.875rem;
+}
+
+.meus__vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-6) var(--espaco-4);
+  border: 1.5px dashed var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  text-align: center;
+}
+
+.meus__vazio h2,
+.meus__vazio p {
+  margin: 0;
+}
+
+.meus__vazio p {
+  color: var(--cor-texto-secundario);
+}
+
+/* --- Seu anúncio ----------------------------------------------------------- */
+.meu__voltar {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--cor-texto-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.meu__voltar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.meu__cabeca {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+}
+
+.meu__cabeca p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.meu__retorno {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-card);
+  border: 1.5px solid;
+}
+
+.meu__retorno--ajuste {
+  border-color: var(--cor-status-ajuste-texto);
+  background: var(--cor-status-ajuste-fundo);
+}
+
+.meu__retorno--recusado {
+  border-color: var(--cor-status-recusado-texto);
+  background: var(--cor-status-recusado-fundo);
+}
+
+.meu__retorno h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.125rem;
+}
+
+.meu__retorno p,
+.meu__retorno blockquote {
+  margin: 0;
+}
+
+.meu__retorno blockquote {
+  padding-left: var(--espaco-3);
+  border-left: 3px solid currentcolor;
+  font-style: italic;
+}
+
+.meu__assinatura {
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+}
+
+.meu__resumo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.meu__resumo img {
+  width: 100%;
+  max-height: 240px;
+  border-radius: var(--raio-medio);
+  object-fit: cover;
+}
+
+.meu__resumo dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.meu__resumo dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.meu__resumo dt {
+  color: var(--cor-texto-secundario);
+}
+
+.meu__resumo dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.meu__resumo p {
+  margin: 0;
+}
+
+.meu__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.meu__acoes > * {
+  flex: 1 1 150px;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+
+.meu__confirmacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 2px solid var(--cor-status-recusado-texto);
+  border-radius: var(--raio-card);
+  background: var(--cor-status-recusado-fundo);
+}
+
+.meu__confirmacao h2,
+.meu__confirmacao p {
+  margin: 0;
+}
+
+/* --- Editar ---------------------------------------------------------------- */
+.meu__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.meu__formulario .campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.meu__formulario label {
+  font-weight: 600;
+}
+
+.meu__formulario input,
+.meu__formulario select,
+.meu__formulario textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font: inherit;
+}
+
+.meu__formulario .campo--invalido input,
+.meu__formulario .campo--invalido select {
+  border-color: var(--cor-status-recusado-texto);
+}
+
+.meu__formulario .campo__ajuda {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+}
+
+.meu__formulario .campo__erro {
+  margin: 0;
+  color: var(--cor-status-recusado-texto);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.meu__whatsapp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-pagina);
+}
+
+.meu__whatsapp span {
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+}
+
+.meus__filtro:focus-visible,
+.meus__item:focus-visible,
+.meus__novo:focus-visible,
+.meu__voltar:focus-visible,
+.meu__confirmacao h2:focus-visible,
+.meu__formulario input:focus-visible,
+.meu__formulario select:focus-visible,
+.meu__formulario textarea:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
