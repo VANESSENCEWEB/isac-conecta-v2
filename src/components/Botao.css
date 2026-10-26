@@ -91,6 +91,26 @@
   transform: scale(0.98);
 }
 
+/* Cancelar: branco, contorno cinza e texto escuro. Neutro, para não competir com a ação. */
+.botao--cancelar {
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  border: 2px solid var(--cor-desabilitado-borda);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .botao--cancelar:hover:not(:disabled) {
+    background: var(--cor-fundo-pagina);
+  }
+}
+
+.botao--cancelar.botao--pressionado,
+.botao--cancelar:active:not(:disabled) {
+  background: var(--cor-borda-padrao);
+  transform: scale(0.98);
+}
+
 .botao--link {
   width: auto;
   min-height: 44px;

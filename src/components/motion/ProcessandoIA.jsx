@@ -456,7 +456,7 @@ export default function ProcessandoIA({
           {fase === 'pronto' && totalAnuncios === 0 ? (
             <Botao tipo="primario" onClick={() => onCancelar?.()}>Voltar e tentar de novo</Botao>
           ) : (
-            <Botao tipo="secundario" onClick={() => onCancelar?.()}>Cancelar</Botao>
+            <Botao tipo="cancelar" onClick={() => onCancelar?.()}>Cancelar</Botao>
           )}
 
           {fase === 'pronto' ? (

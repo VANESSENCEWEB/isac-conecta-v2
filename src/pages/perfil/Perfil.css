@@ -256,10 +256,10 @@
   font-size: 0.875rem;
 }
 
-.perfil-numero--ativo { border-top-color: var(--cor-status-ativo-texto); }
-.perfil-numero--pendente { border-top-color: var(--cor-status-pendente-texto); }
-.perfil-numero--ajuste { border-top-color: var(--cor-status-ajuste-texto); }
-.perfil-numero--recusado { border-top-color: var(--cor-status-recusado-texto); }
+.perfil-numero--ativo { border-top-color: var(--cor-selo-ativo-faixa); }
+.perfil-numero--pendente { border-top-color: var(--cor-selo-pendente-faixa); }
+.perfil-numero--ajuste { border-top-color: var(--cor-selo-ajuste-faixa); }
+.perfil-numero--recusado { border-top-color: var(--cor-selo-recusado-faixa); }
 
 /* --- Blocos ---------------------------------------------------------------- */
 .perfil-bloco,

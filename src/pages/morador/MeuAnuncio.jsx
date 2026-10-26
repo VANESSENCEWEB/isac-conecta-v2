@@ -160,7 +160,7 @@ export default function MeuAnuncio() {
         {anuncio ? <ConteudoMeuAnuncio anuncio={anuncio} onPedir={setConfirmando} confirmando={confirmando} /> : null}
 
         {anuncio && confirmando ? (
-          <section className="meu__confirmacao" aria-labelledby="titulo-confirmacao">
+          <section className={`meu__confirmacao meu__confirmacao--${confirmando}`} aria-labelledby="titulo-confirmacao">
             <h2 id="titulo-confirmacao" tabIndex={-1} ref={confirmacaoRef}>{CONFIRMACOES[confirmando].titulo}</h2>
             <p>{CONFIRMACOES[confirmando].texto}</p>
             {erroAcao ? (
@@ -169,8 +169,9 @@ export default function MeuAnuncio() {
               </Alerta>
             ) : null}
             <div className="meu__acoes">
-              <Botao tipo="secundario" onClick={() => setConfirmando('')} desabilitado={agindo}>Cancelar</Botao>
-              <Botao tipo="perigo" onClick={confirmar} desabilitado={agindo}>
+              <Botao tipo="cancelar" onClick={() => setConfirmando('')} desabilitado={agindo}>Cancelar</Botao>
+              {/* Encerrar é terracota; Excluir é vermelho, porque apaga de vez. */}
+              <Botao tipo={confirmando === 'excluir' ? 'perigo' : 'destaque'} onClick={confirmar} desabilitado={agindo}>
                 {agindo ? 'Aguarde…' : CONFIRMACOES[confirmando].botao}
               </Botao>
             </div>

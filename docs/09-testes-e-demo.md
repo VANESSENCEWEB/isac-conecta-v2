@@ -21,7 +21,7 @@ Rode em um celular de verdade (ou no DevTools, em 390 px). Marque o resultado.
 | M1 | Cadastrar sem marcar os Termos | O botão fica desabilitado | |
 | M2 | Cadastrar certo e depois sair e entrar | Funciona | |
 | M3 | Colar 3 mensagens (1 é pergunta) | A IA monta 2 cards | |
-| M4 | Editar um card na Revisão e enviar | Aparece como Pendente (azul) em Meus anúncios | |
+| M4 | Editar um card na Revisão e enviar | Aparece como Pendente (amarelo) em Meus anúncios | |
 | M5 | Pelo moderador, pedir ajuste | O morador vê Ajuste (amarelo), com o motivo e a mensagem | |
 | M6 | Editar e reenviar | Volta para Pendente | |
 | M7 | Encerrar um anúncio | Fica cinza e some da Vitrine | |
