@@ -11,6 +11,10 @@ export const EXPLICACOES = {
     titulo: 'O site não está ligado ao banco',
     texto: 'Faltam as variáveis VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY. No Vercel: Settings → Environment Variables. Depois, faça um Redeploy.',
   },
+  url: {
+    titulo: 'O endereço do Supabase está errado',
+    texto: 'A VITE_SUPABASE_URL tem que ser só https://xxxx.supabase.co, sem /rest/v1 e sem barra no fim. Corrija no Vercel e faça um Redeploy.',
+  },
   chave: {
     titulo: 'A chave do Supabase não foi aceita',
     texto: 'Confira se a VITE_SUPABASE_ANON_KEY é a chave anon (ou publishable) do mesmo projeto da URL. Depois de corrigir no Vercel, faça um Redeploy.',
@@ -46,6 +50,10 @@ export function tipoDoErro(erro) {
 
   if (texto.includes('não está configurado') || texto.includes('nao esta configurado')) {
     return 'configuracao'
+  }
+
+  if (codigo === 'PGRST125' || texto.includes('invalid path')) {
+    return 'url'
   }
 
   if (texto.includes('invalid api key') || texto.includes('no api key') || texto.includes('jwt') || codigo === 'PGRST301') {
