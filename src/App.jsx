@@ -12,6 +12,9 @@ import Regras from './pages/Regras.jsx'
 import Publicar from './pages/Publicar.jsx'
 import TelaEtapa from './pages/TelaEtapa.jsx'
 import Vitrine from './pages/Vitrine.jsx'
+import AnaliseAnuncio from './pages/equipe/AnaliseAnuncio.jsx'
+import EntrarEquipe from './pages/equipe/EntrarEquipe.jsx'
+import FilaModeracao from './pages/equipe/FilaModeracao.jsx'
 
 const QUEM_ANUNCIA = ['morador', 'comercio']
 
@@ -48,13 +51,7 @@ export default function App() {
             />
             <Route
               path="/equipe/entrar"
-              element={
-                <TelaEtapa
-                  titulo="Entrar da equipe"
-                  etapa="9"
-                  texto="O login da equipe do ISAC entra na etapa 9. Qualquer pessoa pode abrir esta página."
-                />
-              }
+              element={<EntrarEquipe />}
             />
             <Route
               path="/publicar"
@@ -160,12 +157,7 @@ export default function App() {
               path="/equipe/fila"
               element={
                 <RotaProtegida papeis={['moderador']}>
-                  <TelaEtapa
-                    titulo="Fila"
-                    etapa="9"
-                    texto="A fila de moderação entra na etapa 9."
-                    links={[{ rotulo: 'Abrir um anúncio da fila', para: '/equipe/anuncio/1' }]}
-                  />
+                  <FilaModeracao />
                 </RotaProtegida>
               }
             />
@@ -173,12 +165,7 @@ export default function App() {
               path="/equipe/anuncio/:id"
               element={
                 <RotaProtegida papeis={['moderador']}>
-                  <TelaEtapa
-                    titulo="Análise"
-                    etapa="9"
-                    texto="A análise de um anúncio entra na etapa 9."
-                    links={[{ rotulo: 'Voltar para a Fila', para: '/equipe/fila' }]}
-                  />
+                  <AnaliseAnuncio />
                 </RotaProtegida>
               }
             />

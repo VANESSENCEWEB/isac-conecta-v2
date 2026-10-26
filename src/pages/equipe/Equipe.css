@@ -1,0 +1,423 @@
+/* =============================================================================
+   TELAS DA EQUIPE ISAC (Fila e Análise)
+   Só cores dos tokens. Pensado primeiro para o celular; a partir de 900 px,
+   o texto original e o card ficam lado a lado.
+   ============================================================================= */
+
+.equipe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--espaco-4) 16px 120px;
+}
+
+.equipe__cabeca {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+}
+
+.equipe__cabeca h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  line-height: 1.15;
+  color: var(--cor-texto-principal);
+}
+
+.equipe__cabeca p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.equipe__olho {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.equipe__vazio {
+  padding: var(--espaco-6) var(--espaco-4);
+  border: 1.5px dashed var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  text-align: center;
+}
+
+.equipe__vazio h2 {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-titulo);
+}
+
+.equipe__vazio p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+/* --- Fila ------------------------------------------------------------------ */
+.fila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-left: 5px solid var(--cor-status-pendente-texto);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  text-decoration: none;
+}
+
+.fila__item:hover {
+  border-color: var(--cor-acao-principal);
+}
+
+.fila__item:focus-visible,
+.analise__voltar:focus-visible,
+.folha h2:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.fila__item--alerta {
+  border-left-color: var(--cor-status-recusado-texto);
+}
+
+.fila__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.fila__tempo {
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+}
+
+.fila__titulo {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.fila__linha {
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+.fila__selo {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: var(--raio-pilula);
+  color: var(--cor-texto-inverso);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+}
+
+.fila__selo--produtos { background: var(--cor-categoria-produtos); }
+.fila__selo--servicos { background: var(--cor-categoria-servicos); }
+.fila__selo--imoveis {
+  background: var(--cor-categoria-imoveis-clara);
+  color: var(--cor-texto-principal);
+}
+.fila__selo--vagas { background: var(--cor-categoria-vagas); }
+.fila__selo--eventos { background: var(--cor-categoria-eventos); }
+.fila__selo--comunitario { background: var(--cor-categoria-comunitario); }
+
+.fila__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--raio-pequeno);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.fila__aviso svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.fila__aviso--golpe {
+  background: var(--cor-status-recusado-fundo);
+  color: var(--cor-status-recusado-texto);
+}
+
+.fila__aviso--repetido {
+  background: var(--cor-agrupado-fundo);
+  color: var(--cor-agrupado-texto);
+}
+
+/* --- Análise --------------------------------------------------------------- */
+.analise__voltar {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--cor-texto-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.analise__voltar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.analise__lado-a-lado {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 900px) {
+  .analise__lado-a-lado {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.analise__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.analise__rotulo {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.analise__original {
+  margin: 0;
+  padding: var(--espaco-4);
+  border-left: 4px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.analise__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.analise__card h3 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+}
+
+.analise__foto {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: var(--raio-medio);
+}
+
+.analise__preco {
+  margin: 0;
+  color: var(--cor-acao-principal);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.analise__dados {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.analise__dados div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  font-size: 0.875rem;
+}
+
+.analise__dados dt {
+  color: var(--cor-texto-secundario);
+}
+
+.analise__dados dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.analise__descricao {
+  margin: 0;
+  color: var(--cor-texto-principal);
+}
+
+.analise__decisoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.analise__decisoes .botao {
+  flex: 1 1 160px;
+}
+
+.analise__historico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.analise__historico q {
+  display: block;
+  margin-top: 2px;
+  color: var(--cor-texto-secundario);
+}
+
+/* --- Folha da decisão ------------------------------------------------------ */
+.folha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 2px solid var(--cor-acao-principal);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.folha--ajuste {
+  border-color: var(--cor-status-ajuste-texto);
+  background: var(--cor-status-ajuste-fundo);
+}
+
+.folha--recusar {
+  border-color: var(--cor-status-recusado-texto);
+  background: var(--cor-status-recusado-fundo);
+}
+
+.folha h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+}
+
+.folha p {
+  margin: 0;
+}
+
+.folha__motivos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.folha__motivos legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.folha__motivo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-superficie);
+  cursor: pointer;
+}
+
+.folha__motivo--marcado {
+  border-color: var(--cor-acao-principal);
+  font-weight: 600;
+}
+
+.folha__motivo input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--cor-acao-principal);
+}
+
+.folha .campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.folha .campo label {
+  font-weight: 600;
+}
+
+.folha textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  resize: vertical;
+}
+
+.folha textarea:focus-visible,
+.folha__motivo input:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.folha .campo__ajuda {
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+}
+
+.folha__erro {
+  color: var(--cor-status-recusado-texto);
+  font-weight: 600;
+}
+
+.folha__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.folha__acoes .botao {
+  flex: 1 1 140px;
+}

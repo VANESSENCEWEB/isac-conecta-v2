@@ -130,7 +130,13 @@ export function textoInicialDoPreco(item) {
 // Recebe só dígitos.
 // Devolve "(81) 9 ••••-1001", ou vazio se o número for curto demais.
 export function mascararWhatsapp(digitos) {
-  const numero = String(digitos || '').replace(/\D/g, '')
+  let numero = String(digitos || '').replace(/\D/g, '')
+
+  // O banco guarda com o 55 do Brasil na frente ("5581999990000"). Na tela, o 55 sai,
+  // senão ele seria lido como DDD.
+  if ((numero.length === 12 || numero.length === 13) && numero.startsWith('55')) {
+    numero = numero.slice(2)
+  }
 
   if (numero.length < 8) {
     return ''
