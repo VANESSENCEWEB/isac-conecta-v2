@@ -59,14 +59,15 @@ Checklist completo: [docs/07-seguranca-e-lgpd.md](docs/07-seguranca-e-lgpd.md).
 
 - **Todo anúncio passa pela moderação** antes de aparecer na vitrine (status `pendente`).
 - A responsabilidade pelo anúncio é de **quem publica**, não do ISAC. Esse aviso aparece no Cadastro, no Publicar e no Detalhe.
-- Cores dos status:
-  - Pendente: **azul**
-  - Ajuste: **amarelo**
-  - Ativo: **verde**
+- Cores dos status, em cor forte, como um semáforo (D18, tokens `--cor-selo-*`):
+  - Ativo (no ar): **azul**
+  - Pendente (aguardando análise): **amarelo**
+  - Ajuste pedido: **vermelho claro**
   - Recusado: **vermelho**
   - Encerrado: **cinza**
 - Botões:
-  - "Cancelar" e os secundários sempre têm contorno.
-  - Ações destrutivas usam vermelho.
+  - "Cancelar" é sempre branco com contorno cinza (`tipo="cancelar"`).
+  - A ação principal das folhas e confirmações é terracota (`tipo="destaque"`).
+  - Ações que barram ou apagam (Recusar, Excluir) usam vermelho.
   - Botões desabilitados ficam cinza com contorno.
 - O pagamento do destaque é **simulado**, sem cobrança real nesta versão, e mostra o selo "Ambiente de teste".

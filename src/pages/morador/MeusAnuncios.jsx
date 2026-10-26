@@ -87,7 +87,7 @@ export default function MeusAnuncios() {
         </header>
 
         {contagem.ajuste > 0 ? (
-          <Alerta tipo="atencao" titulo="A equipe pediu ajuste">
+          <Alerta tipo="erro" titulo="A equipe pediu ajuste">
             {contagem.ajuste === 1
               ? '1 anúncio precisa de uma correção para ir ao ar.'
               : `${contagem.ajuste} anúncios precisam de uma correção para ir ao ar.`}

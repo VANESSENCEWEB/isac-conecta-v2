@@ -19,7 +19,7 @@ function IconeSeta() {
 }
 
 // Monta a classe CSS a partir do tipo e do estado.
-// Recebe o tipo (primario, destaque, secundario, link, perigo, perigo-contorno),
+// Recebe o tipo (primario, destaque, secundario, cancelar, link, perigo, perigo-contorno),
 // se está desabilitado e se a amostra deve parecer pressionada.
 // Devolve a string de classes.
 function classesDoBotao(tipo, desabilitado, pressionado) {

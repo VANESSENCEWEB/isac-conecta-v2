@@ -28,7 +28,7 @@ Copie para `src/styles/tokens.css`:
   --cor-texto-link: #C93F27;           /* links e o coração de favoritar */
 
   /* Status (fundo claro + texto escuro da mesma cor) */
-  /* pendente = azul | ajuste = amarelo | ativo = verde | recusado = vermelho | encerrado = cinza */
+  /* D18 (semáforo): ativo = azul | pendente = amarelo | ajuste = vermelho claro | recusado = vermelho | encerrado = cinza */
   /* Copie os valores exatos da coleção "ISAC · Tokens" no Figma (cor/status/...) */
 
   /* Fontes */

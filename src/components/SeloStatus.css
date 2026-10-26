@@ -21,31 +21,31 @@
 }
 
 .selo-status--pendente {
-  background: var(--cor-status-pendente-fundo);
-  color: var(--cor-status-pendente-texto);
-  border-color: var(--cor-status-pendente-texto);
+  background: var(--cor-selo-pendente-fundo);
+  color: var(--cor-selo-pendente-texto);
+  border-color: var(--cor-selo-pendente-faixa);
 }
 
 .selo-status--ajuste {
-  background: var(--cor-status-ajuste-fundo);
-  color: var(--cor-status-ajuste-texto);
-  border-color: var(--cor-status-ajuste-texto);
+  background: var(--cor-selo-ajuste-fundo);
+  color: var(--cor-selo-ajuste-texto);
+  border-color: var(--cor-selo-ajuste-faixa);
 }
 
 .selo-status--ativo {
-  background: var(--cor-status-ativo-fundo);
-  color: var(--cor-status-ativo-texto);
-  border-color: var(--cor-status-ativo-texto);
+  background: var(--cor-selo-ativo-fundo);
+  color: var(--cor-selo-ativo-texto);
+  border-color: var(--cor-selo-ativo-faixa);
 }
 
 .selo-status--recusado {
-  background: var(--cor-status-recusado-fundo);
-  color: var(--cor-status-recusado-texto);
-  border-color: var(--cor-status-recusado-texto);
+  background: var(--cor-selo-recusado-fundo);
+  color: var(--cor-selo-recusado-texto);
+  border-color: var(--cor-selo-recusado-faixa);
 }
 
 .selo-status--encerrado {
-  background: var(--cor-status-encerrado-fundo);
-  color: var(--cor-status-encerrado-texto);
-  border-color: var(--cor-status-encerrado-texto);
+  background: var(--cor-selo-encerrado-fundo);
+  color: var(--cor-selo-encerrado-texto);
+  border-color: var(--cor-selo-encerrado-faixa);
 }

@@ -31,6 +31,31 @@
   --cor-status-encerrado-fundo: #ecebe6;
   --cor-status-encerrado-texto: #5b6b63;
 
+  /* Semáforo dos status do anúncio (D18), em cor forte para ler de longe:
+     🔵 azul = aprovado / no ar · 🟡 amarelo = aguardando análise ·
+     🔴 vermelho = ajuste pedido ou recusado · ⚪ cinza = encerrado.
+     "fundo" e "texto" são do selo; "faixa" é a cor das bordas e listras;
+     "claro" é o fundo de quadros grandes (folhas, recados). Contraste AA conferido. */
+  --cor-selo-ativo-fundo: #1e5fbf;
+  --cor-selo-ativo-texto: #ffffff;
+  --cor-selo-ativo-faixa: #1e5fbf;
+  --cor-selo-ativo-claro: #e6effb;
+  --cor-selo-pendente-fundo: #f5c518;
+  --cor-selo-pendente-texto: #2b2100;
+  --cor-selo-pendente-faixa: #d9a800;
+  --cor-selo-pendente-claro: #fff5cc;
+  --cor-selo-ajuste-fundo: #fde2dd;
+  --cor-selo-ajuste-texto: #9b2414;
+  --cor-selo-ajuste-faixa: #c0392b;
+  --cor-selo-ajuste-claro: #fdebe7;
+  --cor-selo-recusado-fundo: #b42318;
+  --cor-selo-recusado-texto: #ffffff;
+  --cor-selo-recusado-faixa: #b42318;
+  --cor-selo-recusado-claro: #fbe6e1;
+  --cor-selo-encerrado-fundo: #e4e4e0;
+  --cor-selo-encerrado-texto: #3f4441;
+  --cor-selo-encerrado-faixa: #8a918e;
+
   /* Botão desabilitado */
   --cor-desabilitado-fundo: #e5e5e0;
   --cor-desabilitado-borda: #9ca3a0;

@@ -91,11 +91,11 @@
   border-color: var(--cor-acao-principal);
 }
 
-.meus__item--pendente { border-left-color: var(--cor-status-pendente-texto); }
-.meus__item--ajuste { border-left-color: var(--cor-status-ajuste-texto); }
-.meus__item--ativo { border-left-color: var(--cor-status-ativo-texto); }
-.meus__item--recusado { border-left-color: var(--cor-status-recusado-texto); }
-.meus__item--encerrado { border-left-color: var(--cor-status-encerrado-texto); }
+.meus__item--pendente { border-left-color: var(--cor-selo-pendente-faixa); }
+.meus__item--ajuste { border-left-color: var(--cor-selo-ajuste-faixa); }
+.meus__item--ativo { border-left-color: var(--cor-selo-ativo-faixa); }
+.meus__item--recusado { border-left-color: var(--cor-selo-recusado-faixa); }
+.meus__item--encerrado { border-left-color: var(--cor-selo-encerrado-faixa); }
 
 .meus__foto {
   display: grid;
@@ -198,13 +198,13 @@
 }
 
 .meu__retorno--ajuste {
-  border-color: var(--cor-status-ajuste-texto);
-  background: var(--cor-status-ajuste-fundo);
+  border-color: var(--cor-selo-ajuste-faixa);
+  background: var(--cor-selo-ajuste-claro);
 }
 
 .meu__retorno--recusado {
-  border-color: var(--cor-status-recusado-texto);
-  background: var(--cor-status-recusado-fundo);
+  border-color: var(--cor-selo-recusado-faixa);
+  background: var(--cor-selo-recusado-claro);
 }
 
 .meu__retorno h2 {
@@ -398,4 +398,10 @@
   flex: 1 1 160px;
   justify-content: center;
   text-decoration: none;
+}
+
+/* Encerrar não apaga nada: a confirmação fica neutra. Excluir continua vermelha. */
+.meu__confirmacao--encerrar {
+  border-color: var(--cor-borda-padrao);
+  background: var(--cor-fundo-superficie);
 }

@@ -74,7 +74,7 @@
   gap: 6px;
   padding: var(--espaco-4);
   border: 1.5px solid var(--cor-borda-padrao);
-  border-left: 5px solid var(--cor-status-pendente-texto);
+  border-left: 5px solid var(--cor-selo-pendente-faixa);
   border-radius: var(--raio-card);
   background: var(--cor-fundo-superficie);
   color: var(--cor-texto-principal);
@@ -319,13 +319,13 @@
 }
 
 .folha--ajuste {
-  border-color: var(--cor-status-ajuste-texto);
-  background: var(--cor-status-ajuste-fundo);
+  border-color: var(--cor-selo-ajuste-faixa);
+  background: var(--cor-selo-ajuste-claro);
 }
 
 .folha--recusar {
-  border-color: var(--cor-status-recusado-texto);
-  background: var(--cor-status-recusado-fundo);
+  border-color: var(--cor-selo-recusado-faixa);
+  background: var(--cor-selo-recusado-claro);
 }
 
 .folha h2 {

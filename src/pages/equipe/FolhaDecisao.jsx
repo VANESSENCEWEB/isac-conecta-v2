@@ -3,8 +3,9 @@ import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
 import { erroDaDecisao, LIMITE_MENSAGEM, modeloDoMotivo, MOTIVOS, TEXTOS_DA_ACAO } from '../../utils/decisaoModeracao.js'
 
-// Tipo do botão de confirmar em cada ação: aprovar é verde, recusar é vermelho.
-const BOTAO_DA_ACAO = { aprovar: 'primario', ajuste: 'destaque', recusar: 'perigo' }
+// Tipo do botão de confirmar em cada ação: a ação é terracota; recusar é vermelho,
+// porque barra o anúncio. O Cancelar é sempre branco (tipo "cancelar").
+const BOTAO_DA_ACAO = { aprovar: 'destaque', ajuste: 'destaque', recusar: 'perigo' }
 
 // Folha "Motivo da decisão" (RF33).
 // Aprovar só confirma. Pedir ajuste e Recusar pedem o motivo da lista e uma mensagem,
@@ -110,7 +111,7 @@ export default function FolhaDecisao({ acao, enviando, erroServidor, onConfirmar
       ) : null}
 
       <div className="folha__acoes">
-        <Botao tipo="secundario" onClick={onCancelar} desabilitado={enviando}>Cancelar</Botao>
+        <Botao tipo="cancelar" onClick={onCancelar} desabilitado={enviando}>Cancelar</Botao>
         <Botao tipo={BOTAO_DA_ACAO[acao]} type="submit" desabilitado={enviando}>
           {enviando ? 'Salvando…' : textos.botao}
         </Botao>
