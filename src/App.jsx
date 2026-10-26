@@ -15,6 +15,9 @@ import Vitrine from './pages/Vitrine.jsx'
 import AnaliseAnuncio from './pages/equipe/AnaliseAnuncio.jsx'
 import EntrarEquipe from './pages/equipe/EntrarEquipe.jsx'
 import FilaModeracao from './pages/equipe/FilaModeracao.jsx'
+import EditarAnuncio from './pages/morador/EditarAnuncio.jsx'
+import MeuAnuncio from './pages/morador/MeuAnuncio.jsx'
+import MeusAnuncios from './pages/morador/MeusAnuncios.jsx'
 
 const QUEM_ANUNCIA = ['morador', 'comercio']
 
@@ -65,15 +68,7 @@ export default function App() {
               path="/meus-anuncios"
               element={
                 <RotaProtegida papeis={QUEM_ANUNCIA}>
-                  <TelaEtapa
-                    titulo="Meus anúncios"
-                    etapa="8"
-                    texto="A lista dos seus anúncios, com os status, entra na etapa 8."
-                    links={[
-                      { rotulo: 'Abrir um anúncio de exemplo', para: '/meus-anuncios/1' },
-                      { rotulo: 'Editar um anúncio de exemplo', para: '/meus-anuncios/1/editar' },
-                    ]}
-                  />
+                  <MeusAnuncios />
                 </RotaProtegida>
               }
             />
@@ -81,12 +76,7 @@ export default function App() {
               path="/meus-anuncios/:id"
               element={
                 <RotaProtegida papeis={QUEM_ANUNCIA}>
-                  <TelaEtapa
-                    titulo="Seu anúncio"
-                    etapa="8"
-                    texto="O detalhe de um anúncio seu entra na etapa 8."
-                    links={[{ rotulo: 'Voltar para Meus anúncios', para: '/meus-anuncios' }]}
-                  />
+                  <MeuAnuncio />
                 </RotaProtegida>
               }
             />
@@ -94,12 +84,7 @@ export default function App() {
               path="/meus-anuncios/:id/editar"
               element={
                 <RotaProtegida papeis={QUEM_ANUNCIA}>
-                  <TelaEtapa
-                    titulo="Editar anúncio"
-                    etapa="8"
-                    texto="A edição, que volta o anúncio para pendente, entra na etapa 8."
-                    links={[{ rotulo: 'Voltar para Meus anúncios', para: '/meus-anuncios' }]}
-                  />
+                  <EditarAnuncio />
                 </RotaProtegida>
               }
             />
