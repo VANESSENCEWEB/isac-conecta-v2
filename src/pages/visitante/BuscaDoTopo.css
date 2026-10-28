@@ -1,44 +1,53 @@
 /* =============================================================================
-   BUSCA DO TOPO (página inicial)
-   Celular: os dois campos empilhados num cartão branco e o botão embaixo.
-   Computador: tudo numa pílula só (campo · bairro · botão). Só cores dos tokens.
+   BUSCA DO TOPO (página inicial), como no mockup
+   Uma pílula branca (campo · bairro) e, embaixo, o botão terracota e o link.
+   No celular pequeno a pílula vira um cartão, com o bairro embaixo do campo.
+   Só cores dos tokens.
    ============================================================================= */
 
 .busca-topo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  border: 1px solid var(--cor-borda-padrao);
-  border-radius: 24px;
-  background: var(--cor-fundo-superficie);
-  box-shadow: 0 18px 36px -20px rgb(15 77 58 / 35%);
+  gap: 20px;
+  container-type: inline-size;
 }
 
-.busca-topo__campos {
+/* --- A pílula -------------------------------------------------------------- */
+.busca-topo__pilula {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  min-height: 60px;
+  padding: 4px 8px 4px 18px;
+  border: 2px solid color-mix(in oklch, var(--cor-borda-padrao) 70%, var(--cor-categoria-imoveis-clara));
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.busca-topo__campo {
+.busca-topo__pilula:focus-within {
+  border-color: var(--cor-acao-principal);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--cor-acao-principal) 14%, transparent);
+}
+
+.busca-topo__campo,
+.busca-topo__bairro {
   position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 0 14px;
-  border-radius: 16px;
+  min-width: 0;
 }
 
-/* Um fio separa os dois campos. */
-.busca-topo__campo--bairro {
-  border-top: 1px solid var(--cor-borda-padrao);
-  border-radius: 0 0 16px 16px;
+.busca-topo__campo {
+  flex: 1;
 }
 
-.busca-topo__campo:focus-within {
-  outline: 2px solid var(--cor-acao-principal);
-  outline-offset: -2px;
+/* Um fio separa o campo do bairro. */
+.busca-topo__bairro {
+  flex: 0 0 auto;
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--cor-borda-padrao);
 }
 
 /* O nome do campo fica para o leitor de tela; na tela, o placeholder explica. */
@@ -64,22 +73,32 @@
 }
 
 .busca-topo__icone--pino {
+  width: 18px;
+  height: 18px;
   color: var(--cor-acao-publicar);
 }
 
 .busca-topo input,
 .busca-topo select {
-  flex: 1;
   min-width: 0;
-  min-height: 44px;
+  min-height: 48px;
   border: 0;
   background: transparent;
   color: var(--cor-texto-principal);
   font: inherit;
+}
+
+.busca-topo input {
+  flex: 1;
   font-size: 1rem;
 }
 
+/* O bairro em verde e forte, como no mockup. */
 .busca-topo select {
+  max-width: 190px;
+  color: var(--cor-acao-principal);
+  font-size: 0.9375rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -92,77 +111,103 @@
   color: var(--cor-texto-secundario);
 }
 
+/* --- Botão e link ---------------------------------------------------------- */
+.busca-topo__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
 .busca-topo__botao {
-  min-height: 52px;
-  padding: 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 28px;
   border: 0;
   border-radius: var(--raio-pilula);
-  background: var(--cor-acao-principal);
-  color: var(--cor-texto-inverso);
+  background: var(--cor-acao-publicar);
+  color: var(--cor-texto-sobre-publicar);
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 800;
-  white-space: nowrap;
+  box-shadow: 0 14px 28px -12px rgb(180 83 47 / 60%);
   cursor: pointer;
-  transition: background-color 0.18s ease, transform 0.18s ease;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.busca-topo__botao span {
+  transition: transform 0.18s ease;
 }
 
 .busca-topo__botao:hover {
-  background: var(--cor-acao-principal-pressionado);
-  transform: translateY(-1px);
+  background: var(--cor-acao-publicar-pressionado);
+  box-shadow: 0 18px 32px -12px rgb(180 83 47 / 70%);
+  transform: translateY(-2px);
 }
 
-.busca-topo__botao:focus-visible {
-  outline: 3px solid var(--cor-acao-publicar);
+.busca-topo__botao:hover span {
+  transform: translateX(3px);
+}
+
+.busca-topo__anunciar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cor-acao-publicar);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.busca-topo__botao:focus-visible,
+.busca-topo__anunciar:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
   outline-offset: 3px;
 }
 
-/* A arrumação depende da largura que a busca TEM (não da tela): é uma "container query".
-   Assim ela se ajeita sozinha na coluna do topo, no celular e no computador. */
-.busca-topo-caixa {
-  container-type: inline-size;
-}
-
-/* Com espaço médio: os dois campos lado a lado, o botão embaixo, largo. */
-@container (min-width: 460px) {
-  .busca-topo__campos {
-    flex-direction: row;
+/* Celular pequeno: a pílula vira um cartão e o bairro desce para a segunda linha.
+   É uma "container query": depende da largura da busca, não da tela. */
+@container (max-width: 420px) {
+  .busca-topo__pilula {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 4px 16px;
+    border-radius: 24px;
   }
 
-  .busca-topo__campo {
-    flex: 1.3;
-    min-width: 0;
+  .busca-topo__bairro {
+    margin-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--cor-borda-padrao);
+    border-left: 0;
   }
 
-  .busca-topo__campo--bairro {
+  .busca-topo select {
     flex: 1;
-    border-top: 0;
-    border-left: 1px solid var(--cor-borda-padrao);
-    border-radius: 0 16px 16px 0;
-  }
-}
-
-/* Com bastante espaço: tudo numa pílula só (campo · bairro · botão). */
-@container (min-width: 720px) {
-  .busca-topo {
-    flex-direction: row;
-    align-items: center;
-    padding: 6px 6px 6px 8px;
-    border-radius: var(--raio-pilula);
+    max-width: none;
   }
 
-  .busca-topo__campos {
-    flex: 1;
-    min-width: 0;
+  .busca-topo__botao {
+    width: 100%;
+  }
+
+  .busca-topo__acoes {
+    justify-content: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .busca-topo__botao {
+  .busca-topo__pilula,
+  .busca-topo__botao,
+  .busca-topo__botao span {
     transition: none;
   }
 
-  .busca-topo__botao:hover {
+  .busca-topo__botao:hover,
+  .busca-topo__botao:hover span {
     transform: none;
   }
 }

@@ -361,6 +361,62 @@
   }
 }
 
+/* Página inicial (como no mockup): "+ Anunciar" verde, "Entrar" só texto,
+   links logo depois do logo e o menu sem fundo. */
+.cabecalho--inicio .cabecalho__anunciar {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  box-shadow: 0 6px 14px -6px rgb(15 77 58 / 45%);
+}
+
+.cabecalho--inicio .cabecalho__anunciar:hover {
+  background: var(--cor-acao-principal-pressionado);
+}
+
+@media (min-width: 900px) {
+  .cabecalho--inicio {
+    gap: 4px;
+    padding-right: 10px;
+  }
+
+  .cabecalho--inicio .cabecalho__links {
+    flex: 1;
+    justify-content: flex-start;
+    gap: 4px;
+    margin-left: 16px;
+  }
+
+  .cabecalho--inicio .cabecalho__link {
+    color: var(--cor-texto-secundario);
+    font-size: 0.9375rem;
+  }
+
+  .cabecalho--inicio .cabecalho__link:hover {
+    color: var(--cor-acao-principal);
+  }
+
+  .cabecalho--inicio .cabecalho__entrar {
+    padding: 0 14px;
+    border: 0;
+    font-size: 0.9375rem;
+  }
+
+  .cabecalho--inicio .cabecalho__entrar:hover {
+    background: transparent;
+    color: var(--cor-acao-principal-pressionado);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .cabecalho--inicio .cabecalho__entrar-icone {
+    display: none;
+  }
+
+  .cabecalho--inicio .cabecalho__menu {
+    background: transparent;
+  }
+}
+
 /* Telas médias de computador: guarda espaço para a busca. */
 @media (min-width: 900px) and (max-width: 1099px) {
   .cabecalho--app .cabecalho__entrar-icone {

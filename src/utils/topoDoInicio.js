@@ -69,3 +69,10 @@ export function linkDaBuscaDoTopo({ texto = '', bairro = '' } = {}) {
   const resto = parametros.toString()
   return resto ? `/vitrine?${resto}` : '/vitrine'
 }
+
+// Diz se a pessoa pediu menos movimento (configuração de acessibilidade do aparelho).
+// Não recebe argumentos.
+// Devolve true ou false (false fora do navegador, como nos testes).
+export function prefereMenosMovimento() {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+}

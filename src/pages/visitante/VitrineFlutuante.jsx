@@ -1,39 +1,35 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { IconePino, IconeVerificado } from '../../components/Icones.jsx'
+import { IconeCoracao, IconePino } from '../../components/Icones.jsx'
+import { useFavoritos } from '../../contexto/favoritos.js'
 import { buscarCategoria } from '../../dados/categorias.js'
 import { buscarAnuncios, buscarDestaques } from '../../services/anuncios.js'
 import { formatarPreco } from '../../utils/formatarPreco.js'
-import { escolherAnunciosDoTopo } from '../../utils/topoDoInicio.js'
+import { formatarQuando } from '../../utils/formatarQuando.js'
+import { escolherAnunciosDoTopo, prefereMenosMovimento } from '../../utils/topoDoInicio.js'
 import GrupoAoVivo from './GrupoAoVivo.jsx'
 import './VitrineFlutuante.css'
 
 // =============================================================================
-// VITRINE FLUTUANTE (o lado direito do topo da página inicial)
-// Mostra anúncios DE VERDADE, que estão no ar, flutuando devagar.
+// VITRINE FLUTUANTE (o lado direito do topo da página inicial), como no mockup
+// Atrás: três formas coloridas (verde, terracota e amarela) que mudam de forma devagar.
+// Na frente: até 4 anúncios DE VERDADE, que estão no ar, flutuando.
 // A cada poucos segundos os cards trocam de lugar, como uma vitrine girando.
 // Acessibilidade:
-//   • o botão "Pausar" para tudo;
+//   • o botão "Pausar animação" fica no topo da página (Inicio.jsx) e chega aqui por "pausado";
 //   • passar o mouse ou o teclado (foco) num card também pausa, para dar tempo de clicar;
-//   • quem pediu "reduzir movimento" no aparelho vê os cards parados;
+//   • quem pediu "reduzir movimento" no aparelho vê tudo parado;
 //   • a ordem para o leitor de tela é sempre a mesma (só a posição na tela muda).
 // Se o banco não tiver anúncios suficientes, mostra o "grupo ao vivo" no lugar.
 // =============================================================================
 
 // Tempo (em milissegundos) que cada arrumação fica parada antes de os cards trocarem de lugar.
-const TEMPO_DE_CADA_GIRO = 4500
+const TEMPO_DE_CADA_GIRO = 5000
 
-// Diz se a pessoa pediu menos movimento (configuração de acessibilidade do aparelho).
-// Não recebe argumentos.
-// Devolve true ou false.
-function prefereMenosMovimento() {
-  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-}
-
-// Um card flutuante, que leva para o detalhe do anúncio.
-// Recebe o anúncio e o lugar onde ele está agora (0 a 3).
+// Um card flutuante: foto, coração, categoria, título, preço e bairro.
+// Recebe o anúncio, o lugar onde ele está agora (0 a 3) e o coração (salvo e o que fazer ao tocar).
 // Devolve o item da lista.
-function CardFlutuante({ anuncio, lugar }) {
+function CardFlutuante({ anuncio, lugar, salvo, onSalvar }) {
   const categoria = buscarCategoria(anuncio.categoria)
   const preco = formatarPreco(anuncio)
   const foto = anuncio.fotos[0]
@@ -41,33 +37,37 @@ function CardFlutuante({ anuncio, lugar }) {
   return (
     <li className={`flutuante__card flutuante__card--lugar-${lugar}`}>
       {/* O "boia" é quem sobe e desce devagar; o li é quem troca de lugar. */}
-      <Link className="flutuante__boia" to={`/anuncio/${anuncio.id}`}>
-        {foto ? (
-          <span className="flutuante__foto">
-            <img src={foto} alt="" loading="lazy" />
+      <article className="flutuante__boia">
+        <Link className="flutuante__link" to={`/anuncio/${anuncio.id}`}>
+          <span className={`flutuante__foto flutuante__foto--${categoria.circulo}`}>
+            {foto ? <img src={foto} alt="" loading="lazy" /> : <img className="flutuante__icone" src={categoria.icone} alt="" />}
           </span>
-        ) : null}
-        <span className="flutuante__info">
-          <span className={`flutuante__categoria flutuante__categoria--${categoria.circulo}`}>{categoria.nome}</span>
-          <span className="flutuante__titulo">{anuncio.titulo}</span>
-          <span className="flutuante__preco">
-            {preco.principal}
-            {preco.sufixo ? <small>{preco.sufixo}</small> : null}
-          </span>
-          <span className="flutuante__linha">
-            <span className="flutuante__bairro">
-              <IconePino />
-              {anuncio.bairro || 'Cabo de Santo Agostinho'}
-            </span>
-            {anuncio.verificado ? (
-              <span className="flutuante__verificado">
-                <IconeVerificado />
-                Verificado
+          <span className="flutuante__info">
+            <span className={`flutuante__categoria flutuante__categoria--${categoria.circulo}`}>{categoria.selo}</span>
+            <span className="flutuante__titulo">{anuncio.titulo}</span>
+            <span className="flutuante__linha">
+              <span className="flutuante__preco">
+                {preco.principal}
+                {preco.sufixo ? <small>{preco.sufixo}</small> : null}
               </span>
-            ) : null}
+              <span className="flutuante__bairro">
+                <IconePino />
+                {anuncio.bairro || 'Cabo'}
+                <span className="flutuante__quando"> · {formatarQuando(anuncio.horasAtras)}</span>
+              </span>
+            </span>
           </span>
-        </span>
-      </Link>
+        </Link>
+        <button
+          className="flutuante__coracao"
+          type="button"
+          aria-pressed={salvo}
+          aria-label={salvo ? `Remover dos salvos: ${anuncio.titulo}` : `Salvar: ${anuncio.titulo}`}
+          onClick={() => onSalvar(anuncio.id)}
+        >
+          <IconeCoracao preenchido={salvo} />
+        </button>
+      </article>
     </li>
   )
 }
@@ -88,11 +88,11 @@ function CardsCarregando() {
 }
 
 // O palco do topo com os anúncios do bairro.
-// Não recebe propriedades.
-// Devolve o bloco, com o botão de pausar.
-export default function VitrineFlutuante() {
+// Recebe "pausado" (o botão Pausar animação da página).
+// Devolve o bloco.
+export default function VitrineFlutuante({ pausado = false }) {
+  const { alternarFavorito, estaFavorito } = useFavoritos()
   const [parado] = useState(prefereMenosMovimento)
-  const [pausado, setPausado] = useState(false)
   const [emCima, setEmCima] = useState(false) // mouse ou foco dentro do palco
   const [giro, setGiro] = useState(0)
   const [carga, setCarga] = useState({ pronta: false, anuncios: [] })
@@ -151,27 +151,25 @@ export default function VitrineFlutuante() {
         }
       }}
     >
-      <span className="flutuante__brilho" aria-hidden="true" />
+      {/* As três formas coloridas do fundo (só enfeite). */}
+      <span className="flutuante__forma flutuante__forma--verde" aria-hidden="true" />
+      <span className="flutuante__forma flutuante__forma--terracota" aria-hidden="true" />
+      <span className="flutuante__forma flutuante__forma--amarela" aria-hidden="true" />
 
       {carga.pronta ? (
         <ul className="flutuante__lista">
           {anuncios.map((anuncio, posicao) => (
-            <CardFlutuante key={anuncio.id} anuncio={anuncio} lugar={(posicao + giro) % total} />
+            <CardFlutuante
+              key={anuncio.id}
+              anuncio={anuncio}
+              lugar={(posicao + giro) % total}
+              salvo={estaFavorito(anuncio.id)}
+              onSalvar={alternarFavorito}
+            />
           ))}
         </ul>
       ) : (
         <CardsCarregando />
-      )}
-
-      <p className="flutuante__aviso">
-        <span className="flutuante__ponto" aria-hidden="true" />
-        No ar agora<span className="flutuante__aviso-resto">, conferidos pela equipe do ISAC</span>
-      </p>
-
-      {parado || total < 2 ? null : (
-        <button type="button" className="flutuante__pausar" onClick={() => setPausado((atual) => !atual)} aria-pressed={pausado}>
-          {pausado ? 'Continuar animação' : 'Pausar animação'}
-        </button>
       )}
     </section>
   )
