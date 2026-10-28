@@ -1104,3 +1104,164 @@
   color: var(--cor-texto-link);
   font-weight: 700;
 }
+
+/* --- Painel de impacto (etapa 11) ------------------------------------------ */
+.painel-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-5);
+  border: 2px solid var(--cor-acao-publicar);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.painel-meta h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.125rem;
+}
+
+.painel-meta p {
+  margin: 0;
+}
+
+.painel-meta__valores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--cor-texto-secundario);
+}
+
+.painel-meta__valores strong {
+  color: var(--cor-acao-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+}
+
+.painel-meta__barra {
+  height: 16px;
+  overflow: hidden;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-status-encerrado-fundo);
+}
+
+.painel-meta__barra span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-publicar);
+  transition: width 0.4s ease;
+}
+
+.painel-meta__texto {
+  font-weight: 600;
+}
+
+.painel-numeros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+@media (min-width: 720px) {
+  .painel-numeros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.painel-numero {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 84px;
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-left: 5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  text-decoration: none;
+}
+
+.painel-numero strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.painel-numero span {
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+a.painel-numero:hover {
+  border-color: var(--cor-acao-principal);
+}
+
+a.painel-numero:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.painel-numero--ativo { border-left-color: var(--cor-selo-ativo-faixa); }
+.painel-numero--pendente { border-left-color: var(--cor-selo-pendente-faixa); }
+.painel-numero--ajuste { border-left-color: var(--cor-selo-ajuste-faixa); }
+.painel-numero--recusado { border-left-color: var(--cor-selo-recusado-faixa); }
+
+.painel-categorias ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: var(--espaco-2) 0 0;
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  list-style: none;
+}
+
+.painel-categorias li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.painel-categorias__nome {
+  font-size: 0.9375rem;
+}
+
+.painel-categorias li strong {
+  text-align: right;
+}
+
+.painel-categorias__trilho {
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-pagina);
+}
+
+.painel-categorias__barra {
+  display: block;
+  height: 100%;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-principal);
+}
+
+.painel-categorias__barra--produtos { background: var(--cor-categoria-produtos); }
+.painel-categorias__barra--servicos { background: var(--cor-categoria-servicos); }
+.painel-categorias__barra--imoveis { background: var(--cor-categoria-imoveis); }
+.painel-categorias__barra--vagas { background: var(--cor-categoria-vagas); }
+.painel-categorias__barra--eventos { background: var(--cor-categoria-eventos); }
+.painel-categorias__barra--comunitario { background: var(--cor-categoria-comunitario); }
+
+@media (prefers-reduced-motion: reduce) {
+  .painel-meta__barra span {
+    transition: none;
+  }
+}

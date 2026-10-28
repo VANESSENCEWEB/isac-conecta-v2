@@ -14,7 +14,6 @@ import ContratarDestaque from './pages/comercio/ContratarDestaque.jsx'
 import Negocio from './pages/comercio/Negocio.jsx'
 import PedirSelo from './pages/comercio/PedirSelo.jsx'
 import ConviteAberto from './pages/visitante/ConviteAberto.jsx'
-import TelaEtapa from './pages/TelaEtapa.jsx'
 import Vitrine from './pages/Vitrine.jsx'
 import AnaliseAnuncio from './pages/equipe/AnaliseAnuncio.jsx'
 import EntrarEquipe from './pages/equipe/EntrarEquipe.jsx'
@@ -25,6 +24,7 @@ import ImportarConvites from './pages/equipe/ImportarConvites.jsx'
 import ListaCategorias from './pages/equipe/ListaCategorias.jsx'
 import ListaDenuncias from './pages/equipe/ListaDenuncias.jsx'
 import ListaUsuarios from './pages/equipe/ListaUsuarios.jsx'
+import PainelImpacto from './pages/equipe/PainelImpacto.jsx'
 import ContaDaEquipe from './pages/equipe/ContaDaEquipe.jsx'
 import EditarAnuncio from './pages/morador/EditarAnuncio.jsx'
 import MeuAnuncio from './pages/morador/MeuAnuncio.jsx'
@@ -186,7 +186,7 @@ export default function App() {
               path="/equipe/painel"
               element={
                 <RotaProtegida papeis={['moderador']}>
-                  <TelaEtapa titulo="Painel" etapa="11" texto="O painel de impacto entra na etapa 11." />
+                  <PainelImpacto />
                 </RotaProtegida>
               }
             />
