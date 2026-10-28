@@ -444,3 +444,496 @@
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 2px;
 }
+
+/* =============================================================================
+   PERFIL DA EQUIPE (redesign do Figma "Perfil da equipe" e "· Desktop redesign")
+   Celular: título, cartão, fila, atalhos em lista e "Minha conta" com o Sair.
+   Computador (900 px+): título e menu na lateral (com o Sair); o Resumo à direita.
+   ============================================================================= */
+
+.equipe-perfil {
+  display: grid;
+  grid-template-areas:
+    'titulo'
+    'conteudo';
+  gap: var(--espaco-4);
+}
+
+.equipe-perfil__titulo {
+  grid-area: titulo;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.equipe-perfil__lateral {
+  display: none;
+}
+
+.equipe-perfil__conteudo {
+  display: flex;
+  grid-area: conteudo;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--espaco-5);
+}
+
+.equipe-perfil__secao {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+}
+
+/* No celular o cartão vem antes do título "Resumo" (como no Figma). */
+.equipe-perfil__conteudo > .equipe-cartao {
+  order: -1;
+}
+
+.equipe-perfil__voltar {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-link);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.equipe-perfil__voltar svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* --- Menu da lateral (computador) ------------------------------------------ */
+.equipe-menu {
+  padding: var(--espaco-3);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.equipe-menu ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipe-menu__grupo {
+  margin: var(--espaco-4) var(--espaco-3) var(--espaco-2);
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.equipe-menu__divisoria {
+  margin: var(--espaco-4) 0 0;
+  border: 0;
+  border-top: 1.5px solid var(--cor-borda-padrao);
+}
+
+.equipe-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--espaco-3);
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: none;
+  color: var(--cor-texto-principal);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.equipe-menu__item svg {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  color: var(--cor-acao-principal);
+}
+
+.equipe-menu__item:hover {
+  background: var(--cor-fundo-pagina);
+}
+
+.equipe-menu__item--ativo,
+.equipe-menu__item--ativo:hover {
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-acao-principal);
+  font-weight: 700;
+}
+
+.equipe-menu__item--sair,
+.equipe-menu__item--sair svg {
+  color: var(--cor-status-recusado-texto);
+}
+
+/* --- Cartão de quem é da equipe -------------------------------------------- */
+.equipe-cartao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.equipe-cartao__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.equipe-cartao__texto {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.equipe-cartao__texto h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.equipe-cartao__texto p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.equipe-cartao__selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--cor-selo-pendente-faixa);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-selo-pendente-claro);
+  color: var(--cor-status-ajuste-texto);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.equipe-cartao__selo svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* --- Cartão da fila -------------------------------------------------------- */
+.equipe-fila {
+  display: grid;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.equipe-fila h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.125rem;
+}
+
+.equipe-fila h3 svg {
+  width: 22px;
+  height: 22px;
+  color: var(--cor-acao-principal);
+}
+
+.equipe-fila__numeros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-4);
+}
+
+.equipe-fila__numero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.equipe-fila__valor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.equipe-fila__valor strong {
+  color: var(--cor-texto-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.equipe-fila__icone {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.equipe-fila__icone svg {
+  width: 18px;
+  height: 18px;
+}
+
+.equipe-fila__icone--espera {
+  background: var(--cor-selo-ativo-claro);
+  color: var(--cor-selo-ativo-fundo);
+}
+
+.equipe-fila__icone--alerta {
+  background: var(--cor-selo-pendente-claro);
+  color: var(--cor-status-ajuste-texto);
+}
+
+.equipe-fila__botao {
+  gap: 10px;
+  text-decoration: none;
+}
+
+.equipe-fila__botao svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* --- Atalhos e "Minha conta" ----------------------------------------------- */
+.equipe-atalhos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.equipe-atalhos h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+}
+
+/* No celular: uma lista só, dentro de um card, com linhas separadas. */
+.equipe-atalhos ul {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  list-style: none;
+}
+
+.equipe-atalhos li + li {
+  border-top: 1.5px solid var(--cor-borda-padrao);
+}
+
+.equipe-atalho {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 0;
+  background: none;
+  color: var(--cor-texto-principal);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.equipe-atalho:hover {
+  background: var(--cor-fundo-pagina);
+}
+
+.equipe-atalho:focus-visible,
+.equipe-menu__item:focus-visible,
+.equipe-perfil__voltar:focus-visible,
+.equipe-fila__botao:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: -3px;
+}
+
+.equipe-atalho__icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--cor-acao-principal);
+}
+
+.equipe-atalho__icone svg {
+  width: 22px;
+  height: 22px;
+}
+
+.equipe-atalho__texto {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.equipe-atalho__texto strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.equipe-atalho__texto span {
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+.equipe-atalho__seta {
+  flex-shrink: 0;
+  color: var(--cor-texto-principal);
+}
+
+.equipe-atalho__seta svg {
+  width: 16px;
+  height: 16px;
+}
+
+.equipe-atalho--sair,
+.equipe-atalho--sair .equipe-atalho__icone {
+  color: var(--cor-status-recusado-texto);
+}
+
+/* --- Computador ------------------------------------------------------------ */
+@media (min-width: 900px) {
+  .equipe-perfil {
+    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-areas:
+      'titulo conteudo'
+      'lateral conteudo';
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: var(--espaco-8);
+    row-gap: var(--espaco-6);
+  }
+
+  .equipe-perfil__lateral {
+    display: block;
+    grid-area: lateral;
+    position: sticky;
+    top: 104px;
+  }
+
+  .equipe-perfil__conteudo > .equipe-cartao {
+    order: 0;
+  }
+
+  /* No computador o cartão vira um card com borda. */
+  .equipe-cartao {
+    padding: var(--espaco-6);
+    border: 1.5px solid var(--cor-borda-padrao);
+    border-radius: var(--raio-card);
+    background: var(--cor-fundo-superficie);
+  }
+
+  .equipe-cartao__avatar {
+    width: 104px;
+    height: 104px;
+    font-size: 2.25rem;
+  }
+
+  .equipe-cartao__texto h2 {
+    font-size: 1.875rem;
+  }
+
+  /* A fila numa linha: dois números com uma divisória e o botão à direita. */
+  .equipe-fila {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'titulo titulo'
+      'numeros botao';
+    align-items: center;
+    padding: var(--espaco-6);
+  }
+
+  .equipe-fila h3 {
+    grid-area: titulo;
+  }
+
+  .equipe-fila__numeros {
+    grid-area: numeros;
+  }
+
+  .equipe-fila__numero + .equipe-fila__numero {
+    padding-left: var(--espaco-8);
+    border-left: 1.5px solid var(--cor-borda-padrao);
+  }
+
+  .equipe-fila__botao {
+    grid-area: botao;
+    min-width: 224px;
+  }
+
+  /* Os atalhos viram cards em duas colunas. */
+  .equipe-atalhos ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-4);
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
+  .equipe-atalhos li + li {
+    border-top: 0;
+  }
+
+  .equipe-atalho {
+    min-height: 98px;
+    padding: var(--espaco-5);
+    border: 1.5px solid var(--cor-borda-padrao);
+    border-radius: var(--raio-card);
+    background: var(--cor-fundo-superficie);
+  }
+
+  .equipe-atalho__icone {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--raio-pequeno);
+    background: var(--cor-status-ativo-fundo);
+  }
+
+  /* No computador, "Minha conta" fica só na lateral. */
+  .equipe-atalhos--conta {
+    display: none;
+  }
+}

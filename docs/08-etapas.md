@@ -159,6 +159,8 @@
 - [x] Convites: Importar o grupo (cola ou .txt, lido em partes pela IA no modo convites), Fila de convites com o botão Convidar (abre o WhatsApp do ISAC com a mensagem e o SAIR), descartar e registrar SAIR (`src/pages/equipe/ImportarConvites.jsx` e `FilaConvites.jsx`)
 - [x] Tela `/convite/:codigo`: ver o anúncio, Entrar e publicar (volta para o convite depois do login), ou Não quero (`src/pages/visitante/ConviteAberto.jsx`)
 
+- [x] Perfil da equipe no novo layout do Figma ("Perfil da equipe" e "· Desktop redesign"): menu na lateral com Sair no computador; no celular, atalhos e "Minha conta" com Sair (`src/pages/perfil/PerfilEquipe.jsx`)
+
 **Pronto quando:** um anúncio aprovado aparece na Vitrine, e um recusado mostra o motivo para o dono.
 
 🎯 **Aqui o MVP está completo.**

@@ -14,6 +14,7 @@ import AbaSenha from './perfil/AbaSenha.jsx'
 import CartaoPerfil from './perfil/CartaoPerfil.jsx'
 import { abasDoPapel } from './perfil/itensDoPerfil.js'
 import MenuPerfil from './perfil/MenuPerfil.jsx'
+import PerfilEquipe from './perfil/PerfilEquipe.jsx'
 import './Conta.css'
 import './perfil/Perfil.css'
 
@@ -101,7 +102,20 @@ export default function Perfil() {
           </Alerta>
         ) : null}
 
-        {conta ? (
+        {/* A equipe do ISAC tem um perfil próprio (redesign do Figma "Perfil da equipe"). */}
+        {conta && papel === 'moderador' ? (
+          <PerfilEquipe
+            conta={conta}
+            aba={aba}
+            onAba={abrirAba}
+            onSair={aoSair}
+            saindo={saindo}
+            erroSair={erroSair}
+            onSalvouDados={(mudou) => setCarga((atual) => ({ ...atual, conta: { ...atual.conta, ...mudou } }))}
+          />
+        ) : null}
+
+        {conta && papel !== 'moderador' ? (
           <div className="perfil-grade">
             <aside className="perfil-lateral">
               <CartaoPerfil conta={conta} />

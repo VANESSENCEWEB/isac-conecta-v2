@@ -253,3 +253,43 @@ export function IconeEstrela() {
     </svg>
   )
 }
+
+// Relógio (esperando na fila).
+export function IconeRelogio() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M10 6.5V10l2.4 1.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+// Quatro quadradinhos (categorias).
+export function IconeGrade() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path d="M4.5 4.5h5v5h-5zM12.5 4.5h5v5h-5zM4.5 12.5h5v5h-5zM12.5 12.5h5v5h-5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+// Duas pessoas (usuários).
+export function IconePessoas() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <circle cx="8.5" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M3.5 17.5c.6-2.8 2.6-4.3 5-4.3s4.4 1.5 5 4.3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M14 5.4a3 3 0 0 1 0 5.2M15.6 13.5c1.5.5 2.5 1.8 2.9 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// Porta com seta para fora (sair da conta).
+export function IconeSair() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path d="M9 5H6.5A1.5 1.5 0 0 0 5 6.5v9A1.5 1.5 0 0 0 6.5 17H9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M13 7.5 16.5 11 13 14.5M16.2 11H9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
