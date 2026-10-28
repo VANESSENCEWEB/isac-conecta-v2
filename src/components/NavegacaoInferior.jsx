@@ -19,7 +19,7 @@ export default function NavegacaoInferior() {
       {itens.map((item) => {
         if (item.publicar) {
           return (
-            <Link key={item.id} className="nav-inferior__publicar" to={item.para} aria-label="Publicar anúncio">
+            <Link key={item.id} className="nav-inferior__publicar" to={item.para} aria-label={item.rotuloAcessivel || 'Publicar anúncio'}>
               <IconeMais />
             </Link>
           )

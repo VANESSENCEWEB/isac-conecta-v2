@@ -25,6 +25,7 @@ import ImportarConvites from './pages/equipe/ImportarConvites.jsx'
 import ListaCategorias from './pages/equipe/ListaCategorias.jsx'
 import ListaDenuncias from './pages/equipe/ListaDenuncias.jsx'
 import ListaUsuarios from './pages/equipe/ListaUsuarios.jsx'
+import ContaDaEquipe from './pages/equipe/ContaDaEquipe.jsx'
 import EditarAnuncio from './pages/morador/EditarAnuncio.jsx'
 import MeuAnuncio from './pages/morador/MeuAnuncio.jsx'
 import MeusAnuncios from './pages/morador/MeusAnuncios.jsx'
@@ -193,6 +194,14 @@ export default function App() {
               element={
                 <RotaProtegida papeis={['moderador']}>
                   <ListaUsuarios />
+                </RotaProtegida>
+              }
+            />
+            <Route
+              path="/equipe/usuarios/:id"
+              element={
+                <RotaProtegida papeis={['moderador']}>
+                  <ContaDaEquipe />
                 </RotaProtegida>
               }
             />

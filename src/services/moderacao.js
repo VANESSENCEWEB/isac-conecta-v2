@@ -13,7 +13,7 @@ import { buscarPerfil, entrar, sair } from './auth.js'
 // anuncio_texto_original e anuncio_alerta_ia só a moderação (e o dono) conseguem ler.
 const COLUNAS_DA_MODERACAO = `
   id, titulo, descricao, preco, tipo_preco, whatsapp, bairro, cidade, detalhes,
-  origem, grupo_duplicado, destaque_ate, criado_em, status,
+  origem, grupo_duplicado, destaque_ate, criado_em, status, autor_id,
   categorias ( slug ),
   perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em ),
   anuncio_fotos ( id, caminho, ordem ),
@@ -50,6 +50,7 @@ function montarItemDaModeracao(linha, repetidos = new Map()) {
     ...base,
     status: linha.status,
     criadoEm: linha.criado_em,
+    autorId: linha.autor_id, // para abrir a página da conta de quem publicou
     textoOriginal: linha.anuncio_texto_original?.texto_original || '',
     alertaIa: linha.anuncio_alerta_ia?.alerta || '',
     repetidos: quantos > 1 ? quantos - 1 : 0, // quantos outros anúncios iguais existem

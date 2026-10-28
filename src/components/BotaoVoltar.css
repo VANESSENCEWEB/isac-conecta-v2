@@ -1,0 +1,25 @@
+/* Botão "Voltar" do topo das telas internas. Alvo de toque de 44 px. */
+.botao-voltar {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-link);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-voltar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.botao-voltar:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}

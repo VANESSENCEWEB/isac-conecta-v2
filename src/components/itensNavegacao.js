@@ -6,9 +6,7 @@ import {
   IconeFila,
   IconeLista,
   IconeLoja,
-  IconePainel,
   IconePessoa,
-  IconeVerificado,
 } from './Icones.jsx'
 
 // Uma lista só para a barra do celular e para os links do desktop.
@@ -42,11 +40,14 @@ const ITENS_POR_PERFIL = {
     { id: 'negocio', rotulo: 'Negócio', para: '/negocio', Icone: IconeLoja },
     { id: 'perfil', rotulo: 'Perfil', para: '/perfil', Icone: IconePessoa },
   ],
+  // A equipe usa a mesma barra dos outros perfis (Vitrine, +, Perfil), com Fila e Denúncias.
+  // O + da equipe abre "Importar o grupo" (a equipe não publica anúncio próprio).
+  // Selos, Convites, Painel, Usuários e Categorias ficam nos atalhos do Perfil.
   moderador: [
+    { id: 'vitrine', rotulo: 'Vitrine', para: '/', Icone: IconeCasa },
     { id: 'fila', rotulo: 'Fila', para: '/equipe/fila', Icone: IconeFila },
+    { id: 'importar', publicar: true, para: '/equipe/convites/importar', rotuloAcessivel: 'Importar o grupo do WhatsApp' },
     { id: 'denuncias', rotulo: 'Denúncias', para: '/equipe/denuncias', Icone: IconeBandeira },
-    { id: 'selos', rotulo: 'Selos', para: '/equipe/selos', Icone: IconeVerificado },
-    { id: 'painel', rotulo: 'Painel', para: '/equipe/painel', Icone: IconePainel },
     { id: 'perfil', rotulo: 'Perfil', para: '/perfil', Icone: IconePessoa },
   ],
 }

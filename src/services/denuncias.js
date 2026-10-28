@@ -61,7 +61,7 @@ export async function listarDenunciasAbertas() {
       anuncio_id, perfil_id, motivo, detalhe, criado_em,
       anuncios (
         id, titulo, descricao, preco, tipo_preco, whatsapp, bairro, cidade, detalhes,
-        origem, destaque_ate, criado_em, status,
+        origem, destaque_ate, criado_em, status, autor_id,
         categorias ( slug ),
         perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em ),
         anuncio_fotos ( id, caminho, ordem )
@@ -79,7 +79,7 @@ export async function listarDenunciasAbertas() {
     .filter((grupo) => grupo.linhaDoAnuncio)
     .map(({ linhaDoAnuncio, ...grupo }) => ({
       ...grupo,
-      anuncio: { ...converterAnuncio(linhaDoAnuncio, new Date(), baseDasFotos()), status: linhaDoAnuncio.status },
+      anuncio: { ...converterAnuncio(linhaDoAnuncio, new Date(), baseDasFotos()), status: linhaDoAnuncio.status, autorId: linhaDoAnuncio.autor_id },
     }))
 
   return { grupos, erro: '' }

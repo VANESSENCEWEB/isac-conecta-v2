@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
+import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import { IconeBandeira } from '../../components/Icones.jsx'
 import SeloStatus from '../../components/SeloStatus.jsx'
@@ -51,7 +52,8 @@ function GrupoDenunciado({ grupo, folhaAberta, enviando, erroServidor, onManter,
       </h2>
       <p className="fila__linha">
         {preco.principal}
-        {preco.sufixo} · {anuncio.bairro} · por {anuncio.nomeAnunciante}
+        {preco.sufixo} · {anuncio.bairro} · por{' '}
+        {anuncio.autorId ? <Link to={`/equipe/usuarios/${anuncio.autorId}`}>{anuncio.nomeAnunciante}</Link> : anuncio.nomeAnunciante}
       </p>
       <SeloStatus status={anuncio.status} />
 
@@ -166,6 +168,7 @@ export default function ListaDenuncias() {
   return (
     <CascaPagina>
       <main className="equipe">
+        <BotaoVoltar destino="/perfil" />
         <header className="equipe__cabeca">
           <p className="equipe__olho">EQUIPE ISAC · DENÚNCIAS</p>
           <h1>Denúncias</h1>

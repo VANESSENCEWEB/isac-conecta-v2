@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
+import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import { IconeAviso, IconeCamadas } from '../../components/Icones.jsx'
 import { buscarCategoria } from '../../dados/categorias.js'
@@ -90,6 +91,7 @@ export default function FilaModeracao() {
   return (
     <CascaPagina>
       <main className="equipe">
+        <BotaoVoltar destino="/perfil" />
         <header className="equipe__cabeca">
           <p className="equipe__olho">EQUIPE ISAC · MODERAÇÃO</p>
           <h1>Fila de anúncios</h1>
