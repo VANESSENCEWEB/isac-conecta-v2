@@ -1,47 +1,75 @@
 /* =============================================================================
-   VITRINE FLUTUANTE (lado direito do topo da página inicial)
-   Até 4 cards de anúncios reais, em 4 "lugares" do palco. Cada lugar tem posição,
-   largura e inclinação próprias (variáveis --x, --y, --largura, --giro).
-   Quando o lugar muda, o card desliza até o novo ponto (transition).
-   Dentro dele, o "boia" sobe e desce devagar (animation).
+   VITRINE FLUTUANTE (lado direito do topo da página inicial), como no mockup
+   O palco tem 4 "lugares". Cada lugar tem posição, largura e inclinação próprias
+   (variáveis --x, --y, --largura, --giro e --camada). Quando o lugar muda,
+   o card desliza até o novo ponto (transition). Dentro dele, o "boia" sobe e
+   desce devagar (animation). Atrás, três formas que mudam de forma devagar.
    Só cores dos tokens.
    ============================================================================= */
 
 .flutuante {
   position: relative;
   width: 100%;
-  max-width: 560px;
-  height: 460px;
+  max-width: 620px;
+  aspect-ratio: 620 / 560;
   margin: 0 auto;
 }
 
-/* Uma mancha de luz verde e amarela atrás dos cards. */
-.flutuante__brilho {
+/* --- As formas do fundo ---------------------------------------------------- */
+.flutuante__forma {
   position: absolute;
-  inset: 8% 4% 12%;
-  border-radius: 48% 52% 46% 54%;
-  background:
-    radial-gradient(60% 60% at 30% 35%, color-mix(in oklch, var(--cor-categoria-imoveis-clara) 55%, transparent) 0%, transparent 70%),
-    radial-gradient(60% 60% at 70% 65%, color-mix(in oklch, var(--cor-acao-principal) 28%, transparent) 0%, transparent 70%);
-  filter: blur(18px);
-  animation: flutuante-respirar 9s ease-in-out infinite alternate;
+  animation: flutuante-respirar 14s ease-in-out infinite alternate;
+}
+
+/* O círculo verde grande, no meio. */
+.flutuante__forma--verde {
+  top: 2%;
+  left: 24%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50% 46% 52% 48%;
+  background: var(--cor-acao-principal);
+}
+
+/* A mancha terracota, em cima à direita (passa um pouco da borda). */
+.flutuante__forma--terracota {
+  top: -2%;
+  right: -6%;
+  width: 38%;
+  aspect-ratio: 1.05;
+  border-radius: 58% 42% 46% 54% / 52% 60% 40% 48%;
+  background: var(--cor-acao-publicar);
+  animation-duration: 11s;
+  animation-delay: -3s;
+}
+
+/* O círculo amarelo, embaixo à esquerda. */
+.flutuante__forma--amarela {
+  bottom: 0;
+  left: 2%;
+  width: 27%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cor-categoria-imoveis-clara);
+  animation-duration: 9s;
+  animation-delay: -5s;
 }
 
 @keyframes flutuante-respirar {
-  from { transform: scale(1) rotate(0deg); }
-  to { transform: scale(1.06) rotate(8deg); }
+  0% { transform: scale(1) rotate(0deg); }
+  50% { border-radius: 46% 54% 42% 58% / 56% 44% 56% 44%; }
+  100% { transform: scale(1.05) rotate(10deg); }
 }
 
 .flutuante__lista {
   position: absolute;
-  /* Embaixo fica uma faixa livre para o aviso e o botão de pausar. */
-  inset: 0 0 64px;
+  inset: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* --- Os 4 lugares do palco -------------------------------------------------- */
+/* --- Os 4 lugares do palco (como no mockup) -------------------------------- */
 .flutuante__card {
   position: absolute;
   top: var(--y);
@@ -50,53 +78,60 @@
   width: var(--largura);
   transform: rotate(var(--giro));
   transition:
-    top 0.9s cubic-bezier(0.3, 0.7, 0.2, 1),
-    left 0.9s cubic-bezier(0.3, 0.7, 0.2, 1),
-    width 0.9s cubic-bezier(0.3, 0.7, 0.2, 1),
-    transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+    top 1s cubic-bezier(0.3, 0.7, 0.2, 1),
+    left 1s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 1s cubic-bezier(0.3, 0.7, 0.2, 1),
+    transform 1s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-/* O lugar 0 é o da frente, o maior. */
-.flutuante__card--lugar-0 { --x: 20%; --y: 14%; --largura: 56%; --giro: -2deg; --camada: 4; --atraso: 0s; }
-.flutuante__card--lugar-1 { --x: 58%; --y: 2%; --largura: 40%; --giro: 5deg; --camada: 2; --atraso: -1.4s; }
-.flutuante__card--lugar-2 { --x: 0%; --y: 52%; --largura: 40%; --giro: -6deg; --camada: 3; --atraso: -2.6s; }
-.flutuante__card--lugar-3 { --x: 60%; --y: 58%; --largura: 38%; --giro: 3deg; --camada: 1; --atraso: -3.8s; }
+.flutuante__card--lugar-0 { --x: 0%; --y: 2%; --largura: 40%; --giro: -4deg; --camada: 2; --atraso: 0s; }
+.flutuante__card--lugar-1 { --x: 61%; --y: 9%; --largura: 38%; --giro: 1deg; --camada: 1; --atraso: -1.6s; }
+.flutuante__card--lugar-2 { --x: 13%; --y: 43%; --largura: 38%; --giro: 0deg; --camada: 3; --atraso: -3.1s; }
+.flutuante__card--lugar-3 { --x: 62%; --y: 55%; --largura: 36%; --giro: 2deg; --camada: 2; --atraso: -4.4s; }
 
-/* --- O card --------------------------------------------------------------- */
+/* --- O card ---------------------------------------------------------------- */
 .flutuante__boia {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  display: block;
   overflow: hidden;
   border: 1px solid var(--cor-borda-padrao);
-  border-radius: 20px;
+  border-radius: 22px;
   background: var(--cor-fundo-superficie);
-  color: var(--cor-texto-principal);
-  text-decoration: none;
-  box-shadow: 0 24px 40px -22px rgb(15 77 58 / 45%);
-  animation: flutuante-boiar 5s ease-in-out infinite;
+  box-shadow: 0 26px 44px -24px rgb(15 40 30 / 55%);
+  animation: flutuante-boiar 6s ease-in-out infinite;
   animation-delay: var(--atraso);
   transition: box-shadow 0.2s ease;
 }
 
 @keyframes flutuante-boiar {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-12px); }
 }
 
 .flutuante__boia:hover {
-  box-shadow: 0 30px 48px -20px rgb(15 77 58 / 55%);
+  box-shadow: 0 32px 52px -22px rgb(15 40 30 / 65%);
 }
 
-.flutuante__boia:focus-visible {
+.flutuante__link {
+  display: flex;
+  flex-direction: column;
+  color: var(--cor-texto-principal);
+  text-decoration: none;
+}
+
+.flutuante__link:focus-visible {
   outline: 3px solid var(--cor-acao-publicar);
-  outline-offset: 3px;
+  outline-offset: -3px;
+  border-radius: 22px;
 }
 
 .flutuante__foto {
-  display: block;
-  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 2.3 / 1;
   overflow: hidden;
-  background: var(--cor-fundo-pagina);
+  background: var(--cor-categoria-todos);
 }
 
 .flutuante__foto img {
@@ -106,95 +141,124 @@
   object-fit: cover;
 }
 
-/* Os cards de trás só mostram a foto e o título, para não poluir. */
+/* Sem foto: o ícone da categoria no fundo da cor dela. */
+.flutuante__foto img.flutuante__icone {
+  width: 44%;
+  height: 80%;
+  object-fit: contain;
+}
+
+.flutuante__foto--produtos { background: var(--cor-categoria-produtos-clara); }
+.flutuante__foto--servicos { background: var(--cor-categoria-servicos-clara); }
+.flutuante__foto--imoveis { background: var(--cor-categoria-imoveis-clara); }
+.flutuante__foto--vagas { background: var(--cor-categoria-vagas-clara); }
+.flutuante__foto--eventos { background: var(--cor-categoria-eventos-clara); }
+.flutuante__foto--comunitario { background: var(--cor-categoria-comunitario-clara); }
+
+/* O coração, por cima da foto. Salvar funciona até para quem não entrou (fica no aparelho). */
+.flutuante__coracao {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: color-mix(in oklch, var(--cor-fundo-superficie) 92%, transparent);
+  color: var(--cor-acao-publicar);
+  box-shadow: 0 4px 10px -4px rgb(15 40 30 / 35%);
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.flutuante__coracao svg {
+  width: 20px;
+  height: 20px;
+}
+
+.flutuante__coracao:hover {
+  transform: scale(1.08);
+}
+
+.flutuante__coracao:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
 .flutuante__info {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 12px 12px;
+  padding: 14px 16px 16px;
 }
 
+/* A categoria é só texto colorido (sem pílula), como no mockup. */
 .flutuante__categoria {
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: var(--raio-pilula);
-  background: var(--cor-categoria-produtos);
-  color: var(--cor-texto-inverso);
-  font-size: 0.625rem;
+  color: var(--cor-categoria-produtos);
+  font-size: 0.6875rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
-.flutuante__categoria--servicos { background: var(--cor-categoria-servicos); }
-.flutuante__categoria--imoveis { background: var(--cor-categoria-imoveis); }
-.flutuante__categoria--vagas { background: var(--cor-categoria-vagas); }
-.flutuante__categoria--eventos { background: var(--cor-categoria-eventos); }
-.flutuante__categoria--comunitario { background: var(--cor-categoria-comunitario); }
+.flutuante__categoria--servicos { color: var(--cor-categoria-servicos); }
+.flutuante__categoria--imoveis { color: var(--cor-categoria-imoveis); }
+.flutuante__categoria--vagas { color: var(--cor-categoria-vagas); }
+.flutuante__categoria--eventos { color: var(--cor-categoria-eventos); }
+.flutuante__categoria--comunitario { color: var(--cor-categoria-comunitario); }
 
 .flutuante__titulo {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.flutuante__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-top: 4px;
 }
 
 .flutuante__preco {
   color: var(--cor-acao-principal);
   font-family: var(--fonte-titulo);
-  font-size: 1rem;
+  font-size: 1.1875rem;
   font-weight: 800;
 }
 
 .flutuante__preco small {
-  margin-left: 2px;
+  margin-left: 4px;
   color: var(--cor-texto-secundario);
   font-family: var(--fonte-texto);
   font-size: 0.75rem;
   font-weight: 500;
 }
 
-.flutuante__linha {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
+.flutuante__bairro {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   color: var(--cor-texto-secundario);
   font-size: 0.75rem;
 }
 
-.flutuante__bairro,
-.flutuante__verificado {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.flutuante__bairro svg,
-.flutuante__verificado svg {
+.flutuante__bairro svg {
   width: 13px;
   height: 13px;
-}
-
-.flutuante__bairro svg {
   color: var(--cor-acao-publicar);
-}
-
-.flutuante__verificado {
-  color: var(--cor-acao-principal);
-  font-weight: 700;
-}
-
-/* Nos cards menores (lugares 1, 2 e 3), o preço e a linha de baixo somem. */
-.flutuante__card:not(.flutuante__card--lugar-0) .flutuante__linha {
-  display: none;
 }
 
 /* --- Carregando ------------------------------------------------------------ */
 .flutuante__card--esqueleto .flutuante__boia {
-  height: 180px;
+  height: 220px;
   background: linear-gradient(100deg, var(--cor-fundo-superficie) 30%, var(--cor-fundo-pagina) 50%, var(--cor-fundo-superficie) 70%);
   background-size: 300% 100%;
   animation: flutuante-carregar 1.4s linear infinite;
@@ -205,113 +269,66 @@
   to { background-position: 0 0; }
 }
 
-/* --- Aviso e botão de pausar ---------------------------------------------- */
-.flutuante__aviso {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 8px 14px;
-  border-radius: var(--raio-pilula);
-  background: var(--cor-acao-principal);
-  color: var(--cor-texto-inverso);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  box-shadow: 0 10px 20px -10px rgb(15 77 58 / 50%);
-}
-
-/* O pontinho "ao vivo" pulsa devagar. */
-.flutuante__ponto {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--raio-pilula);
-  background: var(--cor-categoria-imoveis-clara);
-  animation: flutuante-pulsar 1.8s ease-in-out infinite;
-}
-
-@keyframes flutuante-pulsar {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.7); }
-}
-
-.flutuante__pausar {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 5;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--cor-borda-padrao);
-  border-radius: var(--raio-pilula);
-  background: var(--cor-fundo-superficie);
-  color: var(--cor-texto-principal);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.flutuante__pausar:focus-visible {
-  outline: 3px solid var(--cor-acao-principal);
-  outline-offset: 2px;
-}
-
 /* --- Pausado (pelo botão) ou parado (reduzir movimento) -------------------- */
 .flutuante--parado .flutuante__boia,
-.flutuante--parado .flutuante__brilho,
-.flutuante--parado .flutuante__ponto {
+.flutuante--parado .flutuante__forma {
   animation-play-state: paused;
 }
 
-/* Celular pequeno: o palco fica mais baixo e os cards de trás, menores. */
-@media (max-width: 420px) {
-  .flutuante {
-    height: 400px;
+/* Telas médias e celular: os cards ficam menores e mostram menos texto. */
+@media (max-width: 1100px) {
+  .flutuante__info {
+    padding: 10px 12px 12px;
   }
 
-  .flutuante__card--lugar-0 { --x: 14%; --largura: 66%; }
-  .flutuante__card--lugar-1 { --x: 56%; --largura: 44%; }
-  .flutuante__card--lugar-2 { --largura: 44%; }
-  .flutuante__card--lugar-3 { --x: 58%; --largura: 42%; }
-
-  /* Nos cards de trás, quem tem foto mostra só a foto (quem não tem, mostra o texto). */
-  .flutuante__card:not(.flutuante__card--lugar-0) .flutuante__foto + .flutuante__info {
-    display: none;
+  .flutuante__titulo {
+    font-size: 0.8125rem;
   }
 
-  /* No celular pequeno o aviso encurta para "No ar agora" e não encosta no botão de pausar. */
-  .flutuante__aviso-resto {
+  .flutuante__preco {
+    font-size: 1rem;
+  }
+
+  .flutuante__quando {
     display: none;
   }
 }
 
-@media (min-width: 900px) {
+@media (max-width: 520px) {
+  /* No celular o palco fica mais alto, para os 4 cards não se cobrirem. */
   .flutuante {
-    height: 560px;
+    aspect-ratio: 1 / 1.12;
   }
 
-  .flutuante__titulo {
-    font-size: 0.9375rem;
+  .flutuante__card--lugar-0 { --largura: 46%; --y: 1%; }
+  .flutuante__card--lugar-1 { --x: 54%; --largura: 44%; }
+  .flutuante__card--lugar-2 { --x: 4%; --y: 50%; --largura: 46%; }
+  .flutuante__card--lugar-3 { --x: 54%; --y: 55%; --largura: 44%; }
+
+  .flutuante__info {
+    gap: 2px;
+    padding: 8px 10px 10px;
   }
 
-  .flutuante__card--lugar-0 .flutuante__titulo {
-    font-size: 1.0625rem;
+  .flutuante__categoria {
+    font-size: 0.625rem;
   }
 
-  .flutuante__card--lugar-0 .flutuante__preco {
-    font-size: 1.25rem;
+  .flutuante__bairro {
+    display: none;
+  }
+
+  .flutuante__coracao {
+    top: 4px;
+    right: 4px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .flutuante__card,
   .flutuante__boia,
-  .flutuante__brilho,
-  .flutuante__ponto,
+  .flutuante__forma,
+  .flutuante__coracao,
   .flutuante__card--esqueleto .flutuante__boia {
     transition: none;
     animation: none;

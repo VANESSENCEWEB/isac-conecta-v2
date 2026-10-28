@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import { categorias } from '../../dados/categorias.js'
-import { IconeVerificado } from '../../components/Icones.jsx'
+import { prefereMenosMovimento } from '../../utils/topoDoInicio.js'
 import BuscaDoTopo from './BuscaDoTopo.jsx'
 import GrupoAoVivo from './GrupoAoVivo.jsx'
 import VitrineFlutuante from './VitrineFlutuante.jsx'
@@ -35,6 +35,8 @@ const PARA_QUEM = [
 // Devolve a página.
 export default function Inicio() {
   const { hash } = useLocation()
+  const [parado] = useState(prefereMenosMovimento) // "reduzir movimento" ligado no aparelho
+  const [pausado, setPausado] = useState(false) // o botão "Pausar animação"
 
   // O título da aba do navegador (ajuda também nos resultados do Google).
   useEffect(() => {
@@ -61,37 +63,59 @@ export default function Inicio() {
     <CascaPagina variante="inicio">
       <main className="inicio">
         <section className="inicio__hero" aria-labelledby="titulo-inicio">
-          <div className="inicio__hero-texto">
-            <p className="inicio__olho">Classificados do bairro · Cabo de Santo Agostinho</p>
-            <h1 id="titulo-inicio">O grupo do bairro, organizado.</h1>
-            <p className="inicio__subtitulo">
-              Tudo o que a vizinhança vende, aluga e oferece, num lugar só. Ache por categoria e por bairro, sem rolar
-              mil mensagens.
-            </p>
+          <div className="inicio__hero-grade">
+            <div className="inicio__hero-texto">
+              <h1 id="titulo-inicio">
+                <span className="inicio__marca-isac">ISAC</span> <span className="inicio__marca-conecta">Conecta</span>
+              </h1>
+              <p className="inicio__subtitulo">Os vizinhos do Cabo, num lugar só. Anúncio grátis e conferido pela equipe.</p>
 
-            <BuscaDoTopo />
+              <BuscaDoTopo />
 
-            <ul className="inicio__garantias">
-              {GARANTIAS.map((texto) => (
-                <li key={texto}>
-                  <IconeVerificado />
-                  {texto}
-                </li>
-              ))}
-            </ul>
+              <ul className="inicio__garantias">
+                {GARANTIAS.map((texto) => (
+                  <li key={texto}>
+                    <span aria-hidden="true">✓</span> {texto}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-            <nav className="inicio__atalhos" aria-label="Categorias da vitrine">
-              {categorias.filter((item) => item.id !== 'todos').map((item) => (
-                <Link key={item.id} className={`inicio__atalho inicio__atalho--${item.circulo}`} to={`/vitrine?categoria=${item.id}`}>
-                  <img src={item.icone} alt="" width="22" height="22" />
-                  {item.nome}
-                </Link>
-              ))}
-            </nav>
+            <div className="inicio__hero-palco">
+              <VitrineFlutuante pausado={pausado} />
+            </div>
           </div>
 
-          <div className="inicio__hero-palco">
-            <VitrineFlutuante />
+          <nav className="inicio__atalhos" aria-label="Categorias da vitrine">
+            {categorias.map((item) => (
+              <Link
+                key={item.id}
+                className={item.id === 'todos' ? 'inicio__atalho inicio__atalho--todos' : 'inicio__atalho'}
+                to={item.id === 'todos' ? '/vitrine' : `/vitrine?categoria=${item.id}`}
+              >
+                <span className={`inicio__atalho-icone inicio__atalho-icone--${item.circulo}`} aria-hidden="true">
+                  <img src={item.icone} alt="" width="22" height="22" />
+                </span>
+                {item.nome}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="inicio__hero-rodape">
+            <Link className="inicio__descer" to="/#como-funciona">
+              Como funciona <span aria-hidden="true">↓</span>
+            </Link>
+            {parado ? null : (
+              <button
+                type="button"
+                className="inicio__pausar"
+                onClick={() => setPausado((atual) => !atual)}
+                aria-pressed={pausado}
+              >
+                <span aria-hidden="true">{pausado ? '▶' : '❚❚'}</span>
+                {pausado ? 'Continuar animação' : 'Pausar animação'}
+              </button>
+            )}
           </div>
         </section>
 
