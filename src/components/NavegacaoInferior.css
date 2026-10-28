@@ -1,42 +1,48 @@
+/* =============================================================================
+   BARRA DE BAIXO (celular)
+   O mesmo desenho para todos os perfis: 5 colunas, cada item com ícone e nome,
+   e o botão do meio (terracota) sempre no centro, um pouco acima da barra.
+   O item da tela aberta fica verde, com um tracinho em cima (não depende só da cor).
+   Só cores dos tokens. Toques com pelo menos 44 px.
+   ============================================================================= */
+
 .nav-inferior {
   position: fixed;
   z-index: 5;
-  bottom: 16px;
+  bottom: 12px;
   left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  /* A mesma largura e o mesmo respiro para todos os perfis (visitante, morador, comércio e equipe). */
-  width: min(390px, calc(100% - 16px));
-  height: 72px;
-  padding: 0 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 72px repeat(2, minmax(0, 1fr));
+  align-items: end;
+  width: min(430px, calc(100% - 16px));
+  height: 68px;
+  padding: 0 6px 8px;
   border: 1px solid var(--cor-borda-padrao);
-  border-radius: 28px;
+  border-radius: 26px;
   background: var(--cor-fundo-superficie);
   box-shadow: var(--sombra-nav);
   transform: translateX(-50%);
 }
 
-/* Cada item divide o espaço por igual; o item ativo ganha um pouco mais para caber o nome. */
+/* Cada item: ícone em cima, nome embaixo. */
 .nav-inferior__item {
-  display: inline-flex;
-  flex: 1 1 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  justify-content: flex-end;
+  gap: 4px;
   min-width: 0;
-  min-height: 48px;
-  padding: 8px 4px;
-  border: 0;
-  border-radius: var(--raio-pilula);
-  background: transparent;
+  min-height: 52px;
+  padding: 6px 2px 0;
+  border-radius: 16px;
   color: var(--cor-texto-secundario);
   font-family: var(--fonte-texto);
   font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
+  font-weight: 600;
+  line-height: 14px;
   text-decoration: none;
-  cursor: pointer;
+  transition: color 0.18s ease;
 }
 
 .nav-inferior__item svg {
@@ -45,80 +51,90 @@
   height: 22px;
 }
 
-/* Item solto: ícone em cima, nome embaixo. */
-.nav-inferior__item--solto {
-  flex-direction: column;
-  gap: 3px;
-}
-
-.nav-inferior__item--solto:hover {
-  color: var(--cor-acao-principal);
-}
-
-.nav-inferior__item span {
+.nav-inferior__nome {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Item ativo: a pílula verde com o ícone e o nome lado a lado (igual em todos os perfis). */
+.nav-inferior__item:hover {
+  color: var(--cor-acao-principal);
+}
+
+/* Item da tela aberta: verde, mais forte, com o tracinho em cima. */
 .nav-inferior__item--ativo {
-  flex-grow: 1.9;
-  padding: 10px 12px;
+  color: var(--cor-acao-principal);
+  font-weight: 800;
+}
+
+.nav-inferior__item--ativo::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 22px;
+  height: 3px;
+  border-radius: var(--raio-pilula);
   background: var(--cor-acao-principal);
-  color: var(--cor-texto-inverso);
-  font-size: 13px;
-  font-weight: 700;
+  transform: translateX(-50%);
 }
 
-/* Barra com 5 itens (morador, comércio e equipe): o mesmo desenho, em 5 colunas iguais,
-   com o + sempre no meio. O ativo continua a pílula verde, com o ícone em cima do nome,
-   para "Denúncias" e "Anúncios" caberem inteiros até em celular pequeno (360 px). */
-.nav-inferior--cheia {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) 56px repeat(2, minmax(0, 1fr));
-  justify-items: center;
-}
-
-.nav-inferior--cheia .nav-inferior__item {
-  width: 100%;
-}
-
-.nav-inferior--cheia .nav-inferior__item--ativo {
-  flex-direction: column;
-  gap: 2px;
-  min-height: 56px;
-  padding: 6px 2px;
-  border-radius: 20px;
-  font-size: 11px;
-  letter-spacing: -0.2px;
-}
-
+/* O botão do meio: o círculo terracota sobe um pouco e o nome fica embaixo. */
 .nav-inferior__publicar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--cor-acao-publicar);
+  font-family: var(--fonte-texto);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  text-decoration: none;
+}
+
+.nav-inferior__circulo {
   display: inline-flex;
-  flex: 0 0 56px;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
-  border: 0;
+  width: 54px;
+  height: 54px;
+  margin-top: -22px;
+  border: 4px solid var(--cor-fundo-superficie);
   border-radius: var(--raio-pilula);
   background: var(--cor-acao-publicar);
   color: var(--cor-texto-sobre-publicar);
   box-shadow: 0 8px 18px -4px rgb(180 83 47 / 35%);
-  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease;
 }
 
-.nav-inferior__publicar svg {
-  width: 26px;
-  height: 26px;
+.nav-inferior__circulo svg {
+  width: 24px;
+  height: 24px;
+}
+
+.nav-inferior__publicar:hover .nav-inferior__circulo {
+  background: var(--cor-acao-publicar-pressionado);
+  transform: translateY(-2px);
 }
 
 .nav-inferior__item:focus-visible,
 .nav-inferior__publicar:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-inferior__item,
+  .nav-inferior__circulo {
+    transition: none;
+  }
+
+  .nav-inferior__publicar:hover .nav-inferior__circulo {
+    transform: none;
+  }
 }
 
 /* No desktop a barra some. Os links passam para o cabeçalho. */

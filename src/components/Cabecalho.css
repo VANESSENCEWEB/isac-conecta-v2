@@ -10,6 +10,19 @@
   background: var(--cor-fundo-pagina);
 }
 
+/* Página inicial: sem busca, então só uma linha no celular. */
+.cabecalho--inicio {
+  grid-template-areas: "logo anunciar menu";
+}
+
+/* Moderador: sem Anunciar. */
+.cabecalho--sem-anunciar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "logo menu"
+    "busca busca";
+}
+
 .cabecalho__logo {
   display: flex;
   grid-area: logo;
@@ -161,10 +174,49 @@
   height: 18px;
 }
 
+/* O nome "Filtros" só aparece no computador; no celular fica só o ícone. */
+.cabecalho__filtros-nome {
+  display: none;
+}
+
+/* Entrar (só para quem não entrou) aparece no computador; no celular ele está na barra de baixo. */
+.cabecalho__entrar {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 1.5px solid var(--cor-acao-principal);
+  border-radius: var(--raio-pilula);
+  color: var(--cor-acao-principal);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.cabecalho__entrar:hover {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.cabecalho__entrar-icone {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.cabecalho__entrar-icone svg {
+  width: 100%;
+  height: 100%;
+}
+
 .cabecalho__anunciar:focus-visible,
 .cabecalho__menu:focus-visible,
 .cabecalho__filtros:focus-visible,
-.cabecalho__link:focus-visible {
+.cabecalho__link:focus-visible,
+.cabecalho__entrar:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 3px;
 }
@@ -188,10 +240,15 @@
   white-space: nowrap;
 }
 
+.cabecalho__link:hover {
+  color: var(--cor-acao-principal);
+}
+
+/* Link da tela aberta: verde, com fundo verde bem claro. */
 .cabecalho__link--ativo {
-  background: var(--cor-acao-principal);
-  color: var(--cor-texto-inverso);
-  font-weight: 700;
+  background: color-mix(in oklch, var(--cor-acao-principal) 10%, transparent);
+  color: var(--cor-acao-principal);
+  font-weight: 800;
 }
 
 /* A partir do tablet, logo, busca, Anunciar e menu ficam na mesma linha. */
@@ -202,31 +259,121 @@
     column-gap: 16px;
   }
 
+  .cabecalho--inicio {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "logo anunciar menu";
+  }
+
+  .cabecalho--sem-anunciar {
+    grid-template-columns: auto minmax(180px, 1fr) auto;
+    grid-template-areas: "logo busca menu";
+  }
+
   .cabecalho__anunciar {
     white-space: nowrap;
   }
 }
 
-/* Desktop: links ao lado da busca. A barra de baixo não aparece. */
+/* Computador: o cabeçalho vira uma pílula branca que flutua sobre a página,
+   com tudo numa linha só. A barra de baixo some. */
 @media (min-width: 900px) {
-  .cabecalho {
-    grid-template-columns: auto minmax(140px, 1fr) auto auto auto;
-    grid-template-areas: "logo busca links anunciar menu";
+  /* Em volta da pílula, a cor da página vai sumindo: a pílula parece flutuar
+     e os cards que passam por trás não ficam cortados de repente. */
+  .topo-pagina {
+    padding: 12px var(--lado, 32px) 8px;
+    background: linear-gradient(var(--cor-fundo-pagina) 60%, transparent);
   }
 
-  .cabecalho--sem-anunciar {
-    grid-template-columns: auto minmax(180px, 1fr) auto auto;
-    grid-template-areas: "logo busca links menu";
+  .cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 68px;
+    /* A imagem do logo já tem um respiro à esquerda, por isso o lado esquerdo é menor. */
+    padding: 8px 8px 8px 10px;
+    border: 1px solid var(--cor-borda-padrao);
+    border-radius: var(--raio-pilula);
+    background: var(--cor-fundo-superficie);
+    box-shadow: 0 12px 32px -12px rgb(15 77 58 / 22%);
+  }
+
+  .cabecalho__logo {
+    flex-shrink: 0;
+    height: 40px;
+    margin-right: 8px;
+  }
+
+  .cabecalho__logo img {
+    height: 40px;
+  }
+
+  /* A busca, dentro da pílula, fica com fundo da página e sem sombra. */
+  .cabecalho__busca {
+    flex: 1 1 auto;
+    min-width: 180px;
+    height: 48px;
+    background: var(--cor-fundo-pagina);
+    box-shadow: none;
+  }
+
+  .cabecalho__filtros {
+    gap: 6px;
+    width: auto;
+    padding: 0 14px 0 12px;
+    font-family: var(--fonte-texto);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .cabecalho__filtros-nome {
+    display: inline;
+  }
+
+  .cabecalho__links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  /* Na página inicial os links ficam no meio da pílula. */
+  .cabecalho--inicio .cabecalho__links {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .cabecalho__entrar {
+    display: inline-flex;
+  }
+
+  .cabecalho__anunciar {
+    min-height: 48px;
+    padding: 0 18px 0 14px;
+  }
+
+  .cabecalho__menu {
+    flex-shrink: 0;
+    box-shadow: none;
+    background: var(--cor-fundo-pagina);
   }
 
   .cabecalho--sem-anunciar .cabecalho__anunciar {
     display: none;
   }
+}
 
-  .cabecalho__links {
-    display: flex;
-    grid-area: links;
-    align-items: center;
-    gap: 2px;
+/* Telas médias de computador: guarda espaço para a busca. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .cabecalho--app .cabecalho__entrar-icone {
+    display: none;
+  }
+
+  .cabecalho__link {
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabecalho__entrar {
+    transition: none;
   }
 }

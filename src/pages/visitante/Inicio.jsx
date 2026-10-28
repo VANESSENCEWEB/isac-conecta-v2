@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import { categorias } from '../../dados/categorias.js'
 import GrupoAoVivo from './GrupoAoVivo.jsx'
@@ -26,6 +26,8 @@ const PARA_QUEM = [
 // Não recebe propriedades.
 // Devolve a página.
 export default function Inicio() {
+  const { hash } = useLocation()
+
   // O título da aba do navegador (ajuda também nos resultados do Google).
   useEffect(() => {
     const anterior = document.title
@@ -35,8 +37,20 @@ export default function Inicio() {
     }
   }, [])
 
+  // Os links "Como funciona" e "Para o comércio" do topo levam para /#parte.
+  // Aqui a página rola até a parte certa (suave, a não ser que a pessoa peça menos movimento).
+  // A dependência é o pedaço do endereço depois do #.
+  useEffect(() => {
+    const parte = hash ? document.getElementById(hash.slice(1)) : null
+
+    if (parte) {
+      const suave = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      parte.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' })
+    }
+  }, [hash])
+
   return (
-    <CascaPagina>
+    <CascaPagina variante="inicio">
       <main className="inicio">
         <section className="inicio__hero" aria-labelledby="titulo-inicio">
           <div className="inicio__hero-texto">
@@ -58,7 +72,7 @@ export default function Inicio() {
           </div>
         </section>
 
-        <section className="inicio__bloco" aria-labelledby="titulo-como-funciona">
+        <section id="como-funciona" className="inicio__bloco" aria-labelledby="titulo-como-funciona">
           <h2 id="titulo-como-funciona">Como funciona</h2>
           <ol className="inicio__passos">
             {PASSOS.map((passo, posicao) => (
@@ -84,7 +98,7 @@ export default function Inicio() {
           </ul>
         </section>
 
-        <section className="inicio__bloco" aria-labelledby="titulo-para-quem">
+        <section id="para-o-comercio" className="inicio__bloco" aria-labelledby="titulo-para-quem">
           <h2 id="titulo-para-quem">Bom para o bairro inteiro</h2>
           <dl className="inicio__para-quem">
             {PARA_QUEM.map((item) => (
