@@ -1,5 +1,6 @@
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useSessao } from '../hooks/useSessao.js'
+import { destinoSeguro } from '../utils/destinoSeguro.js'
 import CascaPagina from './CascaPagina.jsx'
 import EntreParaPublicar from '../pages/EntreParaPublicar.jsx'
 import '../pages/Conta.css'
@@ -31,13 +32,15 @@ export default function RotaProtegida({ papeis, children }) {
 // Devolve essa tela, ou um desvio para a raiz.
 export function RotaSoVisitante({ children }) {
   const { logado, carregando } = useSessao()
+  // Quem veio de um convite volta para ele (só caminhos do próprio site).
+  const [parametros] = useSearchParams()
 
   if (carregando) {
     return <AguardandoConta />
   }
 
   if (logado) {
-    return <Navigate to="/" replace />
+    return <Navigate to={destinoSeguro(parametros.get('voltar'))} replace />
   }
 
   return children

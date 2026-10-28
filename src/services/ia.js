@@ -74,3 +74,34 @@ export async function classificarTexto(texto, { forcarAnuncio = false } = {}) {
 
   return { resultado: data, erro: '' }
 }
+
+// Manda a conversa do grupo para a IA no modo convites (D15). Só a equipe do ISAC usa:
+// a função confere no banco e devolve erro 403 para quem não é moderador.
+// Cada item volta com nome_no_grupo e telefone_do_autor (o nome nunca vai para a IA).
+// Recebe um pedaço da conversa (até 8.000 letras).
+// Devolve { resultado, erro }, igual a classificarTexto.
+export async function classificarConvites(texto) {
+  const limpo = String(texto || '').trim()
+
+  if (limpo.length < 5) {
+    return { resultado: null, erro: 'Cole a conversa do grupo.' }
+  }
+
+  if (limpo.length > LIMITE_DE_CARACTERES) {
+    return { resultado: null, erro: 'Esta parte ficou grande demais. Tente de novo.' }
+  }
+
+  if (!supabaseEstaConfigurado()) {
+    return { resultado: null, erro: 'A IA ainda não está ligada neste computador.' }
+  }
+
+  const { data, error } = await obterSupabase().functions.invoke('classificar-anuncio', {
+    body: { texto: limpo, modo: 'convites' },
+  })
+
+  if (error) {
+    return { resultado: null, erro: await mensagemDoErro(error) }
+  }
+
+  return { resultado: data, erro: '' }
+}

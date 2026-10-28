@@ -27,6 +27,7 @@ export const MENU_POR_PAPEL = {
     { id: 'resumo', rotulo: 'Resumo', Icone: IconeCasa, aba: 'resumo' },
     { id: 'fila', rotulo: 'Fila de moderação', Icone: IconeFila, para: '/equipe/fila' },
     { id: 'denuncias', rotulo: 'Denúncias', Icone: IconeBandeira, para: '/equipe/denuncias' },
+    { id: 'convites', rotulo: 'Convites do grupo', Icone: IconeLista, para: '/equipe/convites' },
     { id: 'usuarios', rotulo: 'Usuários', Icone: IconePessoa, para: '/equipe/usuarios' },
     { id: 'categorias', rotulo: 'Categorias', Icone: IconeCamadas, para: '/equipe/categorias' },
     { id: 'dados', rotulo: 'Meus dados', Icone: IconePessoa, aba: 'dados' },

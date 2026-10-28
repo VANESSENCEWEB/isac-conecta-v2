@@ -1,0 +1,189 @@
+/* =============================================================================
+   PÁGINA DO CONVITE (/convite/:codigo)
+   Só cores dos tokens. Pensada para o celular, que é onde o link do WhatsApp abre.
+   ============================================================================= */
+
+.convite-aberto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--espaco-4) 16px 120px;
+}
+
+.convite-aberto h1 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.convite-aberto p {
+  margin: 0;
+}
+
+.convite-aberto__cabeca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.convite-aberto__olho {
+  color: var(--cor-acao-principal);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.convite-aberto__prazo {
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+.convite-aberto__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.convite-aberto__anuncio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.convite-aberto__anuncio h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+}
+
+.convite-aberto__categoria {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-selo-ativo-claro);
+  color: var(--cor-selo-ativo-fundo);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.convite-aberto__preco {
+  color: var(--cor-acao-principal);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.convite-aberto__bairro {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+.convite-aberto__bairro svg {
+  width: 16px;
+  height: 16px;
+}
+
+.convite-aberto__decidir {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 2px solid var(--cor-acao-principal);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.convite-aberto__decidir .campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.convite-aberto__decidir input:not([type='checkbox']) {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-campo);
+  font: inherit;
+}
+
+.convite-aberto__aceite {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.convite-aberto__aceite input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--cor-acao-principal);
+}
+
+.convite-aberto__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+}
+
+.convite-aberto__botoes > * {
+  flex: 1 1 160px;
+  text-decoration: none;
+}
+
+.convite-aberto__erro {
+  color: var(--cor-status-recusado-texto);
+  font-weight: 600;
+}
+
+.convite-aberto__nao-quero {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-secundario);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.convite-aberto__fim {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5, 24px) var(--espaco-4);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.convite-aberto__fim .botao {
+  text-decoration: none;
+}
+
+.convite-aberto a:focus-visible,
+.convite-aberto button:focus-visible,
+.convite-aberto input:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}

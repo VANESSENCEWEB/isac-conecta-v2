@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import Botao from '../components/Botao.jsx'
 import { Campo, CampoSenha } from '../components/Campo.jsx'
@@ -20,6 +20,7 @@ import {
   senhasIguais,
 } from '../utils/validarCadastro.js'
 import './Conta.css'
+import { destinoSeguro, linkComVolta } from '../utils/destinoSeguro.js'
 
 const ITENS_SENHA = [
   { id: 'caracteres', texto: '8 caracteres' },
@@ -53,6 +54,9 @@ function ChecklistSenha({ senha }) {
 // Devolve o formulário. Se der certo, abre a vitrine já logada.
 export default function Cadastro() {
   const navigate = useNavigate()
+  // Quem veio de um convite volta para ele depois de entrar (só caminhos do próprio site).
+  const [parametros] = useSearchParams()
+  const voltar = destinoSeguro(parametros.get('voltar'))
   const [nome, setNome] = useState('')
   const [telefone, setTelefone] = useState('')
   const [bairro, setBairro] = useState('')
@@ -139,7 +143,7 @@ export default function Cadastro() {
       return
     }
 
-    navigate('/')
+    navigate(voltar)
   }
 
   const erroNome = mostrarErro('nome') ? erroDoNome(nome) : ''
@@ -280,7 +284,7 @@ export default function Cadastro() {
           </aside>
 
           <p className="conta__troca">
-            Já tem conta? <Link to="/entrar">Entrar</Link>
+            Já tem conta? <Link to={linkComVolta('/entrar', voltar)}>Entrar</Link>
           </p>
         </form>
       </main>
