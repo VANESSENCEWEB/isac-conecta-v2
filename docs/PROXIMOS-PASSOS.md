@@ -32,6 +32,18 @@ Quem continuar o projeto (pessoa ou IA) **lê este arquivo, o `AGENTS.md` e o `d
 | 6 | **Pequenos** | Bairro em lista (dropdown) no cadastro; busca na tela "Qual desses é você?"; criar categoria nova pela tela (com ícone e cor); excluir a própria conta (precisa de Edge Function com a chave de servidor) | `docs/08-etapas.md` |
 | 7 | **12 · Entrega** | Rodar o checklist `docs/07-seguranca-e-lgpd.md` e o `docs/09-testes-e-demo.md`, testar no celular e no computador, montar o roteiro da demo | `docs/09-testes-e-demo.md` |
 
+### 2b. Revisão da Vanessa em 28/out/2026 (testes com uma conversa real do grupo)
+
+| Etapa | O que fazer |
+|---|---|
+| **A · Navegação** | Cabeçalho **fixo** em todas as páginas e no celular; botão **Voltar** na análise da IA (passo 2) e em Meu perfil; corrigir a "bolha" branca embaixo do botão "Revisar e publicar" no computador |
+| **B · Publicar** | Versão de **computador** do passo 1; o quadro **"Como exportar a conversa do WhatsApp"** vem primeiro, com passo a passo e ícones; efeito mais **tecnológico** (brilho neon azul e verde) nas mensagens enquanto a IA lê |
+| **C · Dono da mensagem** | Na importação, avisar quando o autor escolhido não parece ser a conta (nome ou telefone diferente) e marcar o anúncio para a moderação conferir. Decidir com a Vanessa se o cadastro terá **código de confirmação** do telefone (SMS ou WhatsApp têm custo) |
+| **D · Morador e comércio** | Explicar na tela a diferença (morador publica de graça; comércio verificado tem selo e pode aparecer no topo); **chamada para assinar** no perfil do morador, depois de publicar e na vitrine; **perfil do morador responsivo** (celular e computador) |
+| **E · Rodapé e páginas** | Rodapé do computador com as páginas de um marketplace: Como funciona, Para o comércio (planos), Dicas de segurança, Perguntas frequentes, Fale conosco, Sobre o Instituto ISAC (com link para o site do Instituto), Termos, Privacidade e Termo de Destaque |
+| **F · Fácil para todo mundo** | Ícones e textos curtos nas telas principais, pensando em quem só usa o WhatsApp (copiar e colar, mandar mensagem) |
+| **Pendência** | **Contato do ISAC em "Precisa de ajuda"**: a Vanessa vai passar o número/WhatsApp oficial |
+
 ## 3. Como testar no computador
 
 1. `npm install` e `npm run dev`.

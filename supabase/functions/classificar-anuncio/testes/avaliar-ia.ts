@@ -7,7 +7,7 @@
 //   LLM_API_KEY=sua-chave deno run --node-modules-dir=none --allow-net --allow-env \
 //     supabase/functions/classificar-anuncio/testes/avaliar-ia.ts
 //
-// Opcional: LLM_MODEL e LLM_BASE_URL (padrão: Groq, llama-3.3-70b-versatile).
+// Opcional: LLM_MODEL e LLM_BASE_URL (padrão: Groq, openai/gpt-oss-120b).
 // =============================================================================
 
 import { chamarIA, MODELO_PADRAO, URL_BASE_PADRAO } from '../chamar-ia.ts'

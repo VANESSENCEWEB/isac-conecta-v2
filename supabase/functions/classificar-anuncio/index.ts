@@ -13,7 +13,7 @@
 //
 // Secrets (Supabase → Edge Functions → Secrets). NUNCA no código nem no .env do front:
 //   LLM_API_KEY   chave da IA. Sem ela, a função usa só o motor local (plano B).
-//   LLM_MODEL     opcional. Padrão: llama-3.3-70b-versatile
+//   LLM_MODEL     opcional. Padrão: openai/gpt-oss-120b (o llama-3.3-70b-versatile foi desligado pela Groq)
 //   LLM_BASE_URL  opcional. Padrão: https://api.groq.com/openai/v1
 //   LIMITE_IA_POR_DIA  opcional. Padrão: 10 análises com IA por morador por dia (D17).
 //                      Passou do limite, a função usa o motor local: a pessoa continua publicando.

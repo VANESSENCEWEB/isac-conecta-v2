@@ -16,7 +16,9 @@ export type ConfigIA = {
 }
 
 export const URL_BASE_PADRAO = 'https://api.groq.com/openai/v1'
-export const MODELO_PADRAO = 'llama-3.3-70b-versatile'
+// A Groq desligou o llama-3.3-70b-versatile em 16/ago/2026 (por isso o erro 404).
+// O substituto que ela recomenda é o gpt-oss-120b. Para trocar, use o secret LLM_MODEL.
+export const MODELO_PADRAO = 'openai/gpt-oss-120b'
 
 // Lê o JSON da resposta, mesmo se a IA mandar ```json ... ``` em volta.
 export function lerJSONDaResposta(conteudo: string): Record<string, unknown>[] {

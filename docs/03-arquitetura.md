@@ -74,7 +74,7 @@
 | `VITE_SUPABASE_URL` | `.env` do front | Endereço do projeto Supabase |
 | `VITE_SUPABASE_ANON_KEY` | `.env` do front | Chave **pública**: só funciona dentro das regras do RLS |
 | `LLM_API_KEY` | *secret* da Edge Function | Chave da IA (**nunca** no front) |
-| `LLM_MODEL` | *secret* da Edge Function | Nome do modelo (padrão: `llama-3.3-70b-versatile`) |
+| `LLM_MODEL` | *secret* da Edge Function | Nome do modelo (padrão: `openai/gpt-oss-120b`; o `llama-3.3-70b-versatile` foi desligado em 16/ago/2026) |
 | `LLM_BASE_URL` | *secret* da Edge Function | Endereço da IA no formato OpenAI (padrão: Groq) |
 
 ## Fluxo principal: publicar com IA

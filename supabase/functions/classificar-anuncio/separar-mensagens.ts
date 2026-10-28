@@ -129,6 +129,8 @@ export function esconderDadosSensiveis(texto: string): string {
     .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[cpf]')
     .replace(/@⁨?\+?\d[\d\s-]{7,}⁩?/g, '@[contato]')
     .replace(MARCADOR_DE_ANEXO, '')
+    // Aviso de mídia colado no fim do texto ("... 270,00 imagem ocultada"): sai do anúncio
+    .replace(/\s*<?(imagem ocultada|mídia oculta|midia oculta|vídeo omitido|áudio ocultado|figurinha omitida)>?\s*$/i, '')
     .replace(/‎|‏|⁨|⁩/g, '') // caracteres invisíveis que o WhatsApp coloca
     .trim()
 }
