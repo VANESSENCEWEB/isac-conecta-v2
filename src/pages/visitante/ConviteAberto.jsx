@@ -6,9 +6,10 @@ import CascaPagina from '../../components/CascaPagina.jsx'
 import { IconePino } from '../../components/Icones.jsx'
 import { useSessao } from '../../hooks/useSessao.js'
 import { aceitarConvite, recusarConvite, verConvite } from '../../services/convites.js'
-import { textoDoPrazo } from '../../utils/convites.js'
+import { telaDoConvite, textoDoPrazo } from '../../utils/convites.js'
 import { linkComVolta } from '../../utils/destinoSeguro.js'
 import { formatarPreco } from '../../utils/formatarPreco.js'
+import { FotoDoConvite, TelaDoDono, TelaDoVisitante } from './ConviteAcompanhar.jsx'
 import './ConviteAberto.css'
 
 const AVISO_RESPONSABILIDADE =
@@ -21,29 +22,34 @@ function AnuncioDoConvite({ anuncio }) {
   const preco = formatarPreco({ preco: anuncio.preco, tipoPreco: anuncio.tipo_preco })
 
   return (
-    <li className="convite-aberto__anuncio">
-      <span className="convite-aberto__categoria">{anuncio.categoria}</span>
-      <h2>{anuncio.titulo}</h2>
-      <p className="convite-aberto__preco">
-        {preco.principal}
-        {preco.sufixo}
-      </p>
-      {anuncio.bairro ? (
-        <p className="convite-aberto__bairro">
-          <IconePino />
-          {anuncio.bairro}
+    <li className="convite-aberto__anuncio convite-aberto__anuncio--com-foto">
+      <FotoDoConvite anuncio={anuncio} />
+      <div className="convite-aberto__info">
+        <span className="convite-aberto__categoria">{anuncio.categoria}</span>
+        <h2>{anuncio.titulo}</h2>
+        <p className="convite-aberto__preco">
+          {preco.principal}
+          {preco.sufixo}
         </p>
-      ) : null}
-      {anuncio.descricao ? <p>{anuncio.descricao}</p> : null}
+        {anuncio.bairro ? (
+          <p className="convite-aberto__bairro">
+            <IconePino />
+            {anuncio.bairro}
+          </p>
+        ) : null}
+        {anuncio.descricao ? <p>{anuncio.descricao}</p> : null}
+      </div>
     </li>
   )
 }
 
 // Página do convite (/convite/:codigo), aberta pelo link que o ISAC mandou no WhatsApp.
-// Mostra os anúncios achados no grupo. A pessoa pode:
+// ANTES de publicar ("aberto"), mostra os anúncios achados no grupo. A pessoa pode:
 //   • Publicar (precisa entrar com o MESMO telefone que recebeu o convite);
 //   • Não quero (sem precisar de conta): os dados são apagados e ela não recebe mais convites.
-// Nunca mostra o nome, o telefone completo ou o texto original (o banco não devolve).
+// DEPOIS de publicar, o mesmo link vira o acompanhamento (ConviteAcompanhar.jsx).
+// O nome da pessoa só aparece depois que ela entra com o telefone certo.
+// Nunca mostra o telefone completo nem o texto original (o banco não devolve).
 // Não recebe propriedades.
 // Devolve a página.
 export default function ConviteAberto() {
@@ -54,10 +60,15 @@ export default function ConviteAberto() {
   const [bairro, setBairro] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
-  const [fim, setFim] = useState('') // 'publicado' ou 'recusado'
+  const [fim, setFim] = useState('') // 'recusado' depois do "Não quero"
+  const [versao, setVersao] = useState(0) // muda depois do "Publicar", para buscar o convite de novo
   const [confirmarRecusa, setConfirmarRecusa] = useState(false)
 
   // Busca o convite pelo código do link.
+  // Busca de novo quando a pessoa entra na conta (o banco passa a mandar o nome dela)
+  // e depois do "Publicar" (o convite vira acompanhamento).
+  const chave = `${codigo}-${versao}-${contaReal ? 'conta' : 'visita'}`
+
   useEffect(() => {
     let viva = true
 
@@ -70,11 +81,15 @@ export default function ConviteAberto() {
     return () => {
       viva = false
     }
-  }, [codigo])
+  }, [codigo, chave])
 
+  // Só mostra "Abrindo…" na primeira vez; nas buscas seguintes a tela antiga fica até chegar a nova.
   const carregandoConvite = carga.codigo !== codigo
   const convite = carregandoConvite ? null : carga.convite
   const anuncios = convite?.anuncios || []
+  const tela = telaDoConvite(convite)
+  const saudacao = convite?.nome ? `Oi, ${convite.nome}! ` : ''
+  const outroNumero = Boolean(contaReal && convite?.telefone_final && !convite?.e_seu)
   const faltaBairro = anuncios.some((anuncio) => !anuncio.bairro) && !bairroDaConta
   const voltar = `/convite/${codigo}`
 
@@ -97,7 +112,8 @@ export default function ConviteAberto() {
       return
     }
 
-    setFim('publicado')
+    // O convite vira acompanhamento: busca de novo para mostrar "Aguardando revisão".
+    setVersao((atual) => atual + 1)
   }
 
   // "Não quero": apaga tudo e o ISAC não manda mais convite para esse número.
@@ -122,14 +138,6 @@ export default function ConviteAberto() {
       <main className="convite-aberto">
         {carregandoConvite ? <p aria-busy="true">Abrindo o convite…</p> : null}
 
-        {fim === 'publicado' ? (
-          <section className="convite-aberto__fim" role="status">
-            <h1>Pronto! Seus anúncios foram para a análise.</h1>
-            <p>A equipe do ISAC confere e, aprovados, eles aparecem na vitrine do bairro. Você acompanha tudo em Meus anúncios.</p>
-            <Link className="botao botao--destaque" to="/meus-anuncios">Ver meus anúncios</Link>
-          </section>
-        ) : null}
-
         {fim === 'recusado' ? (
           <section className="convite-aberto__fim" role="status">
             <h1>Tudo certo, não vamos mais te mandar convites.</h1>
@@ -138,25 +146,31 @@ export default function ConviteAberto() {
           </section>
         ) : null}
 
-        {!fim && !carregandoConvite && !convite ? (
+        {!fim && !carregandoConvite && tela === 'nao_vale' ? (
           <section className="convite-aberto__fim">
             <h1>Este convite não vale mais</h1>
-            <p>{carga.erro || 'Ele venceu (o prazo é de 7 dias) ou já foi respondido.'}</p>
+            <p>{carga.erro || 'Ele venceu (o prazo é de 7 dias) ou foi recusado.'}</p>
             <Link className="botao botao--secundario" to="/vitrine">Ver a vitrine do bairro</Link>
           </section>
         ) : null}
 
-        {!fim && convite ? (
+        {!fim && tela === 'dono' ? <TelaDoDono convite={convite} codigo={codigo} /> : null}
+        {!fim && tela === 'visitante' ? <TelaDoVisitante convite={convite} /> : null}
+
+        {!fim && tela === 'aberto' ? (
           <>
             <header className="convite-aberto__cabeca">
               <p className="convite-aberto__olho">CONVITE DO INSTITUTO ISAC</p>
-              <h1>{anuncios.length > 1 ? `Seus ${anuncios.length} anúncios estão prontos` : 'Seu anúncio está pronto'}</h1>
+              <h1>
+                {saudacao}
+                {anuncios.length > 1 ? `Seus ${anuncios.length} anúncios chegaram` : 'Seu anúncio chegou'}
+              </h1>
               <p>
                 Vimos {anuncios.length > 1 ? 'estes anúncios' : 'este anúncio'} {convite.grupo ? `no ${convite.grupo}` : 'no grupo do bairro'} e
                 preparamos tudo para você publicar de graça no ISAC Conecta. Confira e decida.
               </p>
               <p className="convite-aberto__prazo">
-                {convite.telefone_final ? `Convite para o telefone terminado em ${convite.telefone_final.slice(-4)} · ` : ''}
+                {convite.telefone_final && !convite.e_seu ? `Convite para o telefone terminado em ${convite.telefone_final.slice(-4)} · ` : ''}
                 {textoDoPrazo(convite.expira_em)}
               </p>
             </header>
@@ -168,7 +182,14 @@ export default function ConviteAberto() {
             </ul>
 
             <section className="convite-aberto__decidir">
-              {carregando ? null : contaReal ? (
+              {outroNumero ? (
+                <Alerta tipo="atencao" titulo="Você entrou com outro número">
+                  Este convite é para o telefone terminado em {convite.telefone_final.slice(-4)}. Saia e entre com esse número
+                  para publicar.
+                </Alerta>
+              ) : null}
+
+              {carregando || outroNumero ? null : contaReal ? (
                 <>
                   {faltaBairro ? (
                     <div className="campo">

@@ -9,8 +9,12 @@ import {
   juntarItens,
   linhaDoConvite,
   linkDoConvite,
+  linkParaCompartilhar,
   linkWhatsAppDoConvite,
+  linkWhatsAppParaCompartilhar,
+  mensagemDeCompartilhar,
   mensagemDoConvite,
+  telaDoConvite,
   telefoneDoItem,
   textoDoPrazo,
 } from './convites.js'
@@ -77,4 +81,40 @@ test('o link e a mensagem do convite saem certos e com a saída SAIR', () => {
   assert.ok(texto.includes('SAIR'))
   assert.ok(mensagemDoConvite({ nome: '+55 81 9999', quantidade: 1, link }).startsWith('Olá! Aqui'))
   assert.ok(linkWhatsAppDoConvite('81999001001', texto).startsWith('https://wa.me/5581999001001?text=Ol%C3%A1'))
+})
+
+test('a mensagem do convite leva o título do anúncio', () => {
+  const link = linkDoConvite('https://isac.app', CODIGO)
+  const um = mensagemDoConvite({ nome: 'Maria', quantidade: 1, titulo: 'Pipoqueira elétrica', link })
+  assert.ok(um.includes('o seu anúncio "Pipoqueira elétrica"'))
+  const dois = mensagemDoConvite({ nome: 'Maria', quantidade: 3, titulo: 'Pipoqueira elétrica', link })
+  assert.ok(dois.includes('os seus 3 anúncios ("Pipoqueira elétrica" e mais 2)'))
+  const longo = mensagemDoConvite({ nome: 'Maria', quantidade: 1, titulo: 'x'.repeat(90), link })
+  assert.ok(longo.includes(`"${'x'.repeat(49)}…"`))
+})
+
+test('compartilhar no grupo: mensagem e link do WhatsApp', () => {
+  const texto = mensagemDeCompartilhar({ titulo: 'Fogão 4 bocas', link: 'https://isac.app/anuncio/1' })
+  assert.ok(texto.includes('"Fogão 4 bocas"'))
+  assert.ok(texto.endsWith('https://isac.app/anuncio/1'))
+  assert.ok(mensagemDeCompartilhar({ titulo: 'Fogão', quantidade: 3, link: 'x' }).includes('"Fogão" e mais 2'))
+  assert.equal(linkWhatsAppParaCompartilhar('a b'), 'https://wa.me/?text=a%20b')
+})
+
+test('qual tela do convite mostrar', () => {
+  assert.equal(telaDoConvite(null), 'nao_vale')
+  assert.equal(telaDoConvite({ situacao: 'aberto', e_seu: true }), 'aberto')
+  assert.equal(telaDoConvite({ situacao: 'aceito', e_seu: true }), 'dono')
+  assert.equal(telaDoConvite({ situacao: 'aceito', e_seu: false }), 'visitante')
+})
+
+test('link para compartilhar: o do anúncio quando é um só e já está no ar', () => {
+  const id = '00000000-0000-4000-a000-000000000009'
+  assert.equal(linkParaCompartilhar('https://isac.app/', CODIGO, [{ situacao: 'publicado', anuncio_id: id }]), `https://isac.app/anuncio/${id}`)
+  assert.equal(linkParaCompartilhar('https://isac.app', CODIGO, [{ situacao: 'em_revisao', anuncio_id: id }]), `https://isac.app/convite/${CODIGO}`)
+  assert.equal(
+    linkParaCompartilhar('https://isac.app', CODIGO, [{ situacao: 'publicado', anuncio_id: id }, { situacao: 'publicado', anuncio_id: id }]),
+    `https://isac.app/convite/${CODIGO}`,
+  )
+  assert.equal(linkParaCompartilhar('https://isac.app', CODIGO, [{ situacao: 'publicado', anuncio_id: 'javascript:x' }]), `https://isac.app/convite/${CODIGO}`)
 })

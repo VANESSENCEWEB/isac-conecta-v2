@@ -158,6 +158,7 @@
 - [x] Banco dos convites (D15): `migrations/005_convites.sql`, com 25 testes
 - [x] Convites: Importar o grupo (cola ou .txt, lido em partes pela IA no modo convites), Fila de convites com o botão Convidar (abre o WhatsApp do ISAC com a mensagem e o SAIR), descartar e registrar SAIR (`src/pages/equipe/ImportarConvites.jsx` e `FilaConvites.jsx`)
 - [x] Tela `/convite/:codigo`: ver o anúncio, Entrar e publicar (volta para o convite depois do login), ou Não quero (`src/pages/visitante/ConviteAberto.jsx`)
+- [x] Convite personalizado: o nome aparece só depois de entrar com o telefone certo; depois do Publicar, o mesmo link mostra "Aguardando revisão do ISAC" ou "Publicado na vitrine", tem o Compartilhar no grupo do WhatsApp e a caixa do comércio com "Agora não". Quem abre o link compartilhado só vê o que já está publicado (`migrations/015_acompanhar_convite.sql`, com 12 testes, e `ConviteAcompanhar.jsx`). A mensagem do Convidar leva o título do anúncio
 
 - [x] Perfil da equipe no novo layout do Figma ("Perfil da equipe" e "· Desktop redesign"): menu na lateral com Sair no computador; no celular, atalhos e "Minha conta" com Sair (`src/pages/perfil/PerfilEquipe.jsx`)
 - [x] Navegação da equipe: botão Voltar nas telas internas, "Quem publicou" abre a página da conta (`/equipe/usuarios/:id`, com os anúncios dela) e a barra de baixo igual à dos outros perfis (Vitrine, Fila, + Importar o grupo, Denúncias, Perfil)

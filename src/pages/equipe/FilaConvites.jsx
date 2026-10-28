@@ -21,7 +21,12 @@ import './Equipe.css'
 // Devolve { mensagem, whatsapp }. whatsapp fica vazio quando não há telefone.
 function mensagemDoGrupo(grupo, codigo) {
   const link = linkDoConvite(window.location.origin, codigo)
-  const mensagem = mensagemDoConvite({ nome: grupo.nome, quantidade: grupo.itens.length, link })
+  const mensagem = mensagemDoConvite({
+    nome: grupo.nome,
+    quantidade: grupo.itens.length,
+    titulo: grupo.itens[0]?.titulo,
+    link,
+  })
   return { mensagem, whatsapp: linkWhatsAppDoConvite(grupo.telefone, mensagem) }
 }
 
