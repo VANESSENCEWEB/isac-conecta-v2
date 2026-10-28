@@ -6,9 +6,9 @@ import NavegacaoInferior from './NavegacaoInferior.jsx'
 import './CascaPagina.css'
 
 // Cabeçalho e barra usados nas telas que não são a Vitrine nem o Detalhe.
-// Recebe o miolo da página (children).
+// Recebe o miolo da página (children) e a variante do cabeçalho ("app" ou "inicio").
 // Devolve a página com busca, filtros, Anunciar e a navegação do perfil.
-export default function CascaPagina({ children }) {
+export default function CascaPagina({ children, variante = 'app' }) {
   const navigate = useNavigate()
   const [busca, setBusca] = useState('')
   const [aviso, setAviso] = useState('')
@@ -34,6 +34,7 @@ export default function CascaPagina({ children }) {
     <div className="tela">
       <div className="topo-pagina">
         <Cabecalho
+          variante={variante}
           busca={busca}
           onBusca={setBusca}
           onFiltros={() => navigate('/buscar')}

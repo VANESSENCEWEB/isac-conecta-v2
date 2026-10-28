@@ -96,6 +96,11 @@
   letter-spacing: -0.02em;
 }
 
+/* Quem chega pelos links do topo não fica com o título escondido atrás do cabeçalho fixo. */
+.inicio__bloco {
+  scroll-margin-top: 112px;
+}
+
 /* Como funciona: uma linha do tempo, com o número grande ligado por um traço. */
 .inicio__passos {
   display: grid;
