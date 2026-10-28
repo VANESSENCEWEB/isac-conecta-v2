@@ -21,12 +21,15 @@ import { FOTOS_POR_ANUNCIO, otimizarFoto } from '../utils/otimizarFoto.js'
 import {
   atualizarRascunho,
   descartarRascunho,
+  manterSo,
   montarRascunhos,
+  precisaEscolher,
   rascunhosProntos,
   whatsappDaConta,
 } from '../utils/rascunhoAnuncio.js'
 import ConfirmacaoPublicar from './publicar/ConfirmacaoPublicar.jsx'
 import EntradaPublicar from './publicar/EntradaPublicar.jsx'
+import EscolherAnuncios from './publicar/EscolherAnuncios.jsx'
 import EnviadoModeracao from './publicar/EnviadoModeracao.jsx'
 import PassosPublicar from './publicar/PassosPublicar.jsx'
 import RevisaoPublicar from './publicar/RevisaoPublicar.jsx'
@@ -83,6 +86,9 @@ export default function Publicar() {
   const [erroIa, setErroIa] = useState(null)
   const [rascunhos, setRascunhos] = useState([])
   const [fonte, setFonte] = useState('')
+  // Com muitos anúncios, antes da revisão o app pergunta: "escolher os que quero" ou "um por um".
+  // false = ainda perguntando; true = já está na revisão de sempre.
+  const [revisaoLiberada, setRevisaoLiberada] = useState(true)
   const [erroRevisao, setErroRevisao] = useState('')
   const [otimizando, setOtimizando] = useState('') // a chave do card que está otimizando fotos
   const [aceitou, setAceitou] = useState(false)
@@ -303,6 +309,7 @@ export default function Publicar() {
       categoriaLigada(rascunho.categoria, ligadas) ? rascunho : { ...rascunho, categoria: '' }
     ))
     setRascunhos(rascunhosNovos)
+    setRevisaoLiberada(!precisaEscolher(rascunhosNovos))
     setFonte(resposta?.fonte || '')
     setErroRevisao('')
     setPasso('revisao')
@@ -372,6 +379,15 @@ export default function Publicar() {
 
       return { ...rascunho, fotos: rascunho.fotos.filter((item) => item.chave !== chaveDaFoto) }
     }))
+  }
+
+  // "Escolher os que quero": guarda só os marcados e descarta os outros de uma vez.
+  // Recebe as chaves marcadas.
+  // Não devolve valor.
+  function manterEscolhidos(chaves) {
+    setRascunhos((atual) => manterSo(atual, chaves))
+    setErroRevisao('')
+    setRevisaoLiberada(true)
   }
 
   // Tira um card da lista que vai para a moderação.
@@ -491,7 +507,16 @@ export default function Publicar() {
           </section>
         ) : null}
 
-        {passo === 'revisao' ? (
+        {passo === 'revisao' && !revisaoLiberada ? (
+          <EscolherAnuncios
+            rascunhos={rascunhos}
+            onVoltar={voltarEntrada}
+            onConferirTodos={() => setRevisaoLiberada(true)}
+            onManter={manterEscolhidos}
+          />
+        ) : null}
+
+        {passo === 'revisao' && revisaoLiberada ? (
           <RevisaoPublicar
             rascunhos={rascunhos}
             fonte={fonte}
