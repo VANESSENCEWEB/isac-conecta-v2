@@ -19,7 +19,7 @@ async function idDaPessoa(supabase) {
 
 // Busca os dados da conta para o cartão do Perfil.
 // Não recebe argumentos.
-// Devolve { conta, erro }. conta: { nome, bairro, verificado, desde, telefone, papel }.
+// Devolve { conta, erro }. conta: { nome, bairro, verificado, desde, telefone, papel, foto }.
 export async function buscarMinhaConta() {
   if (!supabaseEstaConfigurado()) {
     return { conta: null, erro: 'O app ainda não está ligado ao banco.' }
@@ -33,7 +33,7 @@ export async function buscarMinhaConta() {
   }
 
   const [publico, privado] = await Promise.all([
-    supabase.from('perfis').select('nome, bairro, verificado, criado_em').eq('id', id).maybeSingle(),
+    supabase.from('perfis').select('nome, bairro, verificado, criado_em, foto').eq('id', id).maybeSingle(),
     supabase.from('perfis_privados').select('telefone, papel').eq('id', id).maybeSingle(),
   ])
 
@@ -49,6 +49,7 @@ export async function buscarMinhaConta() {
       desde: publico.data.criado_em,
       telefone: privado.data?.telefone || '',
       papel: privado.data?.papel || 'morador',
+      foto: publico.data.foto || '',
     },
     erro: '',
   }
@@ -102,6 +103,68 @@ export async function trocarSenha(nova, repeticao) {
     }
 
     return { erro: 'Não foi possível trocar a senha agora. Tente de novo.' }
+  }
+
+  return { erro: '' }
+}
+
+// -----------------------------------------------------------------------------
+// FOTO DE PERFIL (migration 013)
+// A foto já chega aqui quadrada e pequena (otimizarFoto com ladoMaximo 400).
+// Fica em "avatares/<id da conta>/<id novo>.webp". O banco confere a pasta e o formato.
+// -----------------------------------------------------------------------------
+const PASTA_DOS_AVATARES = 'avatares'
+
+// Troca a foto de perfil: sobe a nova, grava no perfil e apaga a antiga.
+// Recebe a foto otimizada ({ arquivo, tipo, extensao }) e o caminho da foto antiga (ou vazio).
+// Devolve { foto, erro }. foto = o caminho novo.
+export async function trocarFotoDePerfil(foto, caminhoAntigo = '') {
+  const supabase = obterSupabase()
+  const id = await idDaPessoa(supabase)
+
+  if (!id) {
+    return { foto: '', erro: 'Entre na sua conta para trocar a foto.' }
+  }
+
+  const caminho = `${id}/${crypto.randomUUID()}.${foto.extensao}`
+  const envio = await supabase.storage.from(PASTA_DOS_AVATARES).upload(caminho, foto.arquivo, {
+    contentType: foto.tipo,
+    upsert: false,
+  })
+
+  if (envio.error) {
+    return { foto: '', erro: 'A foto não subiu. Tente de novo.' }
+  }
+
+  const { data, error } = await supabase.from('perfis').update({ foto: caminho }).eq('id', id).select('foto')
+
+  if (error || !data?.length) {
+    // A foto subiu, mas não ficou no perfil: apaga para não sobrar arquivo solto.
+    await supabase.storage.from(PASTA_DOS_AVATARES).remove([caminho])
+    return { foto: '', erro: 'Não foi possível salvar a foto no perfil. Tente de novo.' }
+  }
+
+  if (caminhoAntigo) {
+    await supabase.storage.from(PASTA_DOS_AVATARES).remove([caminhoAntigo])
+  }
+
+  return { foto: caminho, erro: '' }
+}
+
+// Tira a foto de perfil (volta para as iniciais) e apaga o arquivo de verdade (LGPD).
+// Recebe o caminho da foto atual.
+// Devolve { erro }, vazio quando deu certo.
+export async function removerMinhaFoto(caminho) {
+  const supabase = obterSupabase()
+  const id = await idDaPessoa(supabase)
+  const { error } = await supabase.from('perfis').update({ foto: null }).eq('id', id)
+
+  if (error) {
+    return { erro: 'Não foi possível tirar a foto agora.' }
+  }
+
+  if (caminho) {
+    await supabase.storage.from(PASTA_DOS_AVATARES).remove([caminho])
   }
 
   return { erro: '' }

@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { erroDoArquivoDeFoto, medidasReduzidas, textoDoTamanho } from './otimizarFoto.js'
+import { erroDoArquivoDeFoto, medidasReduzidas, recorteQuadrado, textoDoTamanho } from './otimizarFoto.js'
 
 test('diminui para 1280 no lado maior, mantendo a proporção', () => {
   assert.deepEqual(medidasReduzidas(4000, 3000), { largura: 1280, altura: 960 })
@@ -22,4 +22,9 @@ test('só aceita imagem de até 15 MB', () => {
 test('tamanho escrito para gente', () => {
   assert.equal(textoDoTamanho(3.2 * 1024 * 1024), '3,2 MB')
   assert.equal(textoDoTamanho(180 * 1024), '180 KB')
+})
+
+test('recorteQuadrado pega o meio da foto', () => {
+  assert.deepEqual(recorteQuadrado(4000, 3000), { x: 500, y: 0, lado: 3000 })
+  assert.deepEqual(recorteQuadrado(1080, 1920), { x: 0, y: 420, lado: 1080 })
 })

@@ -76,6 +76,14 @@ export function baseDasFotos() {
   return url ? `${url}/storage/v1/object/public/anuncios/` : ''
 }
 
+// Endereço público da pasta das fotos de perfil (migration 013).
+// Não recebe argumentos.
+// Devolve "https://<projeto>.supabase.co/storage/v1/object/public/avatares/", ou vazio.
+export function baseDosAvatares() {
+  const url = limparUrlDoSupabase(lerVariavelDeAmbiente('VITE_SUPABASE_URL'))
+  return url ? `${url}/storage/v1/object/public/avatares/` : ''
+}
+
 // Entrega o cliente pronto.
 // Não recebe argumentos.
 // Devolve o mesmo cliente em todas as chamadas.

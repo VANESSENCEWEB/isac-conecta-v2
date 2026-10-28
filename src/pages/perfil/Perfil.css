@@ -937,3 +937,50 @@
     display: none;
   }
 }
+
+/* --- Foto de perfil (Meus dados) ------------------------------------------- */
+.foto-perfil__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.foto-perfil__previa {
+  width: 96px;
+  height: 96px;
+  font-size: 2rem;
+}
+
+.foto-perfil__acoes {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.foto-perfil__ajuda {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+/* O campo de arquivo fica escondido: o botão "Trocar foto" abre ele. */
+.foto-perfil__arquivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.foto-perfil__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.foto-perfil__botoes .botao {
+  flex: 1 1 140px;
+}

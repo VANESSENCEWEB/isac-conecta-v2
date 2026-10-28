@@ -41,6 +41,7 @@ function converterConta(linha) {
     nome: linha.nome || '',
     bairro: linha.bairro || '',
     verificado: Boolean(linha.verificado),
+    foto: linha.foto || '',
     desde: linha.criado_em,
     telefone: privado.telefone || '',
     papel: privado.papel || 'morador',
@@ -63,7 +64,7 @@ export async function listarContas({ busca = '', filtro = 'todas' } = {}) {
   let consulta = obterSupabase()
     .from('perfis')
     .select(`
-      id, nome, bairro, verificado, criado_em,
+      id, nome, bairro, verificado, criado_em, foto,
       perfis_privados!inner ( telefone, papel, suspenso_ate, motivo_suspensao ),
       anuncios!anuncios_autor_id_fkey ( count )
     `)
@@ -148,4 +149,22 @@ export async function buscarMinhaSuspensao() {
     ate: data?.suspenso_ate || null,
     motivo: data?.motivo_suspensao || '',
   }
+}
+
+// Equipe: remove uma foto de perfil imprópria (D23). Apaga o arquivo e volta para as iniciais.
+// Recebe o id da conta e o caminho da foto.
+// Devolve { erro }, vazio quando deu certo.
+export async function removerFotoDaConta(perfilId, caminho) {
+  const supabase = obterSupabase()
+  const { data, error } = await supabase.from('perfis').update({ foto: null }).eq('id', perfilId).select('id')
+
+  if (error || !data?.length) {
+    return { erro: 'Não foi possível remover a foto agora.' }
+  }
+
+  if (caminho) {
+    await supabase.storage.from('avatares').remove([caminho])
+  }
+
+  return { erro: '' }
 }

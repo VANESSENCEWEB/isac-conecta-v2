@@ -248,7 +248,7 @@ const COLUNAS_DA_VITRINE = `
   id, titulo, descricao, preco, tipo_preco, whatsapp, bairro, cidade, detalhes,
   origem, destaque_ate, criado_em,
   categorias!inner ( slug ),
-  perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em ),
+  perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em, foto ),
   anuncio_fotos ( id, caminho, ordem )
 `
 

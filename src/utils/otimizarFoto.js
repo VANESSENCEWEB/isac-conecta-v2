@@ -66,11 +66,21 @@ function canvasParaArquivo(canvas, tipo, qualidade) {
   })
 }
 
+// Calcula o recorte quadrado do meio da foto (para a foto de perfil).
+// Recebe a largura e a altura originais.
+// Devolve { x, y, lado }: onde começa o quadrado e o tamanho dele.
+export function recorteQuadrado(largura, altura) {
+  const lado = Math.min(largura, altura)
+  return { x: Math.round((largura - lado) / 2), y: Math.round((altura - lado) / 2), lado }
+}
+
 // Otimiza a foto: diminui e converte para WebP (ou JPEG, se precisar).
 // Só funciona no navegador. Respeita a rotação da foto do celular.
-// Recebe o arquivo escolhido.
+// Recebe o arquivo escolhido e as opções:
+//   ladoMaximo → o maior lado da foto final (1280 nos anúncios, 400 na foto de perfil);
+//   quadrado   → true corta o meio da foto num quadrado (foto de perfil).
 // Devolve { arquivo, tipo, extensao, largura, altura, tamanhoOriginal, tamanhoFinal }, ou { erro }.
-export async function otimizarFoto(original) {
+export async function otimizarFoto(original, { ladoMaximo = LADO_MAXIMO, quadrado = false } = {}) {
   const erro = erroDoArquivoDeFoto(original)
 
   if (erro) {
@@ -85,11 +95,15 @@ export async function otimizarFoto(original) {
     return { erro: 'Não conseguimos abrir essa foto. Tente tirar um print dela ou escolher outra.' }
   }
 
-  const { largura, altura } = medidasReduzidas(imagem.width, imagem.height)
+  // No quadrado, só o meio da foto entra; nos anúncios, a foto inteira.
+  const corte = quadrado ? recorteQuadrado(imagem.width, imagem.height) : { x: 0, y: 0, lado: 0 }
+  const origemLargura = quadrado ? corte.lado : imagem.width
+  const origemAltura = quadrado ? corte.lado : imagem.height
+  const { largura, altura } = medidasReduzidas(origemLargura, origemAltura, ladoMaximo)
   const canvas = document.createElement('canvas')
   canvas.width = largura
   canvas.height = altura
-  canvas.getContext('2d').drawImage(imagem, 0, 0, largura, altura)
+  canvas.getContext('2d').drawImage(imagem, corte.x, corte.y, origemLargura, origemAltura, 0, 0, largura, altura)
   imagem.close?.()
 
   // 1ª tentativa: WebP 80%. Se o navegador não fizer WebP, o tipo volta diferente.
