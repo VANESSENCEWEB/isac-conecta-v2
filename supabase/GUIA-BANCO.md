@@ -15,6 +15,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 | `migrations/007_limite_da_ia.sql` | Conta as análises com IA de cada pessoa por dia (limite justo da IA grátis, decisão D17) |
 | `migrations/009_fotos.sql` | Fotos no Storage (bucket `anuncios`, 1 MB, WebP ou JPEG), regras da pasta de cada pessoa e foto obrigatória em produtos e imóveis (D19) |
 | `migrations/008_moderar_anuncio.sql` | A função `moderar_anuncio`: aprovar, pedir ajuste ou recusar, gravando no histórico junto (Etapa 9) |
+| `migrations/014_painel_de_impacto.sql` | Painel de impacto: a função `painel_de_impacto` devolve só números somados, e só para a equipe |
 | `migrations/013_foto_de_perfil.sql` | Foto de perfil: pasta `avatares` no Storage (300 KB, WebP ou JPEG), cada pessoa só na própria pasta, a equipe apaga foto imprópria (D23) |
 | `migrations/012_comercio.sql` | Área do comércio: planos com preço fixo no banco, contratar destaque (pagamento simulado), a equipe aprova, recusa ou retira, e o pedido do selo Verificado (D22) |
 | `migrations/011_usuarios_e_categorias.sql` | Suspender e reativar contas (com motivo que a pessoa lê) e ligar, desligar e ordenar categorias (D21) |
@@ -24,6 +25,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 | `testes/convites_testes.sql` | 25 testes dos convites (quem lê, quem convida, quem aceita, SAIR, prazo de 7 dias) |
 | `testes/whatsapp_testes.sql` | 4 testes do WhatsApp da conta |
 | `testes/uso_ia_testes.sql` | 4 testes do limite da IA |
+| `testes/painel_testes.sql` | 6 testes do painel |
 | `testes/foto_de_perfil_testes.sql` | 8 testes da foto de perfil |
 | `testes/comercio_testes.sql` | 18 testes do destaque e do selo |
 | `testes/usuarios_categorias_testes.sql` | 12 testes de suspensão e categorias |
@@ -39,7 +41,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 6. Depois com `seed.sql`.
 7. Por último, `testes/rls_testes.sql`. Aparece uma tabela com 31 linhas. **Todas precisam dizer OK.**
 
-> **Já rodou até o 7 antes?** Rode só a `migrations/005_convites.sql` e depois `testes/convites_testes.sql` (25 linhas, todas OK). Depois, a `migrations/006_whatsapp_da_conta.sql` e `testes/whatsapp_testes.sql` (4 linhas, todas OK). Depois, a `migrations/007_limite_da_ia.sql` e `testes/uso_ia_testes.sql` (4 linhas, todas OK). Depois, a `migrations/008_moderar_anuncio.sql` e `testes/moderacao_testes.sql` (8 linhas, todas OK). E o `testes/meus_anuncios_testes.sql` (8 linhas, todas OK). Depois, a `migrations/009_fotos.sql` e `testes/fotos_testes.sql` (8 linhas, todas OK). Depois, a `migrations/010_denuncias.sql`, o `testes/denuncias_testes.sql` (10 linhas, todas OK) e o `testes/rls_testes.sql` de novo (o teste da RN09 mudou). Depois, a `migrations/011_usuarios_e_categorias.sql` e o `testes/usuarios_categorias_testes.sql` (12 linhas, todas OK). Depois, a `migrations/012_comercio.sql` e o `testes/comercio_testes.sql` (18 linhas, todas OK). Depois, a `migrations/013_foto_de_perfil.sql` e o `testes/foto_de_perfil_testes.sql` (8 linhas, todas OK). Aparece o aviso "pg_cron indisponível"? Veja a seção Convites no fim deste guia.
+> **Já rodou até o 7 antes?** Rode só a `migrations/005_convites.sql` e depois `testes/convites_testes.sql` (25 linhas, todas OK). Depois, a `migrations/006_whatsapp_da_conta.sql` e `testes/whatsapp_testes.sql` (4 linhas, todas OK). Depois, a `migrations/007_limite_da_ia.sql` e `testes/uso_ia_testes.sql` (4 linhas, todas OK). Depois, a `migrations/008_moderar_anuncio.sql` e `testes/moderacao_testes.sql` (8 linhas, todas OK). E o `testes/meus_anuncios_testes.sql` (8 linhas, todas OK). Depois, a `migrations/009_fotos.sql` e `testes/fotos_testes.sql` (8 linhas, todas OK). Depois, a `migrations/010_denuncias.sql`, o `testes/denuncias_testes.sql` (10 linhas, todas OK) e o `testes/rls_testes.sql` de novo (o teste da RN09 mudou). Depois, a `migrations/011_usuarios_e_categorias.sql` e o `testes/usuarios_categorias_testes.sql` (12 linhas, todas OK). Depois, a `migrations/012_comercio.sql` e o `testes/comercio_testes.sql` (18 linhas, todas OK). Depois, a `migrations/013_foto_de_perfil.sql` e o `testes/foto_de_perfil_testes.sql` (8 linhas, todas OK). Depois, a `migrations/014_painel_de_impacto.sql` e o `testes/painel_testes.sql` (6 linhas, todas OK). Aparece o aviso "pg_cron indisponível"? Veja a seção Convites no fim deste guia.
 
 > Já rodou o seed antes da 004? Sem problema: rode a 004 agora e os testes de novo. As duas ordens foram testadas.
 

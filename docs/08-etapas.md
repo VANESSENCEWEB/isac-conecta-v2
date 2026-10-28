@@ -186,8 +186,9 @@
 - [ ] **Melhorar com IA** (D17, só Plano Comércio): a IA sugere título, descrição e o que falta; a pessoa vê o antes e o depois e escolhe o que aceita
 
 ## Etapa 11 · Painel de impacto (nível 2)
-- [ ] Uma *view* SQL com os números somados
-- [ ] Tela do Painel com a barra até R$ 2.000 e as categorias mais procuradas
+- [x] Os números somados numa função do banco que só a equipe chama (`migrations/014_painel_de_impacto.sql`, com 6 testes). É função, e não *view*, porque a função confere quem pergunta
+- [x] Tela do Painel (`/equipe/painel`) com a barra até R$ 2.000, quantos comércios no Mensal faltam para a meta e as categorias com mais anúncios no ar. Sem nenhum dado pessoal
+- [ ] "Categorias mais procuradas" de verdade (precisaria contar buscas; hoje usa os anúncios no ar)
 
 ## Etapa 12 · Entrega
 - [ ] Rodar todo o [07](07-seguranca-e-lgpd.md) e o [09](09-testes-e-demo.md)
