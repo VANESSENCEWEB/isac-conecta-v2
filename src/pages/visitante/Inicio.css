@@ -1,14 +1,14 @@
 /* =============================================================================
    PÁGINA INICIAL (quem chega sem conta)
-   Celular primeiro: tudo empilhado. A partir de 900 px, o topo fica em duas colunas
-   (texto à esquerda, vídeo à direita) e as listas viram grades.
-   Só cores dos tokens.
+   A ousadia fica num lugar só: o "grupo ao vivo" do topo (GrupoAoVivo.css).
+   O resto é calmo: tipografia grande, sem cards repetidos.
+   Celular primeiro; a partir de 900 px o topo vira duas colunas. Só cores dos tokens.
    ============================================================================= */
 
 .inicio {
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: 72px;
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
@@ -18,7 +18,9 @@
 .inicio h1,
 .inicio h2,
 .inicio h3,
-.inicio p {
+.inicio p,
+.inicio dl,
+.inicio dd {
   margin: 0;
 }
 
@@ -26,7 +28,7 @@
   text-decoration: none;
 }
 
-/* --- Topo (hero) ----------------------------------------------------------- */
+/* --- Topo ------------------------------------------------------------------ */
 .inicio__hero {
   display: grid;
   gap: var(--espaco-8);
@@ -36,35 +38,24 @@
 .inicio__hero-texto {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-4);
-}
-
-.inicio__olho {
-  color: var(--cor-acao-publicar);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  gap: var(--espaco-5);
 }
 
 .inicio__hero h1 {
+  max-width: 11ch;
   color: var(--cor-acao-principal);
   font-family: var(--fonte-titulo);
-  font-size: clamp(2rem, 7vw, 3.5rem);
+  font-size: clamp(2.75rem, 11vw, 5.25rem);
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.inicio__hero h1 span {
-  color: var(--cor-acao-publicar);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
 }
 
 .inicio__subtitulo {
-  max-width: 54ch;
-  color: var(--cor-texto-secundario);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  max-width: 44ch;
+  color: var(--cor-texto-principal);
+  font-size: clamp(1.0625rem, 2.6vw, 1.25rem);
+  line-height: 1.55;
 }
 
 .inicio__acoes {
@@ -75,175 +66,158 @@
 
 .inicio__acoes .botao {
   flex: 1 1 180px;
-  gap: 8px;
 }
 
-.inicio__acoes .botao svg {
-  width: 18px;
-  height: 18px;
-}
-
-.inicio__confianca {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.inicio__assinatura {
+  max-width: 44ch;
   color: var(--cor-texto-secundario);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
-.inicio__confianca svg {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  color: var(--cor-acao-principal);
-}
-
-.inicio__hero-midia {
+.inicio__hero-palco {
   display: flex;
   justify-content: center;
 }
 
-.inicio__video {
-  display: block;
-  width: min(100%, 320px);
-  height: auto;
-  aspect-ratio: 308 / 448;
-  border-radius: var(--raio-card);
-  background: var(--cor-acao-principal);
-  box-shadow: var(--sombra-card);
-  object-fit: cover;
-}
-
-/* --- Seções ---------------------------------------------------------------- */
-.inicio__secao {
+/* --- Blocos ---------------------------------------------------------------- */
+.inicio__bloco {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-5);
+  gap: var(--espaco-6);
 }
 
-.inicio__secao h2,
+.inicio__bloco h2,
 .inicio__final h2 {
+  color: var(--cor-texto-principal);
   font-family: var(--fonte-titulo);
-  font-size: clamp(1.5rem, 4.5vw, 2.25rem);
-  line-height: 1.15;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
-.inicio__passos,
-.inicio__categorias,
-.inicio__beneficios {
+/* Como funciona: uma linha do tempo, com o número grande ligado por um traço. */
+.inicio__passos {
   display: grid;
+  gap: var(--espaco-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.inicio__passos li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--espaco-4);
+  row-gap: 4px;
+}
+
+.inicio__numero {
+  grid-row: 1 / 3;
+  color: var(--cor-acao-publicar);
+  font-family: var(--fonte-titulo);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 0.9;
+}
+
+.inicio__passos h3 {
+  font-size: 1.25rem;
+}
+
+.inicio__passos p {
+  max-width: 36ch;
+  color: var(--cor-texto-secundario);
+  line-height: 1.5;
+}
+
+/* Categorias: pílulas com a cor de cada uma, num parágrafo que quebra sozinho. */
+.inicio__categorias {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--espaco-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.inicio__passo,
-.inicio__beneficio {
+.inicio__categoria {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 var(--espaco-5);
+  border-radius: var(--raio-pilula);
+  color: var(--cor-texto-inverso);
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.125rem, 3.4vw, 1.5rem);
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.18s ease;
+}
+
+.inicio__categoria:hover {
+  transform: translateY(-2px);
+}
+
+.inicio__categoria--produtos { background: var(--cor-categoria-produtos); }
+.inicio__categoria--servicos { background: var(--cor-categoria-servicos); }
+.inicio__categoria--imoveis { background: var(--cor-categoria-imoveis-clara); color: var(--cor-texto-principal); }
+.inicio__categoria--vagas { background: var(--cor-categoria-vagas); }
+.inicio__categoria--eventos { background: var(--cor-categoria-eventos); }
+.inicio__categoria--comunitario { background: var(--cor-categoria-comunitario); }
+
+/* Para quem: uma lista de definições, sem cards. */
+.inicio__para-quem {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.inicio__para-quem div {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-2);
-  padding: var(--espaco-5);
-  border: 1.5px solid var(--cor-borda-padrao);
-  border-radius: var(--raio-card);
-  background: var(--cor-fundo-superficie);
+  gap: 6px;
+  padding-top: var(--espaco-4);
+  border-top: 2px solid var(--cor-acao-principal);
 }
 
-.inicio__passo h3,
-.inicio__beneficio h3 {
-  font-size: 1.125rem;
+.inicio__para-quem dt {
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+  font-weight: 800;
 }
 
-.inicio__passo p,
-.inicio__beneficio p {
+.inicio__para-quem dd {
+  max-width: 38ch;
   color: var(--cor-texto-secundario);
   line-height: 1.55;
 }
 
-.inicio__numero {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--cor-acao-publicar);
-  color: var(--cor-texto-sobre-publicar);
-  font-family: var(--fonte-titulo);
-  font-size: 1.25rem;
-  font-weight: 800;
-}
-
-/* Categorias: três por linha no celular, seis numa linha no computador. */
-.inicio__categorias {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.inicio__categoria {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: var(--espaco-2) 0;
+.inicio__seguranca {
+  max-width: 60ch;
   color: var(--cor-texto-principal);
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 600;
-  text-align: center;
-  text-decoration: none;
-}
-
-.inicio__categoria-circulo {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  transition: transform 0.2s ease;
-}
-
-.inicio__categoria:hover .inicio__categoria-circulo {
-  transform: translateY(-3px);
-}
-
-.inicio__categoria-circulo--produtos { background: var(--cor-categoria-produtos-clara); }
-.inicio__categoria-circulo--servicos { background: var(--cor-categoria-servicos-clara); }
-.inicio__categoria-circulo--imoveis { background: var(--cor-categoria-imoveis-clara); }
-.inicio__categoria-circulo--vagas { background: var(--cor-categoria-vagas-clara); }
-.inicio__categoria-circulo--eventos { background: var(--cor-categoria-eventos-clara); }
-.inicio__categoria-circulo--comunitario { background: var(--cor-categoria-comunitario-clara); }
-
-.inicio__beneficio-icone {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--raio-pequeno);
-  background: var(--cor-status-ativo-fundo);
-  color: var(--cor-acao-principal);
-}
-
-.inicio__beneficio-icone svg {
-  width: 22px;
-  height: 22px;
 }
 
 /* --- Chamada final --------------------------------------------------------- */
 .inicio__final {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-4);
+  gap: var(--espaco-5);
   padding: var(--espaco-8) var(--espaco-6);
-  border-radius: var(--raio-card);
+  border-radius: 32px;
   background: var(--cor-acao-principal);
+}
+
+.inicio__final h2 {
+  max-width: 16ch;
   color: var(--cor-texto-inverso);
 }
 
-.inicio__final p {
-  max-width: 56ch;
-  opacity: 0.9;
-}
-
-/* O botão "Já tenho conta" fica branco sobre o fundo verde. */
+/* "Já tenho conta" fica claro sobre o fundo verde. */
 .inicio__botao-claro {
   border-color: var(--cor-texto-inverso);
   background: transparent;
@@ -255,8 +229,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--espaco-3);
-  padding-top: var(--espaco-4);
-  border-top: 1.5px solid var(--cor-borda-padrao);
   color: var(--cor-texto-secundario);
   font-size: 0.875rem;
 }
@@ -264,7 +236,7 @@
 .inicio__rodape nav {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espaco-2) var(--espaco-5);
+  gap: 0 var(--espaco-5);
 }
 
 .inicio__rodape a {
@@ -280,29 +252,43 @@
   outline-offset: 3px;
 }
 
-/* --- Computador ------------------------------------------------------------ */
+/* --- Telas maiores --------------------------------------------------------- */
 @media (min-width: 720px) {
-  .inicio__passos {
+  .inicio__passos,
+  .inicio__para-quem {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .inicio__beneficios {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .inicio__passos li::after {
+    content: '';
+    position: absolute;
+    top: 22px;
+    right: -12px;
+    left: 64px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--cor-borda-padrao) 0 8px, transparent 8px 14px);
+    z-index: -1;
   }
 
-  .inicio__categorias {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .inicio__passos li:last-child::after {
+    display: none;
+  }
+
+  .inicio__passos h3 {
+    padding-right: var(--espaco-3);
+    background: var(--cor-fundo-pagina);
   }
 }
 
 @media (min-width: 900px) {
   .inicio {
-    gap: 80px;
+    gap: 112px;
     padding-top: var(--espaco-8);
   }
 
   .inicio__hero {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 64px;
   }
 
   .inicio__acoes .botao {
@@ -311,18 +297,11 @@
     min-width: 200px;
   }
 
-  .inicio__video {
-    width: min(100%, 360px);
-  }
-
-  .inicio__beneficios {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .inicio__final {
+    flex-direction: row;
     align-items: center;
-    padding: 56px var(--espaco-8);
-    text-align: center;
+    justify-content: space-between;
+    padding: 56px;
   }
 
   .inicio__rodape {
@@ -333,7 +312,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .inicio__categoria-circulo {
+  .inicio__categoria {
     transition: none;
   }
 }

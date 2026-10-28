@@ -191,7 +191,7 @@
 - [ ] "Categorias mais procuradas" de verdade (precisaria contar buscas; hoje usa os anúncios no ar)
 
 ## Página inicial
-- [x] Página inicial para quem chega sem conta (`/`): topo com o vídeo da capa (do GIF, agora em vídeo leve), Como funciona, categorias (abrem a vitrine filtrada), benefícios, chamada para criar conta e rodapé com os textos legais. Quem entrou na conta vai direto para a vitrine. A vitrine também fica em `/vitrine`. Título e descrição para o Google (`index.html`)
+- [x] Página inicial para quem chega sem conta (`/`): no topo, o "grupo ao vivo" (as mensagens chegam, a IA lê, as conversas somem e as vendas viram anúncios, com alerta de golpe), com botão de pausar e versão parada para quem pede menos movimento (`src/pages/visitante/GrupoAoVivo.jsx`); depois Como funciona, categorias (abrem a vitrine filtrada), para quem é, chamada para criar conta e rodapé com os textos legais. Quem entrou na conta vai direto para a vitrine. A vitrine também fica em `/vitrine`. Título e descrição para o Google (`index.html`)
 
 ## Etapa 12 · Entrega
 - [ ] Rodar todo o [07](07-seguranca-e-lgpd.md) e o [09](09-testes-e-demo.md)
