@@ -201,7 +201,7 @@ export default function ContratarDestaque() {
             <label className="negocio__aceite">
               <input type="checkbox" checked={aceitou} onChange={(evento) => setAceitou(evento.target.checked)} />
               <span>
-                Li e aceito o <Link to="/termos">Termo de Destaque</Link> e a <Link to="/privacidade">Política de privacidade</Link>.{' '}
+                Li e aceito o <Link to="/termo-destaque" target="_blank" rel="noopener noreferrer">Termo de Destaque</Link> e a <Link to="/privacidade" target="_blank" rel="noopener noreferrer">Política de privacidade</Link>.{' '}
                 {AVISO_SEM_GARANTIA}
               </span>
             </label>

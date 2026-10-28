@@ -182,7 +182,7 @@
 - [x] Pedir e acompanhar o selo (`/negocio/selo`, também no Perfil do morador como "Tenho um comércio"); aprovado, a conta vira comércio
 - [x] Tela da equipe Selos e destaques (`/equipe/selos`): aprovar ou recusar selos; aprovar, recusar ou retirar destaques na hora (RN06)
 - [x] Card e Detalhe com o selo "Destaque" e "Verificado"
-- [ ] Página própria do Termo de Destaque (hoje o aceite aponta para os Termos de uso)
+- [x] Página do Termo de Destaque (`/termo-destaque`, terceira aba das Regras), com planos, pagamento simulado, análise, retirada e o que o ISAC não garante; o aceite do Contratar destaque abre ela numa aba nova
 - [ ] **Melhorar com IA** (D17, só Plano Comércio): a IA sugere título, descrição e o que falta; a pessoa vê o antes e o depois e escolhe o que aceita
 
 ## Etapa 11 · Painel de impacto (nível 2)

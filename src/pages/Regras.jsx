@@ -243,6 +243,79 @@ const POLITICA = [
   },
 ]
 
+const AVISO_DESTAQUE =
+  'Rascunho do MVP, feito pela equipe do projeto. Nesta versão o pagamento é simulado (ambiente de teste) e nada é cobrado. Antes de cobrar de verdade, o ISAC deve pedir a revisão de um advogado e atualizar este termo.'
+
+// Termo de Destaque (RF25): o que o comércio aceita ao contratar um destaque.
+// Os valores e prazos são os mesmos do banco (migration 012, decisão D22).
+const TERMO_DESTAQUE = [
+  {
+    titulo: '1. O que é o destaque',
+    paragrafos: [
+      'O destaque coloca um anúncio no carrossel "Em destaque", no topo da vitrine, com o selo "Destaque". É para comércios com o selo Verificado.',
+    ],
+  },
+  {
+    titulo: '2. Planos e valores',
+    itens: [
+      'Semanal: R$ 15,00 por 7 dias.',
+      'Mensal: R$ 30,00 por 30 dias.',
+      'Os dias começam a contar quando a equipe do ISAC aprova o destaque.',
+      'Se você renovar antes de acabar, o novo período começa quando o atual terminar. Você não perde nenhum dia.',
+    ],
+  },
+  {
+    titulo: '3. Pagamento',
+    itens: [
+      'Nesta versão o pagamento é simulado (ambiente de teste): nenhum valor é cobrado, e o código Pix mostrado não paga nada.',
+      'O comprovante desta versão é de teste e não tem valor fiscal.',
+      'Quando a cobrança for de verdade, este termo será atualizado e pediremos o seu aceite de novo.',
+    ],
+  },
+  {
+    titulo: '4. Análise da equipe do ISAC',
+    itens: [
+      'Todo destaque passa pela análise da equipe antes de aparecer.',
+      'O destaque pode ser recusado. Você vê o motivo em Meu negócio.',
+      'O anúncio precisa estar aprovado e no ar durante todo o destaque.',
+    ],
+  },
+  {
+    titulo: '5. Quando o destaque é retirado',
+    paragrafos: ['A equipe pode retirar o destaque na hora, com o motivo, quando:'],
+    itens: [
+      'houver denúncia consistente contra o anúncio;',
+      'o anúncio desrespeitar os Termos de uso (por exemplo, item proibido ou golpe);',
+      'o anúncio for editado e voltar para a análise, ou for encerrado.',
+    ],
+  },
+  {
+    titulo: '6. O que o ISAC não garante',
+    itens: [
+      'O ISAC não garante número de contatos, de visitas nem de vendas.',
+      'A posição no carrossel pode mudar, porque ele mostra os destaques ativos em sequência.',
+    ],
+  },
+  {
+    titulo: '7. A responsabilidade continua sua',
+    paragrafos: [
+      'O destaque não muda nada nos Termos de uso: você continua responsável pelo anúncio, pelas informações e pela negociação. O destaque também não dispensa a moderação.',
+    ],
+  },
+  {
+    titulo: '8. Para onde vai o valor',
+    paragrafos: [
+      'O valor dos destaques ajuda a manter a plataforma e as ações do ISAC no bairro.',
+    ],
+  },
+  {
+    titulo: '9. Seus dados',
+    paragrafos: [
+      'Guardamos o plano, o valor, as datas e o código do comprovante, para o controle do destaque. A equipe vê esses dados só para decidir o destaque. No painel de impacto do ISAC aparecem só números somados, sem o nome de ninguém. Mais detalhes na Política de privacidade.',
+    ],
+  },
+]
+
 // Desenha parágrafos, lista e linhas de uma seção.
 // Recebe a seção.
 // Devolve os blocos de texto, sem HTML vindo de fora.
@@ -270,41 +343,62 @@ function Secao({ secao }) {
   )
 }
 
-// Termos de uso e Política de privacidade, no mesmo formato do Figma.
-// Recebe a aba: "termos" ou "privacidade".
-// Devolve a página com as duas abas.
+// O conteúdo de cada aba: as seções, o aviso de rascunho e o texto de abertura.
+const ABAS = {
+  termos: {
+    secoes: TERMOS,
+    aviso: AVISO_TERMOS,
+    versao: 'Versão 1.0 · Atualizado em 15 de outubro de 2026',
+    abertura: 'Bem-vindo ao ISAC Conecta, a vitrine on-line da economia do bairro. Ao criar uma conta ou publicar um anúncio, você declara que leu e aceita estes Termos e a nossa Política de Privacidade. Se não concordar, não use a plataforma.',
+  },
+  privacidade: {
+    secoes: POLITICA,
+    aviso: AVISO_POLITICA,
+    versao: 'Versão 1.0 · Atualizado em 15 de outubro de 2026',
+    abertura: 'Esta política explica, em linguagem simples, quais dados o ISAC Conecta coleta, para que usa, com quem compartilha e quais são os seus direitos.',
+  },
+  destaque: {
+    secoes: TERMO_DESTAQUE,
+    aviso: AVISO_DESTAQUE,
+    versao: 'Versão 1.0 · Atualizado em 28 de outubro de 2026',
+    abertura: 'Este termo vale para quem contrata um destaque na Área do comércio. Ele completa os Termos de uso e a Política de privacidade.',
+  },
+}
+
+// As abas do topo, na ordem.
+const LISTA_DE_ABAS = [
+  { id: 'termos', rotulo: 'Termos de uso', para: '/termos' },
+  { id: 'privacidade', rotulo: 'Política de privacidade', para: '/privacidade' },
+  { id: 'destaque', rotulo: 'Termo de Destaque', para: '/termo-destaque' },
+]
+
+// Termos de uso, Política de privacidade e Termo de Destaque, no mesmo formato do Figma.
+// Recebe a aba: "termos", "privacidade" ou "destaque".
+// Devolve a página com as três abas.
 export default function Regras({ aba }) {
-  const termosAtivo = aba === 'termos'
-  const secoes = termosAtivo ? TERMOS : POLITICA
-  const abertura = termosAtivo
-    ? 'Bem-vindo ao ISAC Conecta, a vitrine on-line da economia do bairro. Ao criar uma conta ou publicar um anúncio, você declara que leu e aceita estes Termos e a nossa Política de Privacidade. Se não concordar, não use a plataforma.'
-    : 'Esta política explica, em linguagem simples, quais dados o ISAC Conecta coleta, para que usa, com quem compartilha e quais são os seus direitos.'
+  const atual = ABAS[aba] ? aba : 'termos'
+  const { secoes, aviso, abertura, versao } = ABAS[atual]
 
   return (
     <CascaPagina>
       <main className="regras">
         <p className="regras__olho">Termos e privacidade</p>
         <h1>Regras do ISAC Conecta</h1>
-        <p className="regras__versao">Versão 1.0 · Atualizado em 15 de outubro de 2026</p>
+        <p className="regras__versao">{versao}</p>
         <div className="regras__abas" role="tablist" aria-label="Textos legais">
-          <Link
-            to="/termos"
-            role="tab"
-            aria-selected={termosAtivo}
-            className={termosAtivo ? 'regras__aba regras__aba--ativa' : 'regras__aba'}
-          >
-            Termos de uso
-          </Link>
-          <Link
-            to="/privacidade"
-            role="tab"
-            aria-selected={!termosAtivo}
-            className={termosAtivo ? 'regras__aba' : 'regras__aba regras__aba--ativa'}
-          >
-            Política de privacidade
-          </Link>
+          {LISTA_DE_ABAS.map((item) => (
+            <Link
+              key={item.id}
+              to={item.para}
+              role="tab"
+              aria-selected={atual === item.id}
+              className={atual === item.id ? 'regras__aba regras__aba--ativa' : 'regras__aba'}
+            >
+              {item.rotulo}
+            </Link>
+          ))}
         </div>
-        <p className="regras__nota">{termosAtivo ? AVISO_TERMOS : AVISO_POLITICA}</p>
+        <p className="regras__nota">{aviso}</p>
         <p>{abertura}</p>
         {secoes.map((secao) => (
           <Secao key={secao.titulo} secao={secao} />

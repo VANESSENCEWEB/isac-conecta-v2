@@ -47,6 +47,7 @@ export default function App() {
             <Route path="/anuncio/:id" element={<Detalhe />} />
             <Route path="/termos" element={<Regras aba="termos" />} />
             <Route path="/privacidade" element={<Regras aba="privacidade" />} />
+            <Route path="/termo-destaque" element={<Regras aba="destaque" />} />
             <Route
               path="/entrar"
               element={

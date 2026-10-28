@@ -112,3 +112,17 @@
 .regras li {
   padding-left: 4px;
 }
+
+/* Três abas no celular: o texto pode quebrar em duas linhas, sem sair da caixa. */
+@media (max-width: 480px) {
+  .regras__abas {
+    border-radius: var(--raio-medio);
+  }
+
+  .regras__aba {
+    padding: 8px 6px;
+    border-radius: var(--raio-pequeno);
+    font-size: 13px;
+    line-height: 17px;
+  }
+}
