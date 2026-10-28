@@ -1,8 +1,9 @@
 -- =============================================================================
 -- TESTES DA FOTO DE PERFIL (migration 013)
 -- Como rodar: Supabase → SQL Editor → cole este arquivo → Run ("Run without RLS").
--- Precisa das migrations 001 a 013 e do seed.sql. Não muda nada no banco:
--- cada teste termina com um "raise", que desfaz o que ele fez.
+-- Precisa das migrations 001 a 013 e do seed.sql. Não muda nada no banco.
+-- O Supabase não deixa apagar arquivos do Storage pelo SQL: isso o app faz pela API.
+-- Aqui conferimos a regra de apagar e o perfil. Cada teste termina com um "raise", que desfaz o que ele fez.
 -- =============================================================================
 
 create temp table if not exists resultado_testes (n serial, teste text, resultado text, detalhe text);
@@ -98,32 +99,30 @@ begin
     perform pg_temp.anotar('Ninguém mexe na foto dos outros', sqlerrm);
   end;
 
-  -- 7. A equipe remove uma foto imprópria (o perfil e o arquivo)
+  -- 7. A equipe tira a foto imprópria do perfil de outra pessoa
+  --    (o arquivo é apagado pelo app, pela API do Storage: o Supabase não deixa apagar pelo SQL)
   begin
     update public.perfis set foto = v_foto_maria where id = v_maria;
-    insert into storage.objects (bucket_id, name, owner) values ('avatares', v_foto_maria, v_maria);
     perform pg_temp.como('authenticated', v_moderador);
-    delete from storage.objects where bucket_id = 'avatares' and name = v_foto_maria;
     update public.perfis set foto = null where id = v_maria;
     perform pg_temp.como('anon', null);
     select foto into t from public.perfis where id = v_maria;
-    select count(*) into n from storage.objects where bucket_id = 'avatares' and name = v_foto_maria;
-    if t is null and n = 0 then raise exception 'resultado:OK'; end if;
-    raise exception 'resultado:foto %, arquivos %', t, n;
+    if t is null then raise exception 'resultado:OK'; end if;
+    raise exception 'resultado:a foto continuou: %', t;
   exception when others then
-    perform pg_temp.anotar('Equipe remove foto imprópria', sqlerrm);
+    perform pg_temp.anotar('Equipe tira a foto imprópria do perfil', sqlerrm);
   end;
 
-  -- 8. Morador não apaga o arquivo da foto de outra pessoa
+  -- 8. A regra de apagar arquivo vale só para a própria pasta ou para a equipe
   begin
-    insert into storage.objects (bucket_id, name, owner) values ('avatares', v_foto_ana, v_ana);
-    perform pg_temp.como('authenticated', v_maria);
-    delete from storage.objects where bucket_id = 'avatares' and name = v_foto_ana;
-    get diagnostics n = row_count;
-    if n = 0 then raise exception 'resultado:OK'; end if;
-    raise exception 'resultado:a Maria apagou a foto da Ana';
+    select count(*) into n from pg_policies
+    where schemaname = 'storage' and tablename = 'objects' and cmd = 'DELETE'
+      and policyname = 'avatares: apaga da própria pasta'
+      and qual like '%foldername%' and qual like '%auth.uid()%' and qual like '%eh_moderador%';
+    if n = 1 then raise exception 'resultado:OK'; end if;
+    raise exception 'resultado:a regra de apagar não está certa (% regra)', n;
   exception when others then
-    perform pg_temp.anotar('Morador não apaga a foto dos outros', sqlerrm);
+    perform pg_temp.anotar('Apagar arquivo: só a própria pasta ou a equipe', sqlerrm);
   end;
 end;
 $$;

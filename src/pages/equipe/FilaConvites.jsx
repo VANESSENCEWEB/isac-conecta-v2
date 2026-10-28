@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
+import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import { IconeAviso } from '../../components/Icones.jsx'
 import { descartarConvite, listarFilaDeConvites, marcarConviteEnviado, registrarSair } from '../../services/convites.js'
@@ -209,6 +210,7 @@ export default function FilaConvites() {
   return (
     <CascaPagina>
       <main className="equipe">
+        <BotaoVoltar destino="/perfil" />
         <header className="equipe__cabeca">
           <p className="equipe__olho">EQUIPE ISAC · CONVITES</p>
           <h1>Convites</h1>

@@ -1043,3 +1043,64 @@
   color: var(--cor-texto-inverso);
   font-weight: 700;
 }
+
+/* --- Página de uma conta (equipe) ------------------------------------------ */
+.conta h2 a {
+  color: var(--cor-texto-principal);
+}
+
+.conta h2 a:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.conta-anuncios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-anuncios__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  min-height: 56px;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  text-decoration: none;
+}
+
+.conta-anuncios__item:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.conta-anuncios__texto {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.conta-anuncios__texto span {
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+}
+
+/* "Quem publicou" na Análise vira link para a conta. */
+.analise__dados dd a {
+  color: var(--cor-texto-link);
+  font-weight: 700;
+}
+
+.fila__linha a {
+  color: var(--cor-texto-link);
+  font-weight: 700;
+}

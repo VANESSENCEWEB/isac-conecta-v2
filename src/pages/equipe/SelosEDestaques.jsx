@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
+import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import {
   decidirDestaque,
@@ -215,6 +216,7 @@ export default function SelosEDestaques() {
   return (
     <CascaPagina>
       <main className="equipe">
+        <BotaoVoltar destino="/perfil" />
         <header className="equipe__cabeca">
           <p className="equipe__olho">EQUIPE ISAC · COMÉRCIO</p>
           <h1>Selos e destaques</h1>

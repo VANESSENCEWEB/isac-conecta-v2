@@ -1,88 +1,12 @@
 import { useEffect, useState } from 'react'
 import Alerta from '../../components/Alerta.jsx'
-import Avatar from '../../components/Avatar.jsx'
-import Botao from '../../components/Botao.jsx'
+import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import { IconeBusca } from '../../components/Icones.jsx'
 import { listarContas, reativarConta, removerFotoDaConta, suspenderConta } from '../../services/usuarios.js'
-import { FILTROS_DE_CONTA, linkDoAviso, textoDaSuspensao } from '../../utils/contas.js'
-import { mascararWhatsapp } from '../../utils/rascunhoAnuncio.js'
-import FolhaSuspensao from './FolhaSuspensao.jsx'
+import { FILTROS_DE_CONTA } from '../../utils/contas.js'
+import CartaoConta from './CartaoConta.jsx'
 import './Equipe.css'
-
-const NOMES_DOS_PAPEIS = { morador: 'Morador', comercio: 'Comércio', moderador: 'Equipe ISAC' }
-
-// Escreve "desde out/2026".
-// Recebe a data em texto (ISO).
-// Devolve o texto.
-function desde(dataIso) {
-  return new Date(dataIso).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace(' de ', '/').replace('.', '')
-}
-
-// O card de uma conta: dados, situação e as ações da equipe.
-// Recebe a conta, se a folha está aberta, se está salvando, o erro e as ações.
-// Devolve o item da lista.
-function CartaoConta({ conta, folhaAberta, enviando, erroServidor, onAbrirSuspender, onSuspender, onReativar, onRemoverFoto, onCancelar }) {
-  const aviso = linkDoAviso(conta.telefone, conta.nome)
-  const daEquipe = conta.papel === 'moderador'
-
-  return (
-    <li className={conta.suspensa ? 'conta conta--suspensa' : 'conta'}>
-      <div className="fila__topo">
-        <span className={`conta__papel conta__papel--${conta.papel}`}>{NOMES_DOS_PAPEIS[conta.papel] || conta.papel}</span>
-        <span className="fila__tempo">desde {desde(conta.desde)}</span>
-      </div>
-      <div className="conta__quem">
-        <Avatar nome={conta.nome} foto={conta.foto} className="conta__avatar" />
-        <h2 className="fila__titulo">
-          {conta.nome}
-          {conta.verificado ? <span className="conta__verificado"> · Verificado</span> : null}
-        </h2>
-      </div>
-      <p className="fila__linha">
-        {conta.bairro || 'Sem bairro'} · {mascararWhatsapp(conta.telefone) || 'sem telefone'} · {conta.anuncios === 1 ? '1 anúncio' : `${conta.anuncios} anúncios`}
-      </p>
-
-      {conta.suspensa ? (
-        <p className="fila__aviso fila__aviso--golpe">
-          <span>
-            <strong>Suspensa {textoDaSuspensao(conta.suspensoAte)}.</strong> {conta.motivoSuspensao}
-          </span>
-        </p>
-      ) : null}
-
-      {folhaAberta ? (
-        <FolhaSuspensao
-          nome={conta.nome}
-          enviando={enviando}
-          erroServidor={erroServidor}
-          onConfirmar={onSuspender}
-          onCancelar={onCancelar}
-        />
-      ) : (
-        <div className="analise__decisoes">
-          {aviso ? (
-            <a className="botao botao--secundario" href={aviso} target="_blank" rel="noopener noreferrer">
-              Avisar no WhatsApp
-            </a>
-          ) : null}
-          {conta.foto ? (
-            <Botao tipo="perigo-contorno" onClick={onRemoverFoto} desabilitado={enviando}>Remover foto</Botao>
-          ) : null}
-          {daEquipe ? null : conta.suspensa ? (
-            <Botao tipo="destaque" onClick={onReativar} desabilitado={enviando}>{enviando ? 'Salvando…' : 'Reativar conta'}</Botao>
-          ) : (
-            <Botao tipo="perigo-contorno" onClick={onAbrirSuspender} desabilitado={enviando}>Suspender</Botao>
-          )}
-        </div>
-      )}
-
-      {!folhaAberta && erroServidor ? (
-        <Alerta tipo="erro" titulo="Não deu certo">{erroServidor}</Alerta>
-      ) : null}
-    </li>
-  )
-}
 
 // Tela Usuários da equipe (RF37): buscar por nome ou telefone, filtrar,
 // avisar pelo WhatsApp do ISAC, suspender e reativar.
@@ -146,6 +70,7 @@ export default function ListaUsuarios() {
   return (
     <CascaPagina>
       <main className="equipe">
+        <BotaoVoltar destino="/perfil" />
         <header className="equipe__cabeca">
           <p className="equipe__olho">EQUIPE ISAC · USUÁRIOS</p>
           <h1>Usuários</h1>

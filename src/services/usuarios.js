@@ -168,3 +168,42 @@ export async function removerFotoDaConta(perfilId, caminho) {
 
   return { erro: '' }
 }
+
+// Equipe: uma conta só, com os anúncios dela (página /equipe/usuarios/:id).
+// Recebe o id da conta.
+// Devolve { conta, anuncios, erro }. conta = null quando não existe.
+// anuncios: [{ id, titulo, status, criadoEm }], do mais novo para o mais antigo.
+export async function buscarContaParaEquipe(perfilId) {
+  if (!supabaseEstaConfigurado()) {
+    return { conta: null, anuncios: [], erro: 'O app ainda não está ligado ao banco.' }
+  }
+
+  const supabase = obterSupabase()
+  const [perfil, anuncios] = await Promise.all([
+    supabase
+      .from('perfis')
+      .select(`
+        id, nome, bairro, verificado, criado_em, foto,
+        perfis_privados ( telefone, papel, suspenso_ate, motivo_suspensao ),
+        anuncios!anuncios_autor_id_fkey ( count )
+      `)
+      .eq('id', perfilId)
+      .maybeSingle(),
+    supabase
+      .from('anuncios')
+      .select('id, titulo, status, criado_em')
+      .eq('autor_id', perfilId)
+      .order('criado_em', { ascending: false })
+      .limit(50),
+  ])
+
+  if (perfil.error || anuncios.error) {
+    return { conta: null, anuncios: [], erro: mensagemDoErro(perfil.error || anuncios.error) }
+  }
+
+  return {
+    conta: perfil.data ? converterConta(perfil.data) : null,
+    anuncios: (anuncios.data || []).map((linha) => ({ id: linha.id, titulo: linha.titulo, status: linha.status, criadoEm: linha.criado_em })),
+    erro: '',
+  }
+}

@@ -53,7 +53,10 @@ function CardMontado({ anuncio }) {
         <dl className="analise__dados">
           <div><dt>Bairro</dt><dd>{anuncio.bairro}</dd></div>
           <div><dt>WhatsApp</dt><dd>{mascararWhatsapp(anuncio.whatsapp) || '—'}</dd></div>
-          <div><dt>Quem publicou</dt><dd>{anuncio.nomeAnunciante}</dd></div>
+          <div>
+            <dt>Quem publicou</dt>
+            <dd>{anuncio.autorId ? <Link to={`/equipe/usuarios/${anuncio.autorId}`}>{anuncio.nomeAnunciante}</Link> : anuncio.nomeAnunciante}</dd>
+          </div>
           <div><dt>Origem</dt><dd>{anuncio.origem === 'importado' ? 'Conversa do grupo' : 'Colado pela pessoa'}</dd></div>
           {anuncio.detalhes.map((item) => (
             <div key={item.rotulo}><dt>{item.rotulo}</dt><dd>{item.valor}</dd></div>

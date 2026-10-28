@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Alerta from '../../components/Alerta.jsx'
+import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import { IconeSeta } from '../../components/Icones.jsx'
 import { buscarCategoria } from '../../dados/categorias.js'
@@ -103,6 +104,7 @@ export default function ListaCategorias() {
   return (
     <CascaPagina>
       <main className="equipe">
+        <BotaoVoltar destino="/perfil" />
         <header className="equipe__cabeca">
           <p className="equipe__olho">EQUIPE ISAC · CATEGORIAS</p>
           <h1>Categorias</h1>

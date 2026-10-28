@@ -160,6 +160,7 @@
 - [x] Tela `/convite/:codigo`: ver o anúncio, Entrar e publicar (volta para o convite depois do login), ou Não quero (`src/pages/visitante/ConviteAberto.jsx`)
 
 - [x] Perfil da equipe no novo layout do Figma ("Perfil da equipe" e "· Desktop redesign"): menu na lateral com Sair no computador; no celular, atalhos e "Minha conta" com Sair (`src/pages/perfil/PerfilEquipe.jsx`)
+- [x] Navegação da equipe: botão Voltar nas telas internas, "Quem publicou" abre a página da conta (`/equipe/usuarios/:id`, com os anúncios dela) e a barra de baixo igual à dos outros perfis (Vitrine, Fila, + Importar o grupo, Denúncias, Perfil)
 
 **Pronto quando:** um anúncio aprovado aparece na Vitrine, e um recusado mostra o motivo para o dono.
 
