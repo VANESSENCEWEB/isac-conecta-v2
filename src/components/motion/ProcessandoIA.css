@@ -244,6 +244,20 @@
   color: var(--cor-texto-inverso);
 }
 
+/* Uma grade fininha por cima do painel verde, para dar o ar de "tela de computador" */
+.conversa::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--cor-neon-verde) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--cor-neon-azul) 9%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(120% 90% at 50% 100%, black 30%, transparent 85%);
+  pointer-events: none;
+}
+
 .conversa__aurora {
   position: absolute;
   z-index: -1;
@@ -480,8 +494,31 @@
   animation: bolha-entra 300ms ease-out both;
 }
 
+/* A mensagem que a IA está lendo: borda e brilho neon azul e verde,
+   como uma tela de computador "escaneando" o texto. */
 .bolha--lendo {
-  border-color: var(--cor-acao-publicar);
+  border-color: var(--cor-neon-azul);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--cor-neon-verde) 70%, transparent),
+    0 0 16px color-mix(in oklch, var(--cor-neon-azul) 55%, transparent),
+    0 0 36px color-mix(in oklch, var(--cor-neon-verde) 30%, transparent);
+  animation: bolha-entra 300ms ease-out both, bolha-neon 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes bolha-neon {
+  from {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--cor-neon-verde) 60%, transparent),
+      0 0 10px color-mix(in oklch, var(--cor-neon-azul) 40%, transparent),
+      0 0 24px color-mix(in oklch, var(--cor-neon-verde) 20%, transparent);
+  }
+
+  to {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--cor-neon-verde) 90%, transparent),
+      0 0 20px color-mix(in oklch, var(--cor-neon-azul) 65%, transparent),
+      0 0 44px color-mix(in oklch, var(--cor-neon-verde) 40%, transparent);
+  }
 }
 
 .bolha--lida {
@@ -501,8 +538,9 @@
   right: 10px;
   padding: 2px 8px;
   border-radius: var(--raio-pilula);
-  background: var(--cor-acao-publicar);
-  color: var(--cor-texto-sobre-publicar);
+  background: linear-gradient(90deg, var(--cor-neon-azul), var(--cor-neon-verde));
+  color: var(--cor-acao-principal);
+  box-shadow: 0 0 12px color-mix(in oklch, var(--cor-neon-azul) 60%, transparent);
   font-size: 10px;
   font-weight: 700;
   animation: bolha-chip 260ms var(--mola) both;
@@ -516,7 +554,8 @@
   right: 0;
   top: 0;
   height: 3px;
-  background: linear-gradient(90deg, transparent, var(--cor-acao-publicar), transparent);
+  background: linear-gradient(90deg, transparent, var(--cor-neon-azul), var(--cor-neon-verde), transparent);
+  box-shadow: 0 0 10px var(--cor-neon-azul);
   animation: bolha-varre 900ms ease-in-out infinite alternate;
 }
 

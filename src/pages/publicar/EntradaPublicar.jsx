@@ -5,6 +5,7 @@ import { LIMITE_DE_CARACTERES } from '../../services/ia.js'
 import { nomeParaMostrar } from '../../utils/conversaWhatsApp.js'
 import { AvisoProibido, AvisoResponsabilidade } from './AvisosPublicar.jsx'
 import EscolherAutor from './EscolherAutor.jsx'
+import GuiaExportar from './GuiaExportar.jsx'
 import PassosPublicar from './PassosPublicar.jsx'
 
 // Primeiro passo: colar a mensagem ou importar o .txt do WhatsApp.
@@ -12,6 +13,8 @@ import PassosPublicar from './PassosPublicar.jsx'
 // a leitura do arquivo, a remoção do arquivo, quem escreveu na conversa
 // ("Qual desses é você?"), o erro e o clique em analisar.
 // Devolve o campo, o botão de importar e o botão Processar com IA.
+// Celular: o guia "Como tirar a conversa do WhatsApp" vem primeiro, depois o campo,
+// os avisos e o botão. Computador: o campo à esquerda e o guia e os avisos à direita.
 export default function EntradaPublicar({
   texto,
   onTexto,
@@ -60,106 +63,107 @@ export default function EntradaPublicar({
         <p>A IA lê o texto do jeito que está no grupo e monta o anúncio para você conferir.</p>
       </header>
 
-      {perguntarAutor ? null : (
-        <div className="campo">
-          <label htmlFor="texto-anuncio">{autorEscolhido ? 'Suas mensagens' : 'Cole a mensagem ou a conversa'}</label>
-          <textarea
-            id="texto-anuncio"
-            value={texto}
-            placeholder="Cole aqui, do jeito que está no WhatsApp: o que é, o preço, o bairro e o contato."
-            onChange={(evento) => onTexto(evento.target.value)}
+      <div className="publicar__entrada-grade">
+        <div className="publicar__entrada-guia">
+          <GuiaExportar />
+        </div>
+
+        <div className="publicar__entrada-principal">
+          {perguntarAutor ? null : (
+            <div className="campo">
+              <label htmlFor="texto-anuncio">{autorEscolhido ? 'Suas mensagens' : 'Cole a mensagem ou a conversa'}</label>
+              <textarea
+                id="texto-anuncio"
+                value={texto}
+                placeholder="Cole aqui, do jeito que está no WhatsApp: o que é, o preço, o bairro e o contato."
+                onChange={(evento) => onTexto(evento.target.value)}
+              />
+              <p className="campo__ajuda">
+                {texto.length.toLocaleString('pt-BR')} / {LIMITE_DE_CARACTERES.toLocaleString('pt-BR')} caracteres
+              </p>
+            </div>
+          )}
+
+          <div className="publicar__importar">
+            <input
+              ref={refArquivo}
+              className="publicar__arquivo"
+              type="file"
+              accept=".txt"
+              aria-label="Arquivo .txt da conversa"
+              onChange={aoEscolher}
+            />
+            <Botao tipo="secundario" className="botao--largo" onClick={escolherArquivo}>
+              Importar conversa (.txt)
+            </Botao>
+        </div>
+
+        {nomeArquivo ? (
+          <div className="publicar__arquivo-escolhido">
+            <p>
+              <strong>{nomeArquivo}</strong>
+              <span>
+                {autorEscolhido
+                  ? `Só as mensagens de ${nomeParaMostrar(autorEscolhido)} estão no campo. Você pode editar antes de analisar.`
+                  : perguntarAutor
+                    ? 'Conversa carregada. Escolha abaixo quem é você.'
+                    : 'Texto carregado no campo acima. Você pode editar antes de analisar.'}
+              </span>
+              {autorEscolhido && autores.length > 1 ? (
+                <button type="button" className="publicar__trocar-autor" onClick={onTrocarAutor}>
+                  Não sou eu · trocar
+                </button>
+              ) : null}
+            </p>
+            <button type="button" onClick={onTirarArquivo} aria-label="Tirar o arquivo importado">
+              ×
+            </button>
+          </div>
+        ) : null}
+
+        {perguntarAutor ? (
+          <EscolherAutor
+            autores={autores}
+            sugerido={autorSugerido}
+            onEscolher={onEscolherAutor}
+            onCancelar={onTirarArquivo}
           />
-          <p className="campo__ajuda">
-            {texto.length.toLocaleString('pt-BR')} / {LIMITE_DE_CARACTERES.toLocaleString('pt-BR')} caracteres
-          </p>
+        ) : null}
+
+        {avisoCorte ? (
+          <Alerta tipo="atencao" titulo="O texto foi cortado">
+            {avisoCorte}
+          </Alerta>
+        ) : null}
+
+        {erro ? (
+          <Alerta tipo="erro" titulo="Não deu para continuar">
+            {erro}
+          </Alerta>
+        ) : null}
+
+        <p className="publicar__privacidade">
+          Só as suas mensagens vão para a IA. Os nomes são tirados antes do envio, e só os anúncios ficam salvos.
+        </p>
+
         </div>
-      )}
 
-      <div className="publicar__importar">
-        <input
-          ref={refArquivo}
-          className="publicar__arquivo"
-          type="file"
-          accept=".txt"
-          aria-label="Arquivo .txt da conversa"
-          onChange={aoEscolher}
-        />
-        <Botao tipo="secundario" className="botao--largo" onClick={escolherArquivo}>
-          Importar conversa (.txt)
-        </Botao>
-      </div>
-
-      {nomeArquivo ? (
-        <div className="publicar__arquivo-escolhido">
-          <p>
-            <strong>{nomeArquivo}</strong>
-            <span>
-              {autorEscolhido
-                ? `Só as mensagens de ${nomeParaMostrar(autorEscolhido)} estão no campo. Você pode editar antes de analisar.`
-                : perguntarAutor
-                  ? 'Conversa carregada. Escolha abaixo quem é você.'
-                  : 'Texto carregado no campo acima. Você pode editar antes de analisar.'}
-            </span>
-            {autorEscolhido && autores.length > 1 ? (
-              <button type="button" className="publicar__trocar-autor" onClick={onTrocarAutor}>
-                Não sou eu · trocar
-              </button>
-            ) : null}
-          </p>
-          <button type="button" onClick={onTirarArquivo} aria-label="Tirar o arquivo importado">
-            ×
-          </button>
+        <div className="publicar__entrada-avisos">
+          <AvisoResponsabilidade />
+          <AvisoProibido />
         </div>
-      ) : null}
 
-      {perguntarAutor ? (
-        <EscolherAutor
-          autores={autores}
-          sugerido={autorSugerido}
-          onEscolher={onEscolherAutor}
-          onCancelar={onTirarArquivo}
-        />
-      ) : null}
-
-      {avisoCorte ? (
-        <Alerta tipo="atencao" titulo="O texto foi cortado">
-          {avisoCorte}
-        </Alerta>
-      ) : null}
-
-      {erro ? (
-        <Alerta tipo="erro" titulo="Não deu para continuar">
-          {erro}
-        </Alerta>
-      ) : null}
-
-      <p className="publicar__privacidade">
-        Só as suas mensagens vão para a IA. Os nomes são tirados antes do envio, e só os anúncios ficam salvos.
-      </p>
-
-      <details className="publicar__exportar">
-        <summary>Como exportar a conversa do WhatsApp</summary>
-        <ol>
-          <li>Abra o grupo no WhatsApp.</li>
-          <li>Toque no nome do grupo e depois em Exportar conversa.</li>
-          <li>Escolha sem mídia. O arquivo chega como .txt.</li>
-          <li>Volte aqui e toque em Importar conversa (.txt).</li>
-        </ol>
-      </details>
-
-      <AvisoResponsabilidade />
-      <AvisoProibido />
-
-      <div className="publicar__acao">
-        <Botao
-          tipo="primario"
-          icone
-          className="botao--largo"
-          desabilitado={!podeAnalisar}
-          onClick={onAnalisar}
-        >
-          Processar com IA
-        </Botao>
+        <div className="publicar__acao">
+          <Botao
+            tipo="primario"
+            icone
+            className="botao--largo"
+            desabilitado={!podeAnalisar}
+            onClick={onAnalisar}
+          >
+            Processar com IA
+          </Botao>
+        </div>
       </div>
     </section>
   )

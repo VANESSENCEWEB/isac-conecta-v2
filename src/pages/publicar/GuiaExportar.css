@@ -1,0 +1,244 @@
+/* =============================================================================
+   GUIA "COMO TIRAR A CONVERSA DO WHATSAPP" (passo 1 do Publicar)
+   Cartão verde-claro com abas Android / iPhone e um ícone grande em cada passo.
+   Só cores dos tokens. Toques com pelo menos 44 px.
+   ============================================================================= */
+
+.guia-exportar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 1px solid color-mix(in oklch, var(--cor-acao-principal) 18%, var(--cor-fundo-pagina));
+  border-radius: var(--raio-card);
+  background: color-mix(in oklch, var(--cor-acao-principal) 6%, var(--cor-fundo-superficie));
+}
+
+.guia-exportar__topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guia-exportar__selo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.guia-exportar svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.guia-exportar h2 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.guia-exportar__alternar {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-link);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.guia-exportar--fechado .guia-exportar__corpo {
+  display: none;
+}
+
+.guia-exportar__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+/* Abas Android / iPhone */
+.guia-exportar__abas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  border: 1px solid var(--cor-borda-padrao);
+}
+
+.guia-exportar__aba {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.guia-exportar__aba--ativa {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+/* Os passos, ligados por uma linha pontilhada */
+.guia-exportar__passos {
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* cada passo tem -6px de margem (espaço do brilho), então sobram 12px entre eles */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guia-exportar__passo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -6px;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* O passo da vez "acende": borda e brilho neon em volta, fundo branco e o ícone cheio.
+   Um passo de cada vez, a cada 3 s, e depois recomeça (GuiaExportar.jsx). */
+.guia-exportar__passo--aceso {
+  border-color: var(--cor-neon-verde);
+  background: var(--cor-fundo-superficie);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--cor-neon-azul) 45%, transparent),
+    0 0 18px color-mix(in oklch, var(--cor-neon-verde) 45%, transparent);
+  animation: guia-pulsar 1.5s ease-in-out infinite alternate;
+}
+
+.guia-exportar__passo--aceso .guia-exportar__icone {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  transform: scale(1.08);
+}
+
+@keyframes guia-pulsar {
+  from {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--cor-neon-azul) 35%, transparent),
+      0 0 10px color-mix(in oklch, var(--cor-neon-verde) 30%, transparent);
+  }
+
+  to {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--cor-neon-azul) 70%, transparent),
+      0 0 24px color-mix(in oklch, var(--cor-neon-verde) 55%, transparent);
+  }
+}
+
+.guia-exportar__passo:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 54px;
+  bottom: -18px;
+  left: 29px;
+  border-left: 2px dotted color-mix(in oklch, var(--cor-acao-principal) 35%, transparent);
+}
+
+.guia-exportar__icone {
+  position: relative;
+  transition: background-color 0.4s ease, color 0.4s ease, transform 0.4s ease;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  border: 2px solid var(--cor-acao-principal);
+  color: var(--cor-acao-principal);
+}
+
+.guia-exportar__numero {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-publicar);
+  color: var(--cor-texto-sobre-publicar);
+  font-size: 0.6875rem;
+  font-weight: 800;
+}
+
+.guia-exportar__texto {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.guia-exportar__texto strong {
+  color: var(--cor-acao-principal);
+}
+
+.guia-exportar__dica {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.guia-exportar__alternar:focus-visible,
+.guia-exportar__aba:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guia-exportar__passo,
+  .guia-exportar__icone {
+    transition: none;
+  }
+
+  .guia-exportar__passo--aceso {
+    animation: none;
+  }
+}
+
+/* No computador o guia fica sempre aberto (há espaço na coluna do lado) */
+@media (min-width: 900px) {
+  .guia-exportar__alternar {
+    display: none;
+  }
+
+  .guia-exportar--fechado .guia-exportar__corpo {
+    display: flex;
+  }
+}
