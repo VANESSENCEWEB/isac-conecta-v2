@@ -10,11 +10,14 @@ import Entrar from './pages/Entrar.jsx'
 import Perfil from './pages/Perfil.jsx'
 import Regras from './pages/Regras.jsx'
 import Publicar from './pages/Publicar.jsx'
+import ConviteAberto from './pages/visitante/ConviteAberto.jsx'
 import TelaEtapa from './pages/TelaEtapa.jsx'
 import Vitrine from './pages/Vitrine.jsx'
 import AnaliseAnuncio from './pages/equipe/AnaliseAnuncio.jsx'
 import EntrarEquipe from './pages/equipe/EntrarEquipe.jsx'
+import FilaConvites from './pages/equipe/FilaConvites.jsx'
 import FilaModeracao from './pages/equipe/FilaModeracao.jsx'
+import ImportarConvites from './pages/equipe/ImportarConvites.jsx'
 import ListaCategorias from './pages/equipe/ListaCategorias.jsx'
 import ListaDenuncias from './pages/equipe/ListaDenuncias.jsx'
 import ListaUsuarios from './pages/equipe/ListaUsuarios.jsx'
@@ -157,6 +160,24 @@ export default function App() {
                 </RotaProtegida>
               }
             />
+            <Route
+              path="/equipe/convites"
+              element={
+                <RotaProtegida papeis={['moderador']}>
+                  <FilaConvites />
+                </RotaProtegida>
+              }
+            />
+            <Route
+              path="/equipe/convites/importar"
+              element={
+                <RotaProtegida papeis={['moderador']}>
+                  <ImportarConvites />
+                </RotaProtegida>
+              }
+            />
+            {/* Aberta para todos: o dono do anúncio abre pelo link do WhatsApp, com ou sem conta. */}
+            <Route path="/convite/:codigo" element={<ConviteAberto />} />
             <Route
               path="/equipe/denuncias"
               element={

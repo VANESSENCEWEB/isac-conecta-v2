@@ -149,7 +149,7 @@ update public.perfis_privados set papel = 'moderador' where telefone = 'SEU-TELE
 - Respondeu (sim ou não)? O nome, o telefone e o texto do convite são apagados na hora.
 - A lista de "não contatar" (`historico_contato`) guarda só o hash do telefone, e ninguém lê pela API.
 
-**Para o front (Etapa 9, telas do Cursor):**
+**Para o front (Etapa 9d, telas em `src/pages/equipe/FilaConvites.jsx`, `ImportarConvites.jsx` e `src/pages/visitante/ConviteAberto.jsx`; serviço em `src/services/convites.js`):**
 
 ```js
 // Moderador: importar (o resultado da IA no modo convites traz nome_no_grupo e telefone_do_autor)

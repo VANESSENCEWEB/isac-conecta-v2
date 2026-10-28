@@ -156,8 +156,8 @@
 - [x] Categorias (`/equipe/categorias`): ligar, desligar e mudar a ordem da vitrine (D21)
 - [ ] Criar categoria nova pela tela (precisa de ícone e cor; por enquanto entra pelo código)
 - [x] Banco dos convites (D15): `migrations/005_convites.sql`, com 25 testes
-- [ ] Convites: Importar o grupo (IA no modo convites), Fila de convites com o botão Convidar (abre o WhatsApp do ISAC), registrar SAIR
-- [ ] Tela `/convite/:codigo`: ver o anúncio, Entrar e publicar, ou Não quero
+- [x] Convites: Importar o grupo (cola ou .txt, lido em partes pela IA no modo convites), Fila de convites com o botão Convidar (abre o WhatsApp do ISAC com a mensagem e o SAIR), descartar e registrar SAIR (`src/pages/equipe/ImportarConvites.jsx` e `FilaConvites.jsx`)
+- [x] Tela `/convite/:codigo`: ver o anúncio, Entrar e publicar (volta para o convite depois do login), ou Não quero (`src/pages/visitante/ConviteAberto.jsx`)
 
 **Pronto quando:** um anúncio aprovado aparece na Vitrine, e um recusado mostra o motivo para o dono.
 

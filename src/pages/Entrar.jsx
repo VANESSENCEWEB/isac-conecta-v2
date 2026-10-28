@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import Botao from '../components/Botao.jsx'
 import { Campo, CampoSenha } from '../components/Campo.jsx'
@@ -8,12 +8,16 @@ import { IconeEscudo } from '../components/Icones.jsx'
 import { entrar } from '../services/auth.js'
 import { digitosDoTelefone, erroDoTelefone, mascararTelefone } from '../utils/validarCadastro.js'
 import './Conta.css'
+import { destinoSeguro, linkComVolta } from '../utils/destinoSeguro.js'
 
 // Tela para entrar com o telefone e a senha.
 // Não recebe propriedades.
 // Devolve o formulário. Se der certo, abre a vitrine.
 export default function Entrar() {
   const navigate = useNavigate()
+  // Quem veio de um convite volta para ele depois de entrar (só caminhos do próprio site).
+  const [parametros] = useSearchParams()
+  const voltar = destinoSeguro(parametros.get('voltar'))
   const [telefone, setTelefone] = useState('')
   const [senha, setSenha] = useState('')
   const [tocados, setTocados] = useState({})
@@ -63,7 +67,7 @@ export default function Entrar() {
       return
     }
 
-    navigate('/')
+    navigate(voltar)
   }
 
   const erroTelefone = mostrarErro('telefone') ? erroTelefoneCampo : ''
@@ -134,7 +138,7 @@ export default function Entrar() {
           </Botao>
 
           <p className="conta__troca">
-            Ainda não tem conta? <Link to="/cadastro">Criar conta grátis</Link>
+            Ainda não tem conta? <Link to={linkComVolta('/cadastro', voltar)}>Criar conta grátis</Link>
           </p>
 
           <aside className="conta__nota">

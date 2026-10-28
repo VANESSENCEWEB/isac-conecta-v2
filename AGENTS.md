@@ -14,7 +14,7 @@ Este arquivo é para qualquer IA (ou pessoa) que vá escrever código aqui. **Le
 
 ## Trabalho em paralelo (mais de uma IA no projeto)
 
-- Duas IAs trabalham aqui ao mesmo tempo, cada uma numa frente: o **Cursor** (telas e navegação) e o **Claude** (banco, IA e motion).
+- O projeto começou com duas IAs, cada uma numa frente: o **Cursor** (telas e navegação) e o **Claude** (banco, IA e motion). Desde 27/out/2026, todas as frentes são da Vanessa, e o Claude ajuda em todas.
 - **Antes de começar, leia o [docs/QUADRO.md](docs/QUADRO.md):** ele diz quem está em qual etapa e quais pastas cada um pode mexer.
 - "Uma etapa por vez" vale **para cada frente**. Não faça a etapa que está com a outra frente; se precisar dela, avise a Vanessa.
 - Cada frente trabalha numa **branch própria**, criada a partir do `main` atualizado.
