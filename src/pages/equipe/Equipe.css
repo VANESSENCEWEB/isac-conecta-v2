@@ -1004,3 +1004,23 @@
   border-radius: var(--raio-pequeno);
   background: var(--cor-selo-ativo-claro);
 }
+
+/* --- Selos e destaques (etapa 10a) ----------------------------------------- */
+.conta--analise {
+  border-left-color: var(--cor-selo-pendente-faixa);
+}
+
+.conta h3 {
+  margin: 0;
+}
+
+.conta h3 a,
+.conta dd a {
+  color: var(--cor-texto-principal);
+}
+
+.conta h3 a:focus-visible,
+.conta dd a:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}

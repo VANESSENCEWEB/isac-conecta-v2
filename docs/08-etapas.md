@@ -174,9 +174,12 @@
 - [ ] Foto de perfil com o mesmo envio
 
 ## Etapa 10 · Comércio (nível 2)
-- [ ] Área do comércio, Contratar destaque (Pix **simulado**, selo "Ambiente de teste"), Em análise / Ativado com comprovante, Status e Renovar
-- [ ] Pedir selo e Acompanhar o selo; aprovação na tela Pedidos de selo do moderador
-- [ ] Card e Detalhe com o selo "Destaque" e "Verificado"
+- [x] Área do comércio (`/negocio`): planos Grátis × Destaque (Semanal R$ 15, Mensal R$ 30, D22), status dos destaques, histórico, comprovante de teste e Renovar
+- [x] Contratar destaque (`/negocio/destaque`): anúncio, plano, resumo, Pix **simulado** com o selo "Ambiente de teste" e o aceite obrigatório; nasce "Em análise" (`migrations/012_comercio.sql`, com 18 testes)
+- [x] Pedir e acompanhar o selo (`/negocio/selo`, também no Perfil do morador como "Tenho um comércio"); aprovado, a conta vira comércio
+- [x] Tela da equipe Selos e destaques (`/equipe/selos`): aprovar ou recusar selos; aprovar, recusar ou retirar destaques na hora (RN06)
+- [x] Card e Detalhe com o selo "Destaque" e "Verificado"
+- [ ] Página própria do Termo de Destaque (hoje o aceite aponta para os Termos de uso)
 - [ ] **Melhorar com IA** (D17, só Plano Comércio): a IA sugere título, descrição e o que falta; a pessoa vê o antes e o depois e escolhe o que aceita
 
 ## Etapa 11 · Painel de impacto (nível 2)

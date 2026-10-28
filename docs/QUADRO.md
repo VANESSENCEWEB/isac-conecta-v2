@@ -47,6 +47,7 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | 9c | Usuários e Categorias: buscar, avisar, suspender e reativar; ligar, desligar e ordenar (migration 011) | Claude | `usuarios-categorias` | Pronta · Vanessa roda a 011 |
 | 9b | Denúncias: botão no Detalhe, lista da equipe com Manter e Retirar, RN09 por contas (migration 010) | Claude | `denuncias` | Pronta · Vanessa roda a 010 |
 | 9a | Moderação: Entrar da equipe, Fila, Análise e folha de Motivo (migration 008) | Claude | `moderacao` | Pronta · Vanessa roda a 008 e vira moderadora |
+| 10a | Área do comércio: planos, contratar destaque (Pix simulado), selo Verificado e a tela Selos e destaques da equipe (migration 012) | Claude | `comercio` | Pronta · Vanessa roda a 012 |
 | 9d | Telas dos convites: Importar o grupo, Fila de convites e `/convite/:codigo` | Claude | `convites` | Pronta · usa a 005 (já rodada) |
 
 ## Combinados entre as frentes

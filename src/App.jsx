@@ -10,12 +10,16 @@ import Entrar from './pages/Entrar.jsx'
 import Perfil from './pages/Perfil.jsx'
 import Regras from './pages/Regras.jsx'
 import Publicar from './pages/Publicar.jsx'
+import ContratarDestaque from './pages/comercio/ContratarDestaque.jsx'
+import Negocio from './pages/comercio/Negocio.jsx'
+import PedirSelo from './pages/comercio/PedirSelo.jsx'
 import ConviteAberto from './pages/visitante/ConviteAberto.jsx'
 import TelaEtapa from './pages/TelaEtapa.jsx'
 import Vitrine from './pages/Vitrine.jsx'
 import AnaliseAnuncio from './pages/equipe/AnaliseAnuncio.jsx'
 import EntrarEquipe from './pages/equipe/EntrarEquipe.jsx'
 import FilaConvites from './pages/equipe/FilaConvites.jsx'
+import SelosEDestaques from './pages/equipe/SelosEDestaques.jsx'
 import FilaModeracao from './pages/equipe/FilaModeracao.jsx'
 import ImportarConvites from './pages/equipe/ImportarConvites.jsx'
 import ListaCategorias from './pages/equipe/ListaCategorias.jsx'
@@ -106,15 +110,7 @@ export default function App() {
               path="/negocio"
               element={
                 <RotaProtegida papeis={['comercio']}>
-                  <TelaEtapa
-                    titulo="Negócio"
-                    etapa="10"
-                    texto="A área do comércio entra na etapa 10."
-                    links={[
-                      { rotulo: 'Destaque', para: '/negocio/destaque' },
-                      { rotulo: 'Selo', para: '/negocio/selo' },
-                    ]}
-                  />
+                  <Negocio />
                 </RotaProtegida>
               }
             />
@@ -122,25 +118,15 @@ export default function App() {
               path="/negocio/destaque"
               element={
                 <RotaProtegida papeis={['comercio']}>
-                  <TelaEtapa
-                    titulo="Destaque"
-                    etapa="10"
-                    texto="O pagamento do destaque é simulado e entra na etapa 10, com o selo Ambiente de teste."
-                    links={[{ rotulo: 'Voltar para Negócio', para: '/negocio' }]}
-                  />
+                  <ContratarDestaque />
                 </RotaProtegida>
               }
             />
             <Route
               path="/negocio/selo"
               element={
-                <RotaProtegida papeis={['comercio']}>
-                  <TelaEtapa
-                    titulo="Selo"
-                    etapa="10"
-                    texto="Pedir e acompanhar o selo entra na etapa 10."
-                    links={[{ rotulo: 'Voltar para Negócio', para: '/negocio' }]}
-                  />
+                <RotaProtegida papeis={QUEM_ANUNCIA}>
+                  <PedirSelo />
                 </RotaProtegida>
               }
             />
@@ -190,7 +176,7 @@ export default function App() {
               path="/equipe/selos"
               element={
                 <RotaProtegida papeis={['moderador']}>
-                  <TelaEtapa titulo="Selos" etapa="10" texto="Os pedidos de selo entram na etapa 10." />
+                  <SelosEDestaques />
                 </RotaProtegida>
               }
             />

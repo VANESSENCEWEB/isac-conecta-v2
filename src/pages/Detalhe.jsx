@@ -9,6 +9,7 @@ import {
   IconeBandeira,
   IconeCompartilhar,
   IconeCoracao,
+  IconeEstrela,
   IconePessoa,
   IconePino,
   IconeVerificado,
@@ -238,6 +239,13 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
         <section className="detalhe__resumo">
           <div className="detalhe__linha">
             <span className={`detalhe__selo detalhe__selo--${categoria.circulo}`}>{categoria.selo}</span>
+            {/* Destaque pago e aprovado pela equipe (Etapa 10a). */}
+            {anuncio.destaque ? (
+              <span className="detalhe__selo-destaque">
+                <IconeEstrela />
+                Destaque
+              </span>
+            ) : null}
             <span className="detalhe__quando">{formatarQuando(anuncio.horasAtras)}</span>
           </div>
           <h1>{anuncio.titulo}</h1>
