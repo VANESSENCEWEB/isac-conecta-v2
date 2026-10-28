@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  chavesSemRepetidos,
+  manterSo,
+  precisaEscolher,
   alertaParaGuardar,
   atualizarRascunho,
   descartarRascunho,
@@ -152,4 +155,24 @@ test('morador: o WhatsApp vem da conta e não muda na revisão (D16)', () => {
 test('máscara do WhatsApp tira o 55 do Brasil antes do DDD', () => {
   assert.equal(mascararWhatsapp('5581999001001'), '(81) 9 9900-••••')
   assert.equal(mascararWhatsapp('81999001001'), '(81) 9 9900-••••')
+})
+
+test('escolher: pergunta a partir de 4 anúncios e guarda só os marcados', () => {
+  const lista = ['a', 'b', 'c', 'd', 'e'].map((chave) => ({ chave }))
+  assert.equal(precisaEscolher(lista.slice(0, 3)), false)
+  assert.equal(precisaEscolher(lista), true)
+  assert.deepEqual(manterSo(lista, ['d', 'b']).map((r) => r.chave), ['b', 'd'])
+  assert.deepEqual(manterSo(lista, new Set()), [])
+  assert.equal(lista.length, 5, 'a lista antiga não muda')
+})
+
+test('escolher: "um de cada" tira as cópias da mesma mensagem', () => {
+  const lista = [
+    { chave: '1', grupo: 'g1' },
+    { chave: '2', grupo: 'g1' },
+    { chave: '3', grupo: '' },
+    { chave: '4', grupo: 'g2' },
+    { chave: '5', grupo: 'g2' },
+  ]
+  assert.deepEqual(chavesSemRepetidos(lista), ['1', '3', '4'])
 })

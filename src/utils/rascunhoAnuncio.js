@@ -370,3 +370,48 @@ export function textoOriginalParaGuardar(textoDoItem, textoColado, titulo) {
 export function alertaParaGuardar(alerta) {
   return String(alerta || '').trim().slice(0, LIMITE_ALERTA)
 }
+
+// =============================================================================
+// ESCOLHER OS ANÚNCIOS ANTES DA REVISÃO
+// Quando a IA acha muitos anúncios, a pessoa pode marcar só os que ainda valem,
+// e o app descarta os outros de uma vez (em vez de descartar um por um).
+// =============================================================================
+
+// A partir de quantos anúncios o app pergunta "como você quer conferir?".
+export const MINIMO_PARA_ESCOLHER = 4
+
+// Diz se vale perguntar antes de abrir a revisão.
+// Recebe a lista de rascunhos.
+// Devolve true quando há MINIMO_PARA_ESCOLHER anúncios ou mais.
+export function precisaEscolher(rascunhos) {
+  return (rascunhos || []).length >= MINIMO_PARA_ESCOLHER
+}
+
+// Guarda só os anúncios marcados (os outros são descartados).
+// Recebe a lista e as chaves marcadas (lista ou Set).
+// Devolve a lista nova, na mesma ordem. Não muda a lista antiga.
+export function manterSo(rascunhos, chaves) {
+  const marcadas = new Set(chaves)
+  return (rascunhos || []).filter((rascunho) => marcadas.has(rascunho.chave))
+}
+
+// As chaves de "um de cada": quando a mesma mensagem apareceu várias vezes
+// (mesmo grupo da IA), fica só a primeira.
+// Recebe a lista de rascunhos.
+// Devolve a lista de chaves.
+export function chavesSemRepetidos(rascunhos) {
+  const gruposVistos = new Set()
+  const chaves = []
+
+  for (const rascunho of rascunhos || []) {
+    if (rascunho.grupo) {
+      if (gruposVistos.has(rascunho.grupo)) {
+        continue
+      }
+      gruposVistos.add(rascunho.grupo)
+    }
+    chaves.push(rascunho.chave)
+  }
+
+  return chaves
+}

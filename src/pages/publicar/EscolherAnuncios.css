@@ -1,0 +1,298 @@
+/* =============================================================================
+   ESCOLHER ANÚNCIOS (antes da revisão, quando a IA acha 4 ou mais)
+   Duas opções grandes com ícone e, depois, uma lista curta com caixinhas.
+   Só cores dos tokens. Toques com pelo menos 44 px.
+   ============================================================================= */
+
+.escolher__opcoes {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.escolher__opcao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  border: 2px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.escolher__opcao:hover {
+  border-color: var(--cor-acao-principal);
+  box-shadow: var(--sombra-card-hover);
+  transform: translateY(-2px);
+}
+
+.escolher__opcao--recomendada {
+  border-color: var(--cor-acao-principal);
+  background: color-mix(in oklch, var(--cor-acao-principal) 6%, var(--cor-fundo-superficie));
+}
+
+.escolher__opcao-icone {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.escolher__opcao-icone svg,
+.escolher__opcoes svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.escolher__opcao-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.escolher__opcao-texto strong {
+  font-size: 1.0625rem;
+}
+
+.escolher__opcao-texto > span:last-child {
+  color: var(--cor-texto-secundario);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.escolher__selo {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-publicar);
+  color: var(--cor-texto-sobre-publicar);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.escolher__opcao-seta {
+  color: var(--cor-acao-principal);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+/* Atalhos: marcar todos, um de cada, desmarcar */
+.escolher__atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.escolher__atalhos button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-acao-principal);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.escolher__contagem {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.escolher__contagem strong {
+  color: var(--cor-acao-principal);
+  font-size: 1.125rem;
+}
+
+/* A lista com caixinhas */
+.escolher__lista {
+  display: grid;
+  /* minmax(0, 1fr): o título comprido corta com "…" em vez de alargar a tela */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.escolher__linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 2px solid var(--cor-borda-padrao);
+  border-radius: 16px;
+  background: var(--cor-fundo-superficie);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.escolher__linha--marcada {
+  border-color: var(--cor-acao-principal);
+  background: color-mix(in oklch, var(--cor-acao-principal) 7%, var(--cor-fundo-superficie));
+}
+
+.escolher__linha input {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--cor-acao-principal);
+}
+
+.escolher__icone {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cor-fundo-pagina);
+}
+
+.escolher__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.escolher__info strong {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.escolher__info span {
+  overflow: hidden;
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.escolher__etiqueta {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-status-encerrado-fundo);
+  color: var(--cor-status-encerrado-texto);
+  font-size: 0.6875rem;
+  font-weight: 800;
+}
+
+.escolher__etiqueta--alerta {
+  background: var(--cor-status-ajuste-fundo);
+  color: var(--cor-status-ajuste-texto);
+}
+
+/* A barra do fim fica grudada embaixo (sem precisar rolar até o fim da lista),
+   separada da lista por um respiro, com a contagem, o botão e a outra saída. */
+.publicar__acao.escolher__acao {
+  position: sticky;
+  bottom: calc(100px + env(safe-area-inset-bottom)); /* acima da barra de baixo do celular */
+  z-index: 2;
+  gap: 12px;
+  margin-top: var(--espaco-4);
+  padding: 16px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  box-shadow: 0 -6px 24px -12px rgb(15 77 58 / 25%), var(--sombra-nav);
+}
+
+/* Respiro no fim da lista, para o último anúncio não ficar escondido atrás da barra */
+.escolher__lista {
+  padding-bottom: var(--espaco-2);
+}
+
+.escolher__todos {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-link);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.escolher__opcao:focus-visible,
+.escolher__atalhos button:focus-visible,
+.escolher__todos:focus-visible,
+.escolher__linha:focus-within {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .escolher__opcoes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .escolher__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Computador: tudo numa linha — contagem à esquerda, a outra saída e o botão à direita */
+  .publicar__acao.escolher__acao {
+    bottom: 20px;
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 16px 14px 24px;
+  }
+
+  .escolher__contagem {
+    flex: 1;
+    text-align: left;
+  }
+
+  .escolher__acao .escolher__todos {
+    order: 1;
+  }
+
+  .escolher__acao .botao {
+    order: 2;
+  }
+
+  .escolher__acao .botao {
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escolher__opcao,
+  .escolher__linha {
+    transition: none;
+  }
+
+  .escolher__opcao:hover {
+    transform: none;
+  }
+}
