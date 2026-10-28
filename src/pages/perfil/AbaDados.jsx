@@ -5,8 +5,9 @@ import { Campo } from '../../components/Campo.jsx'
 import { useSessao } from '../../hooks/useSessao.js'
 import { salvarMeusDados } from '../../services/perfil.js'
 import { mascararWhatsapp } from '../../utils/rascunhoAnuncio.js'
+import FotoDePerfil from './FotoDePerfil.jsx'
 
-// Aba "Meus dados": muda o nome e o bairro. O telefone só aparece (mascarado).
+// Aba "Meus dados": a foto de perfil, o nome e o bairro. O telefone só aparece (mascarado).
 // Recebe a conta e o aviso de que ela mudou (para o cartão do topo atualizar).
 // Devolve o formulário.
 export default function AbaDados({ conta, onSalvou }) {
@@ -37,6 +38,8 @@ export default function AbaDados({ conta, onSalvou }) {
   }
 
   return (
+    <>
+    <FotoDePerfil conta={conta} onMudou={onSalvou} />
     <section className="perfil-bloco" aria-labelledby="titulo-dados">
       <h2 id="titulo-dados">Meus dados</h2>
       <form className="perfil-formulario" onSubmit={aoSalvar} noValidate>
@@ -52,5 +55,6 @@ export default function AbaDados({ conta, onSalvou }) {
         <Botao tipo="primario" type="submit" desabilitado={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</Botao>
       </form>
     </section>
+    </>
   )
 }

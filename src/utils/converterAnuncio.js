@@ -141,6 +141,8 @@ export function converterAnuncio(linha, agora = new Date(), baseDasFotos = '') {
     nomeAnunciante: nome,
     apelido: nome,
     desde: verificado ? mesEAno(perfil.criado_em) : '',
+    // Caminho da foto de perfil, só do comércio verificado (aparece no Detalhe).
+    fotoAnunciante: verificado ? perfil.foto || '' : '',
     origem: linha.origem === 'importado' ? 'importado' : 'colado',
     textoOrigem: TEXTO_DO_GRUPO,
     qtdAgrupados: 1,

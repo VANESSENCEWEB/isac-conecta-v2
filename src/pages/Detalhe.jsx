@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
+import Avatar from '../components/Avatar.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
 import FormDenuncia from '../components/FormDenuncia.jsx'
@@ -24,7 +25,6 @@ import { EXPLICACOES } from '../utils/erroDoBanco.js'
 import { registrarNoHistorico } from '../utils/historicoLocal.js'
 import { formatarPreco } from '../utils/formatarPreco.js'
 import { formatarQuando } from '../utils/formatarQuando.js'
-import { iniciais } from '../utils/iniciais.js'
 import { montarLinkWhatsApp } from '../utils/montarLinkWhatsApp.js'
 import '../components/Botao.css'
 import './Detalhe.css'
@@ -349,9 +349,7 @@ function CartaoGrupo({ anuncio, onAviso }) {
 function CartaoVerificado({ anuncio }) {
   return (
     <article className="detalhe__cartao">
-      <span className="detalhe__marca detalhe__marca--verificado" aria-hidden="true">
-        {iniciais(anuncio.nomeAnunciante)}
-      </span>
+      <Avatar nome={anuncio.nomeAnunciante} foto={anuncio.fotoAnunciante} className="detalhe__marca detalhe__marca--verificado" />
       <div>
         <div className="detalhe__nome">
           <h2>{anuncio.nomeAnunciante}</h2>

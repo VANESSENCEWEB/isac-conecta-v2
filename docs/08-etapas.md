@@ -173,7 +173,7 @@
 - [x] **Foto obrigatória em produtos e imóveis (D19)**: o app pede a foto e o banco só aprova com foto
 - [x] Foto nova ou removida num anúncio no ar volta para a análise
 - [x] A moderação vê todas as fotos na Análise, e tem o motivo "Falta foto"
-- [ ] Foto de perfil com o mesmo envio
+- [x] Foto de perfil para morador, comércio e equipe (D23): em Meus dados, quadrada 400 × 400 em WebP; aparece no Perfil, no Detalhe do comércio verificado e na lista de Usuários, onde a equipe remove foto imprópria (`migrations/013_foto_de_perfil.sql`, com 8 testes)
 
 ## Etapa 10 · Comércio (nível 2)
 - [x] Área do comércio (`/negocio`): planos Grátis × Destaque (Semanal R$ 15, Mensal R$ 30, D22), status dos destaques, histórico, comprovante de teste e Renovar

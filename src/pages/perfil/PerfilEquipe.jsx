@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
+import Avatar from '../../components/Avatar.jsx'
 import { IconeAviso, IconeCasa, IconeEscudo, IconeRelogio, IconeSair, IconeSeta } from '../../components/Icones.jsx'
 import { listarFila } from '../../services/moderacao.js'
 import { mesEAno } from '../../utils/converterAnuncio.js'
-import { iniciais } from '../../utils/iniciais.js'
 import AbaDados from './AbaDados.jsx'
 import AbaSenha from './AbaSenha.jsx'
 import { AREAS_DA_EQUIPE, CONTA_DA_EQUIPE } from './itensDoPerfil.js'
@@ -74,7 +74,7 @@ function MenuDaEquipe({ aba, onAba, onSair, saindo }) {
 function CartaoDaEquipe({ conta }) {
   return (
     <section className="equipe-cartao" aria-label="Sua conta">
-      <span className="equipe-cartao__avatar" aria-hidden="true">{iniciais(conta.nome || 'Equipe')}</span>
+      <Avatar nome={conta.nome || 'Equipe'} foto={conta.foto} className="equipe-cartao__avatar" />
       <div className="equipe-cartao__texto">
         <span className="equipe-cartao__selo">
           <IconeEscudo />

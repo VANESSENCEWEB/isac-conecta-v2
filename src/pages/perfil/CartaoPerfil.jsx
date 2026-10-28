@@ -1,10 +1,10 @@
+import Avatar from '../../components/Avatar.jsx'
 import { mesEAno } from '../../utils/converterAnuncio.js'
-import { iniciais } from '../../utils/iniciais.js'
 
 const NOMES_DOS_PAPEIS = { morador: 'Morador', comercio: 'Comércio', moderador: 'Equipe ISAC' }
 
 // Cartão do topo do Perfil: as iniciais, o nome, o papel, o bairro e desde quando usa o app.
-// A foto de perfil entra junto com o envio de fotos (etapa das fotos com WebP).
+// A foto de perfil aparece quando a pessoa colocou uma (senão, as iniciais).
 // Recebe a conta ({ nome, bairro, papel, verificado, desde }).
 // Devolve o cartão.
 export default function CartaoPerfil({ conta }) {
@@ -12,9 +12,7 @@ export default function CartaoPerfil({ conta }) {
 
   return (
     <section className="perfil-cartao" aria-label="Sua conta">
-      <span className={`perfil-cartao__avatar perfil-cartao__avatar--${conta.papel}`} aria-hidden="true">
-        {iniciais(conta.nome || 'Você')}
-      </span>
+      <Avatar nome={conta.nome} foto={conta.foto} className={`perfil-cartao__avatar perfil-cartao__avatar--${conta.papel}`} />
       <div className="perfil-cartao__texto">
         <h1>{conta.nome || 'Sua conta'}</h1>
         <p className="perfil-cartao__selos">

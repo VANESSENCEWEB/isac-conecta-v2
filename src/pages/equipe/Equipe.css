@@ -1024,3 +1024,22 @@
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 2px;
 }
+
+/* --- Foto de perfil na lista de Usuários ----------------------------------- */
+.conta__quem {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.conta__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  font-weight: 700;
+}
