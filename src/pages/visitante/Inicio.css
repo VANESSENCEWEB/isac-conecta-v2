@@ -1,0 +1,339 @@
+/* =============================================================================
+   PÁGINA INICIAL (quem chega sem conta)
+   Celular primeiro: tudo empilhado. A partir de 900 px, o topo fica em duas colunas
+   (texto à esquerda, vídeo à direita) e as listas viram grades.
+   Só cores dos tokens.
+   ============================================================================= */
+
+.inicio {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--espaco-6) 16px 128px;
+}
+
+.inicio h1,
+.inicio h2,
+.inicio h3,
+.inicio p {
+  margin: 0;
+}
+
+.inicio a.botao {
+  text-decoration: none;
+}
+
+/* --- Topo (hero) ----------------------------------------------------------- */
+.inicio__hero {
+  display: grid;
+  gap: var(--espaco-8);
+  align-items: center;
+}
+
+.inicio__hero-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.inicio__olho {
+  color: var(--cor-acao-publicar);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.inicio__hero h1 {
+  color: var(--cor-acao-principal);
+  font-family: var(--fonte-titulo);
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.inicio__hero h1 span {
+  color: var(--cor-acao-publicar);
+}
+
+.inicio__subtitulo {
+  max-width: 54ch;
+  color: var(--cor-texto-secundario);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.inicio__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.inicio__acoes .botao {
+  flex: 1 1 180px;
+  gap: 8px;
+}
+
+.inicio__acoes .botao svg {
+  width: 18px;
+  height: 18px;
+}
+
+.inicio__confianca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cor-texto-secundario);
+  font-size: 0.9375rem;
+}
+
+.inicio__confianca svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--cor-acao-principal);
+}
+
+.inicio__hero-midia {
+  display: flex;
+  justify-content: center;
+}
+
+.inicio__video {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  aspect-ratio: 308 / 448;
+  border-radius: var(--raio-card);
+  background: var(--cor-acao-principal);
+  box-shadow: var(--sombra-card);
+  object-fit: cover;
+}
+
+/* --- Seções ---------------------------------------------------------------- */
+.inicio__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+}
+
+.inicio__secao h2,
+.inicio__final h2 {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.inicio__passos,
+.inicio__categorias,
+.inicio__beneficios {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inicio__passo,
+.inicio__beneficio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-5);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.inicio__passo h3,
+.inicio__beneficio h3 {
+  font-size: 1.125rem;
+}
+
+.inicio__passo p,
+.inicio__beneficio p {
+  color: var(--cor-texto-secundario);
+  line-height: 1.55;
+}
+
+.inicio__numero {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--cor-acao-publicar);
+  color: var(--cor-texto-sobre-publicar);
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+/* Categorias: três por linha no celular, seis numa linha no computador. */
+.inicio__categorias {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.inicio__categoria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: var(--espaco-2) 0;
+  color: var(--cor-texto-principal);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.inicio__categoria-circulo {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.inicio__categoria:hover .inicio__categoria-circulo {
+  transform: translateY(-3px);
+}
+
+.inicio__categoria-circulo--produtos { background: var(--cor-categoria-produtos-clara); }
+.inicio__categoria-circulo--servicos { background: var(--cor-categoria-servicos-clara); }
+.inicio__categoria-circulo--imoveis { background: var(--cor-categoria-imoveis-clara); }
+.inicio__categoria-circulo--vagas { background: var(--cor-categoria-vagas-clara); }
+.inicio__categoria-circulo--eventos { background: var(--cor-categoria-eventos-clara); }
+.inicio__categoria-circulo--comunitario { background: var(--cor-categoria-comunitario-clara); }
+
+.inicio__beneficio-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-acao-principal);
+}
+
+.inicio__beneficio-icone svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* --- Chamada final --------------------------------------------------------- */
+.inicio__final {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-8) var(--espaco-6);
+  border-radius: var(--raio-card);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.inicio__final p {
+  max-width: 56ch;
+  opacity: 0.9;
+}
+
+/* O botão "Já tenho conta" fica branco sobre o fundo verde. */
+.inicio__botao-claro {
+  border-color: var(--cor-texto-inverso);
+  background: transparent;
+  color: var(--cor-texto-inverso);
+}
+
+/* --- Rodapé ---------------------------------------------------------------- */
+.inicio__rodape {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-4);
+  border-top: 1.5px solid var(--cor-borda-padrao);
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+.inicio__rodape nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-5);
+}
+
+.inicio__rodape a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cor-texto-link);
+  font-weight: 600;
+}
+
+.inicio a:focus-visible {
+  outline: 3px solid var(--cor-acao-publicar);
+  outline-offset: 3px;
+}
+
+/* --- Computador ------------------------------------------------------------ */
+@media (min-width: 720px) {
+  .inicio__passos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .inicio__beneficios {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inicio__categorias {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .inicio {
+    gap: 80px;
+    padding-top: var(--espaco-8);
+  }
+
+  .inicio__hero {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .inicio__acoes .botao {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 200px;
+  }
+
+  .inicio__video {
+    width: min(100%, 360px);
+  }
+
+  .inicio__beneficios {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .inicio__final {
+    align-items: center;
+    padding: 56px var(--espaco-8);
+    text-align: center;
+  }
+
+  .inicio__rodape {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio__categoria-circulo {
+    transition: none;
+  }
+}

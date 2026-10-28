@@ -35,7 +35,7 @@ export default function AbaSalvos() {
       {carga.erro ? <p className="perfil-bloco__vazio">{carga.erro}</p> : null}
       {!carregando && carga.anuncios.length === 0 ? (
         <p className="perfil-bloco__vazio">
-          Nada salvo ainda. Toque no coração de um anúncio para guardar aqui. <Link to="/">Ir para a vitrine</Link>
+          Nada salvo ainda. Toque no coração de um anúncio para guardar aqui. <Link to="/vitrine">Ir para a vitrine</Link>
         </p>
       ) : null}
       <div className="perfil-cards">

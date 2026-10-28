@@ -190,6 +190,9 @@
 - [x] Tela do Painel (`/equipe/painel`) com a barra até R$ 2.000, quantos comércios no Mensal faltam para a meta e as categorias com mais anúncios no ar. Sem nenhum dado pessoal
 - [ ] "Categorias mais procuradas" de verdade (precisaria contar buscas; hoje usa os anúncios no ar)
 
+## Página inicial
+- [x] Página inicial para quem chega sem conta (`/`): topo com o vídeo da capa (do GIF, agora em vídeo leve), Como funciona, categorias (abrem a vitrine filtrada), benefícios, chamada para criar conta e rodapé com os textos legais. Quem entrou na conta vai direto para a vitrine. A vitrine também fica em `/vitrine`. Título e descrição para o Google (`index.html`)
+
 ## Etapa 12 · Entrega
 - [ ] Rodar todo o [07](07-seguranca-e-lgpd.md) e o [09](09-testes-e-demo.md)
 - [ ] Publicar na Vercel (variáveis configuradas no painel da Vercel)

@@ -80,7 +80,7 @@ export default function EntreParaPublicar() {
           <Botao tipo="secundario" className="botao--largo" onClick={() => navigate('/cadastro')}>
             Criar conta grátis
           </Botao>
-          <Botao tipo="link" icone onClick={() => navigate('/')}>
+          <Botao tipo="link" icone onClick={() => navigate('/vitrine')}>
             Só quero ver a vitrine
           </Botao>
         </div>

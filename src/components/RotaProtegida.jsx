@@ -68,7 +68,7 @@ function ForaDoPerfil() {
       <main className="fora-perfil">
         <h1>Esta área é de outro perfil</h1>
         <p>Volte para a vitrine.</p>
-        <Link to="/">Voltar para a vitrine</Link>
+        <Link to="/vitrine">Voltar para a vitrine</Link>
       </main>
     </CascaPagina>
   )

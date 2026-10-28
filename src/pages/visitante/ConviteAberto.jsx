@@ -134,7 +134,7 @@ export default function ConviteAberto() {
           <section className="convite-aberto__fim" role="status">
             <h1>Tudo certo, não vamos mais te mandar convites.</h1>
             <p>Os dados deste convite foram apagados. Se mudar de ideia, é só criar uma conta e publicar quando quiser.</p>
-            <Link className="botao botao--secundario" to="/">Ver a vitrine do bairro</Link>
+            <Link className="botao botao--secundario" to="/vitrine">Ver a vitrine do bairro</Link>
           </section>
         ) : null}
 
@@ -142,7 +142,7 @@ export default function ConviteAberto() {
           <section className="convite-aberto__fim">
             <h1>Este convite não vale mais</h1>
             <p>{carga.erro || 'Ele venceu (o prazo é de 7 dias) ou já foi respondido.'}</p>
-            <Link className="botao botao--secundario" to="/">Ver a vitrine do bairro</Link>
+            <Link className="botao botao--secundario" to="/vitrine">Ver a vitrine do bairro</Link>
           </section>
         ) : null}
 

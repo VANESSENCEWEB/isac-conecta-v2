@@ -12,13 +12,13 @@ export default function Cabecalho({ busca, onBusca, onFiltros, onAnunciar, onMen
   const { papel } = useSessao()
   const { pathname } = useLocation()
   const itens = itensDoCabecalho(papel)
-  const ativo = itemAtivoDaRota(pathname)
+  const ativo = itemAtivoDaRota(pathname, papel)
   const semAnunciar = papel === 'moderador'
   const classe = semAnunciar ? 'cabecalho cabecalho--sem-anunciar' : 'cabecalho'
 
   return (
     <header className={classe}>
-      <Link to="/" className="cabecalho__logo" aria-label="ISAC Conecta, ir para a vitrine">
+      <Link to="/" className="cabecalho__logo" aria-label="ISAC Conecta, ir para o início">
         <img src="/logo/logo-colorida.png" alt="" width="109" height="44" />
       </Link>
       <form className="cabecalho__busca" role="search" onSubmit={(evento) => evento.preventDefault()}>
