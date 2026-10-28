@@ -368,3 +368,8 @@ test('quando a IA falha, a resposta diz o porquê com um código curto', async (
   assert.equal(resultado.fonte, 'local')
   assert.equal(resultado.motivo_local, 'http_401')
 })
+
+test('"imagem ocultada" no fim da mensagem não vai para o anúncio', () => {
+  const [mensagem] = separarMensagens('Kit festa 12 brigadeiros, bolo de 2kg 200,00 imagem ocultada')
+  assert.equal(mensagem.texto, 'Kit festa 12 brigadeiros, bolo de 2kg 200,00')
+})

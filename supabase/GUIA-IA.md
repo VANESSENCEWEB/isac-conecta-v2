@@ -46,7 +46,7 @@ texto ─▶ 1. separar mensagens (tira o nome de quem escreveu)
 ### 2. Guardar a chave no Supabase (como *secret*)
 1. No painel do Supabase: **Edge Functions** → **Secrets**.
 2. **Add new secret:** nome `LLM_API_KEY`, valor = a chave da Groq → **Save**.
-3. (Opcional) `LLM_MODEL` = `llama-3.3-70b-versatile`, que já é o padrão.
+3. (Opcional) `LLM_MODEL` = `openai/gpt-oss-120b`, que já é o padrão. O antigo `llama-3.3-70b-versatile` foi desligado pela Groq em 16/ago/2026 e dá **erro 404**: se esse nome estiver nos secrets, troque ou apague o `LLM_MODEL`.
 
 ### 3. Publicar a função (no terminal, na pasta `isac-conecta-v2`)
 ```bash
