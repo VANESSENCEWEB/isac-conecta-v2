@@ -17,6 +17,7 @@ import { categorias, buscarCategoria } from '../dados/categorias.js'
 import { buscarAnuncios, buscarDestaques, listarBairros } from '../services/anuncios.js'
 import { filtrarLigadas } from '../utils/categoriasLigadas.js'
 import { EXPLICACOES } from '../utils/erroDoBanco.js'
+import { bairroLimpo } from '../utils/topoDoInicio.js'
 import './Vitrine.css'
 
 // "Mais perto" volta quando entrar o "Perto de mim" (localização da pessoa).
@@ -122,7 +123,8 @@ export default function Vitrine() {
     const pedida = params.get('categoria')
     return categorias.some((item) => item.id === pedida) ? pedida : 'todos'
   })
-  const [bairro, setBairro] = useState('')
+  // O topo da página inicial manda /vitrine?bairro=Gaibu: a vitrine já abre no bairro escolhido.
+  const [bairro, setBairro] = useState(() => bairroLimpo(params.get('bairro')))
   const [ordem, setOrdem] = useState('recentes')
 
   // O que veio do banco. "chave" diz de quais filtros é esta resposta:
