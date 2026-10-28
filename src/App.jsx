@@ -14,6 +14,7 @@ import ContratarDestaque from './pages/comercio/ContratarDestaque.jsx'
 import Negocio from './pages/comercio/Negocio.jsx'
 import PedirSelo from './pages/comercio/PedirSelo.jsx'
 import ConviteAberto from './pages/visitante/ConviteAberto.jsx'
+import PaginaRaiz from './pages/PaginaRaiz.jsx'
 import Vitrine from './pages/Vitrine.jsx'
 import AnaliseAnuncio from './pages/equipe/AnaliseAnuncio.jsx'
 import EntrarEquipe from './pages/equipe/EntrarEquipe.jsx'
@@ -42,7 +43,9 @@ export default function App() {
         <ProvedorFavoritos>
           {import.meta.env.DEV ? <SeletorPerfil /> : null}
           <Routes>
-            <Route path="/" element={<Vitrine />} />
+            {/* "/" = página inicial para quem chega sem conta; vitrine para quem entrou. */}
+            <Route path="/" element={<PaginaRaiz />} />
+            <Route path="/vitrine" element={<Vitrine />} />
             <Route path="/buscar" element={<Vitrine />} />
             <Route path="/anuncio/:id" element={<Detalhe />} />
             <Route path="/termos" element={<Regras aba="termos" />} />

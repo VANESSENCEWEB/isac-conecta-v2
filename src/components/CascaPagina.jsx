@@ -24,7 +24,7 @@ export default function CascaPagina({ children }) {
     }
 
     const relogio = window.setTimeout(() => {
-      navigate(`/?q=${encodeURIComponent(texto)}`)
+      navigate(`/vitrine?q=${encodeURIComponent(texto)}`)
     }, 400)
 
     return () => window.clearTimeout(relogio)

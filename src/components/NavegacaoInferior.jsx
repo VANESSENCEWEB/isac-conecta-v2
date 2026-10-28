@@ -11,7 +11,7 @@ export default function NavegacaoInferior() {
   const { papel } = useSessao()
   const { pathname } = useLocation()
   const itens = itensDaBarra(papel)
-  const ativo = itemAtivoDaRota(pathname)
+  const ativo = itemAtivoDaRota(pathname, papel)
   const cheia = itens.length > 4
 
   return (

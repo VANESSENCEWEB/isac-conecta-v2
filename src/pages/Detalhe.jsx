@@ -77,7 +77,7 @@ export default function Detalhe() {
     }
 
     const relogio = window.setTimeout(() => {
-      navigate(`/?q=${encodeURIComponent(texto)}`)
+      navigate(`/vitrine?q=${encodeURIComponent(texto)}`)
     }, 400)
 
     return () => window.clearTimeout(relogio)
@@ -113,7 +113,7 @@ export default function Detalhe() {
       return
     }
 
-    navigate('/')
+    navigate('/vitrine')
   }
 
   // Compartilha o link ou copia, se o celular não tiver a folha de compartilhar.
@@ -187,7 +187,7 @@ export default function Detalhe() {
         <main className="detalhe__vazio">
           <h1>Não encontramos esse anúncio</h1>
           <p>Ele pode ter saído do ar ou o link está incompleto.</p>
-          <Link to="/">Voltar para a vitrine</Link>
+          <Link to="/vitrine">Voltar para a vitrine</Link>
         </main>
       )}
     </div>

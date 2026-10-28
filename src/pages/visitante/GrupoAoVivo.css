@@ -1,0 +1,294 @@
+/* =============================================================================
+   GRUPO AO VIVO (topo da página inicial)
+   Um painel verde (a cor do ISAC) com as mensagens do grupo. Cada mensagem tem duas
+   camadas no mesmo lugar: o balão (como chegou) e o anúncio (como a IA organizou).
+   A troca entre as duas é a animação principal da página. Só cores dos tokens.
+   ============================================================================= */
+
+.grupo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  width: 100%;
+  max-width: 440px;
+  min-height: 520px;
+  margin: 0;
+  padding: var(--espaco-5) var(--espaco-4) var(--espaco-4);
+  overflow: hidden;
+  border-radius: 32px;
+  background:
+    radial-gradient(120% 70% at 85% 0%, color-mix(in oklch, var(--cor-acao-principal) 70%, white) 0%, transparent 60%),
+    var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  box-shadow: 0 30px 60px -30px color-mix(in oklch, var(--cor-acao-principal) 70%, black);
+}
+
+.grupo__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 0 var(--espaco-1);
+}
+
+.grupo__nome {
+  font-family: var(--fonte-titulo);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.grupo__estado {
+  font-size: 0.8125rem;
+  opacity: 0.85;
+}
+
+.grupo__lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- Cada mensagem: balão e anúncio no mesmo lugar ------------------------- */
+.grupo__item {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-bottom: 10px;
+  transition:
+    grid-template-rows 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    margin 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.4s ease;
+}
+
+.grupo__miolo {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* As duas camadas: a visível fica no fluxo (dá a altura); a outra fica por cima, invisível. */
+.grupo__balao,
+.grupo__anuncio {
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.45s ease;
+}
+
+.grupo__balao {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 88%;
+  padding: 8px 12px 10px;
+  border-radius: 4px 18px 18px 18px;
+  background: var(--cor-fundo-pagina);
+  color: var(--cor-texto-principal);
+}
+
+.grupo__autor {
+  color: var(--cor-acao-publicar);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.grupo__texto {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.grupo__anuncio {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-left: 6px solid var(--cor-selo-ativo-faixa);
+  border-radius: 16px;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  opacity: 0;
+  transform: translateX(24px) scale(0.96);
+  pointer-events: none;
+}
+
+.grupo__anuncio strong {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.grupo__selo {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-categoria-produtos);
+  color: var(--cor-texto-inverso);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.grupo__linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+}
+
+.grupo__preco {
+  color: var(--cor-acao-principal);
+  font-weight: 700;
+}
+
+/* Cor de cada tipo de anúncio */
+.grupo__item--vagas .grupo__anuncio { border-left-color: var(--cor-categoria-vagas); }
+.grupo__item--vagas .grupo__selo { background: var(--cor-categoria-vagas); }
+.grupo__item--produtos .grupo__anuncio { border-left-color: var(--cor-categoria-produtos); }
+
+.grupo__item--alerta .grupo__anuncio {
+  border-left-color: var(--cor-selo-recusado-faixa);
+  background: var(--cor-selo-recusado-claro);
+}
+
+.grupo__item--alerta .grupo__selo { background: var(--cor-selo-recusado-fundo); }
+.grupo__item--alerta .grupo__preco { color: var(--cor-status-recusado-texto); }
+
+/* --- Fase 1: as mensagens chegam, uma a uma -------------------------------- */
+.grupo--chegando .grupo__item {
+  animation: grupo-chegar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--ordem) * 480ms + 200ms);
+}
+
+@keyframes grupo-chegar {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Fase 2: a IA passa lendo ---------------------------------------------- */
+.grupo__leitura {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  left: 0;
+  top: 0;
+  height: 3px;
+  background: var(--cor-acao-publicar);
+  box-shadow: 0 0 24px 8px color-mix(in oklch, var(--cor-acao-publicar) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.grupo--lendo .grupo__leitura {
+  animation: grupo-ler 1.5s ease-in-out both;
+}
+
+@keyframes grupo-ler {
+  0% { top: 60px; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { top: calc(100% - 40px); opacity: 0; }
+}
+
+.grupo--lendo .grupo__balao {
+  background: var(--cor-fundo-superficie);
+}
+
+/* --- Fase 3: conversa some, venda vira anúncio ----------------------------- */
+.grupo__item--sumiu {
+  grid-template-rows: 0fr;
+  margin-bottom: 0;
+  opacity: 0;
+}
+
+.grupo__item--anuncio .grupo__balao {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transform: translateX(-24px) scale(0.96);
+}
+
+.grupo__item--anuncio .grupo__anuncio {
+  position: relative;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Os anúncios aparecem um depois do outro, não todos juntos. */
+.grupo__item--anuncio .grupo__anuncio,
+.grupo__item--anuncio .grupo__balao {
+  transition-delay: calc(var(--ordem) * 90ms);
+}
+
+.grupo__resumo {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in oklch, var(--cor-texto-inverso) 12%, transparent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease 0.6s, transform 0.4s ease 0.6s;
+}
+
+.grupo--organizado .grupo__resumo {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Fase 4: limpa para recomeçar ------------------------------------------ */
+.grupo--saindo .grupo__lista,
+.grupo--saindo .grupo__resumo {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* --- Pausar ---------------------------------------------------------------- */
+.grupo--pausado .grupo__item,
+.grupo--pausado .grupo__leitura {
+  animation-play-state: paused;
+}
+
+.grupo__pausar {
+  align-self: flex-end;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in oklch, var(--cor-texto-inverso) 40%, transparent);
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: var(--cor-texto-inverso);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grupo__pausar:focus-visible {
+  outline: 3px solid var(--cor-destaque-selo);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grupo__item,
+  .grupo__balao,
+  .grupo__anuncio,
+  .grupo__resumo {
+    transition: none;
+    animation: none;
+  }
+}

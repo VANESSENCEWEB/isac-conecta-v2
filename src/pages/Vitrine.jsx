@@ -117,7 +117,11 @@ export default function Vitrine() {
   // Filtros que a pessoa escolhe
   const [busca, setBusca] = useState(params.get('q') || '')
   const [buscaAplicada, setBuscaAplicada] = useState(params.get('q') || '')
-  const [categoria, setCategoria] = useState('todos')
+  // A página inicial manda /vitrine?categoria=servicos: a vitrine já abre filtrada.
+  const [categoria, setCategoria] = useState(() => {
+    const pedida = params.get('categoria')
+    return categorias.some((item) => item.id === pedida) ? pedida : 'todos'
+  })
   const [bairro, setBairro] = useState('')
   const [ordem, setOrdem] = useState('recentes')
 
@@ -273,7 +277,7 @@ export default function Vitrine() {
     setPainelLocal(false)
 
     if (pathname === '/buscar') {
-      navigate('/')
+      navigate('/vitrine')
     }
   }
 
@@ -282,7 +286,7 @@ export default function Vitrine() {
   // Não devolve valor.
   function alternarFiltros() {
     if (pathname === '/buscar') {
-      navigate('/')
+      navigate('/vitrine')
       return
     }
 

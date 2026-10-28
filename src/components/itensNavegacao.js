@@ -15,13 +15,13 @@ import {
 // "rotuloCabecalho" só muda o texto longo, que não cabe na pílula do celular.
 const ITENS_POR_PERFIL = {
   visitante: [
-    { id: 'vitrine', rotulo: 'Vitrine', para: '/', Icone: IconeCasa },
+    { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine', Icone: IconeCasa },
     { id: 'buscar', rotulo: 'Buscar', para: '/buscar', Icone: IconeBusca },
     { id: 'publicar', publicar: true, para: '/publicar' },
     { id: 'entrar', rotulo: 'Entrar', para: '/entrar', Icone: IconeEntrar },
   ],
   morador: [
-    { id: 'vitrine', rotulo: 'Vitrine', para: '/', Icone: IconeCasa },
+    { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine', Icone: IconeCasa },
     { id: 'buscar', rotulo: 'Buscar', para: '/buscar', Icone: IconeBusca },
     { id: 'publicar', publicar: true, para: '/publicar' },
     {
@@ -34,7 +34,7 @@ const ITENS_POR_PERFIL = {
     { id: 'perfil', rotulo: 'Perfil', para: '/perfil', Icone: IconePessoa },
   ],
   comercio: [
-    { id: 'vitrine', rotulo: 'Vitrine', para: '/', Icone: IconeCasa },
+    { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine', Icone: IconeCasa },
     { id: 'buscar', rotulo: 'Buscar', para: '/buscar', Icone: IconeBusca },
     { id: 'publicar', publicar: true, para: '/publicar' },
     { id: 'negocio', rotulo: 'Negócio', para: '/negocio', Icone: IconeLoja },
@@ -44,7 +44,7 @@ const ITENS_POR_PERFIL = {
   // O + da equipe abre "Importar o grupo" (a equipe não publica anúncio próprio).
   // Selos, Convites, Painel, Usuários e Categorias ficam nos atalhos do Perfil.
   moderador: [
-    { id: 'vitrine', rotulo: 'Vitrine', para: '/', Icone: IconeCasa },
+    { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine', Icone: IconeCasa },
     { id: 'fila', rotulo: 'Fila', para: '/equipe/fila', Icone: IconeFila },
     { id: 'importar', publicar: true, para: '/equipe/convites/importar', rotuloAcessivel: 'Importar o grupo do WhatsApp' },
     { id: 'denuncias', rotulo: 'Denúncias', para: '/equipe/denuncias', Icone: IconeBandeira },
@@ -67,12 +67,14 @@ export function itensDoCabecalho(papel) {
 }
 
 // Descobre qual item combina com o endereço, na barra e no cabeçalho.
-// Recebe o caminho, por exemplo "/meus-anuncios/12".
+// Recebe o caminho, por exemplo "/meus-anuncios/12", e o papel.
 // Devolve o id do item, ou null quando nenhum fica marcado.
-export function itemAtivoDaRota(caminho) {
+// Para o visitante, "/" é a página inicial (nenhum item marcado); para quem entrou, é a vitrine.
+export function itemAtivoDaRota(caminho, papel = 'visitante') {
   if (caminho === '/buscar') return 'buscar'
   if (caminho === '/entrar') return 'entrar'
-  if (caminho === '/' || caminho.startsWith('/anuncio/')) return 'vitrine'
+  if (caminho === '/') return papel === 'visitante' ? null : 'vitrine'
+  if (caminho === '/vitrine' || caminho.startsWith('/anuncio/')) return 'vitrine'
   if (caminho.startsWith('/meus-anuncios')) return 'anuncios'
   if (caminho.startsWith('/negocio')) return 'negocio'
   if (caminho === '/perfil') return 'perfil'
