@@ -12,10 +12,11 @@ import { textoDaSuspensao } from '../utils/contas.js'
 import {
   filtrarPorAutor,
   listarAutores,
+  nomeParaMostrar,
   pareceConversaDoWhatsApp,
   sugerirAutor,
 } from '../utils/conversaWhatsApp.js'
-import { cortarTexto } from '../utils/cortarTexto.js'
+import { cortarGuardandoOFim, cortarTexto } from '../utils/cortarTexto.js'
 import { FOTOS_POR_ANUNCIO, otimizarFoto } from '../utils/otimizarFoto.js'
 import {
   atualizarRascunho,
@@ -40,6 +41,11 @@ function avisoDoCorte(resultado) {
   }
 
   const total = resultado.total.toLocaleString('pt-BR')
+
+  if (resultado.doFim) {
+    return `Suas mensagens tinham ${total} caracteres. Usamos as mais recentes (até 8.000), que são as que costumam estar valendo.`
+  }
+
   return `O texto tinha ${total} caracteres. Usamos só os primeiros 8.000. O resto foi cortado.`
 }
 
@@ -155,15 +161,21 @@ export default function Publicar() {
     }
   }
 
-  // Coloca no campo só as mensagens da pessoa escolhida, cortadas em 8.000.
+  // Coloca no campo só as mensagens da pessoa escolhida que têm texto.
+  // Se passar de 8.000 caracteres, ficam as MAIS RECENTES (os anúncios que ainda valem).
   // Recebe a conversa inteira e o "nome" exato do autor (de listarAutores).
   // Não devolve valor.
   function usarMensagensDe(conversa, nomeDoAutor) {
-    const cortado = cortarTexto(filtrarPorAutor(conversa, nomeDoAutor), LIMITE_DE_CARACTERES)
+    const cortado = cortarGuardandoOFim(filtrarPorAutor(conversa, nomeDoAutor), LIMITE_DE_CARACTERES)
     setAutorEscolhido(nomeDoAutor)
     setTexto(cortado.texto)
     setAvisoCorte(avisoDoCorte(cortado))
-    setErroEntrada('')
+    // Só fotos: a IA lê texto. Explica em vez de deixar o campo vazio sem motivo.
+    setErroEntrada(
+      cortado.texto
+        ? ''
+        : `As mensagens de ${nomeParaMostrar(nomeDoAutor)} nesta conversa são só fotos ou áudios. A IA lê só texto: escreva o anúncio no campo acima.`,
+    )
   }
 
   // Lê o .txt com file.text().

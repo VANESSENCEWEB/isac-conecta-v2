@@ -6,8 +6,9 @@ import { mascararTelefonesNoTexto, separarTrechos } from './roteiro.js'
 //   preco   → o preço que a IA achou, para destacar
 //   estado  → 'entrando', 'lendo', 'lida' ou 'esqueleto' (cinza, enquanto espera a resposta)
 //   chips   → lista de { rotulo, tipo } que aparecem embaixo ("A IA achou: ...")
+//   antiga  → true para as bolhas mais velhas: no celular elas ficam escondidas (cabem só 3)
 // Devolve a bolha. Os telefones aparecem com o fim escondido (••••).
-export default function BolhaMensagem({ texto = '', preco = null, estado = 'entrando', chips = [] }) {
+export default function BolhaMensagem({ texto = '', preco = null, estado = 'entrando', chips = [], antiga = false }) {
   if (estado === 'esqueleto') {
     return (
       <div className="bolha bolha--esqueleto" aria-hidden="true">
@@ -21,7 +22,7 @@ export default function BolhaMensagem({ texto = '', preco = null, estado = 'entr
   const pintar = estado === 'lendo' || chips.length > 0
 
   return (
-    <div className={`bolha bolha--${estado}`}>
+    <div className={`bolha bolha--${estado}${antiga ? ' bolha--antiga' : ''}`}>
       {estado === 'lendo' ? (
         <span className="bolha__selo" aria-hidden="true">IA lendo</span>
       ) : null}

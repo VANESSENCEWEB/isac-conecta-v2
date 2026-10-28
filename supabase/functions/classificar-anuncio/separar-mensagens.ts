@@ -49,9 +49,13 @@ const MENSAGENS_SEM_CONTEUDO = [
   /^<[^>]{1,60}>$/,
 ]
 
+// Todas as quebras de linha de um .txt do WhatsApp. O iPhone às vezes usa U+2028 e U+2029
+// no lugar do "Enter" comum; sem tratar esses dois, a conversa era lida como 0 mensagens.
+const QUEBRA_DE_LINHA = /\r\n|\r|\n|\u2028|\u2029/
+
 // Diz se o texto parece um .txt exportado do WhatsApp (tem data e hora no começo das linhas).
 export function pareceExportacaoDoWhatsApp(texto: string): boolean {
-  const linhas = texto.split(/\r?\n/).slice(0, 20)
+  const linhas = texto.split(QUEBRA_DE_LINHA).slice(0, 20)
   return linhas.some((linha) => LINHA_ANDROID.test(linha) || LINHA_IPHONE.test(linha))
 }
 
@@ -81,7 +85,7 @@ function separarExportacao(texto: string, manterAutor: boolean): Mensagem[] {
 
   let ultimaFoiAviso = false // a linha sem data depois de um aviso também é aviso
 
-  for (const linha of texto.split(/\r?\n/)) {
+  for (const linha of texto.split(QUEBRA_DE_LINHA)) {
     const partes = linha.match(LINHA_ANDROID) || linha.match(LINHA_IPHONE)
 
     if (partes && ehAvisoDoWhatsApp(partes[4])) {
@@ -106,7 +110,8 @@ function separarExportacao(texto: string, manterAutor: boolean): Mensagem[] {
 
 // Lê o texto colado à mão.
 // Se tiver linha em branco, cada bloco é uma mensagem. Senão, cada linha é uma mensagem.
-function separarTextoColado(texto: string): Mensagem[] {
+function separarTextoColado(textoOriginal: string): Mensagem[] {
+  const texto = textoOriginal.replace(/\u2028|\u2029/g, '\n')
   const temBlocos = /\n\s*\n/.test(texto)
   const pedacos = temBlocos ? texto.split(/\n\s*\n/) : texto.split(/\r?\n/)
 

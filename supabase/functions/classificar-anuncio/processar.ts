@@ -50,9 +50,28 @@ function montarAutor(nome: string | undefined): Autor {
   }
 }
 
+// Por que a IA não foi usada (só um código, nunca detalhes da conta ou do texto):
+//   http_401, http_429... → a IA respondeu com esse erro (401/403 = chave recusada, 429 = limite)
+//   tempo_esgotado        → a IA demorou mais de 25 s
+//   resposta_invalida     → a IA respondeu, mas não no formato combinado
+//   sem_conexao           → não deu para falar com a IA
+export type MotivoLocal = string | null
+
+// Transforma o erro da chamada da IA num código curto para a tela.
+// Recebe o erro. Devolve o código.
+export function motivoDoErro(erro: unknown): string {
+  const mensagem = String((erro as Error)?.message || '')
+  const codigo = mensagem.match(/erro (\d{3})/)
+  if (codigo) return `http_${codigo[1]}`
+  if ((erro as Error)?.name === 'AbortError' || /abort/i.test(mensagem)) return 'tempo_esgotado'
+  if (/JSON|itens/.test(mensagem)) return 'resposta_invalida'
+  return 'sem_conexao'
+}
+
 export type Resultado = {
   versao_prompt: string
   fonte: 'ia' | 'local' | 'misto'   // de onde vieram os rascunhos (a tela pode avisar "IA indisponível")
+  motivo_local: MotivoLocal         // quando algum lote não usou a IA, o porquê (veja acima)
   resumo: {
     mensagens_lidas: number   // os contadores da tela Processando
     anuncios: number
@@ -71,7 +90,11 @@ function emLotes<T>(lista: T[], tamanho: number): T[][] {
 }
 
 // Analisa um lote: tenta a IA; se falhar, usa o motor local.
-async function analisarLote(lote: Mensagem[], configIA: ConfigIA | null): Promise<{ rascunhos: Rascunho[]; usouIA: boolean }> {
+async function analisarLote(
+  lote: Mensagem[],
+  configIA: ConfigIA | null,
+): Promise<{ rascunhos: Rascunho[]; usouIA: boolean; motivo?: string }> {
+  let motivo: string | undefined
   if (configIA) {
     try {
       const itens = await chamarIA(lote, configIA)
@@ -85,11 +108,12 @@ async function analisarLote(lote: Mensagem[], configIA: ConfigIA | null): Promis
     } catch (erro) {
       // Só o motivo, nunca o conteúdo das mensagens (LGPD)
       console.warn('IA indisponível, usando o motor local:', (erro as Error).message)
+      motivo = motivoDoErro(erro)
     }
   }
 
   const rascunhos = lote.map((mensagem) => rascunhoLocal(mensagem.indice, mensagem.texto)).filter((r) => r.eh_anuncio)
-  return { rascunhos, usouIA: false }
+  return { rascunhos, usouIA: false, motivo }
 }
 
 // Modo "é anúncio": a pessoa garantiu que a mensagem é um anúncio.
@@ -143,6 +167,7 @@ export async function processarTexto(
 
   let usouIA = 0
   let usouLocal = 0
+  let motivoLocal: MotivoLocal = null
   const rascunhos: Rascunho[] = []
 
   // Um lote por vez (não em paralelo), para respeitar o limite por minuto do plano grátis
@@ -150,8 +175,17 @@ export async function processarTexto(
     const resultado = opcoes.forcarAnuncio ? await analisarForcado(lote[0], configIA) : await analisarLote(lote, configIA)
     rascunhos.push(...resultado.rascunhos)
     if (resultado.usouIA) usouIA++
-    else usouLocal++
+    else {
+      usouLocal++
+      motivoLocal = motivoLocal ?? resultado.motivo ?? null
+    }
   }
+
+  // Nenhuma mensagem precisou de análise (só conversa ou só fotos): a IA não falhou.
+  // Antes isso aparecia como "IA indisponível", o que confundia.
+  const semLotes = usouIA === 0 && usouLocal === 0
+  let fonte: Resultado['fonte'] = usouIA > 0 && usouLocal > 0 ? 'misto' : usouIA > 0 ? 'ia' : 'local'
+  if (semLotes && configIA) fonte = 'ia'
 
   const mensagemDe = new Map(mensagens.map((mensagem) => [mensagem.indice, mensagem]))
   const itens = marcarRepetidos(rascunhos, recentes).map((item) => ({
@@ -163,7 +197,8 @@ export async function processarTexto(
 
   return {
     versao_prompt: VERSAO_PROMPT,
-    fonte: usouIA > 0 && usouLocal > 0 ? 'misto' : usouIA > 0 ? 'ia' : 'local',
+    fonte,
+    motivo_local: motivoLocal,
     resumo: {
       mensagens_lidas: mensagens.length,
       anuncios: itens.filter((item) => !item.repetido_na_conversa).length,

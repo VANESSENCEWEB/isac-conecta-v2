@@ -50,11 +50,22 @@ export function nomeParaMostrar(nome) {
     .trim()
 }
 
+// Todas as quebras de linha que aparecem num .txt do WhatsApp.
+// Além do "Enter" comum (\n, \r\n, \r), o iPhone às vezes usa caracteres especiais de
+// quebra (U+2028 e U+2029). Sem tratar esses dois, a mensagem inteira virava uma linha
+// "estranha" e a conversa era lida como 0 mensagens.
+const QUEBRA_DE_LINHA = /\r\n|\r|\n|\u2028|\u2029/
+
+// Divide o texto em linhas, entendendo todas as quebras acima.
+// Recebe o texto. Devolve a lista de linhas.
+export function quebrarLinhas(texto) {
+  return String(texto || '').split(QUEBRA_DE_LINHA)
+}
+
 // Diz se o texto parece um .txt exportado do WhatsApp (data e hora no começo das linhas).
 // Recebe o texto. Devolve true ou false.
 export function pareceConversaDoWhatsApp(texto) {
-  return String(texto || '')
-    .split(/\r?\n/)
+  return quebrarLinhas(texto)
     .slice(0, 20)
     .some((linha) => lerLinha(linha) !== null)
 }
@@ -65,7 +76,7 @@ function separarBlocos(texto) {
   const blocos = []
   let ultimoFoiAviso = false
 
-  for (const linha of String(texto || '').split(/\r?\n/)) {
+  for (const linha of quebrarLinhas(texto)) {
     const lida = lerLinha(linha)
 
     if (lida && ehAvisoDoWhatsApp(lida.conteudo)) {
@@ -99,13 +110,30 @@ export function listarAutores(texto) {
     .sort((a, b) => b.mensagens - a.mensagens || a.nomeParaMostrar.localeCompare(b.nomeParaMostrar, 'pt-BR'))
 }
 
-// Guarda só as mensagens de uma pessoa, no mesmo formato do .txt
-// (assim a Edge Function lê do mesmo jeito).
+// Marcador de anexo ("<anexado: 0003-PHOTO.jpg>") e mídia que o WhatsApp não exportou.
+const ANEXO = /<(?:anexado|attached|anexo):[^>]*>/gi
+const SEM_CONTEUDO = /^<?(mídia oculta|midia oculta|media omitted|imagem ocultada|figurinha omitida|áudio ocultado|vídeo omitido)>?$/i
+
+// Diz se a mensagem tem algum texto (e não é só foto, áudio ou figurinha).
+// Recebe o bloco ({ nome, linhas }).
+// Devolve true quando sobra texto depois de tirar os anexos e os caracteres invisíveis.
+function blocoTemTexto(bloco) {
+  const conteudo = [lerLinha(bloco.linhas[0])?.conteudo ?? '', ...bloco.linhas.slice(1)]
+    .join('\n')
+    .replace(ANEXO, '')
+    .replace(/[‎‏⁨⁩]/g, '')
+    .trim()
+  return conteudo !== '' && !SEM_CONTEUDO.test(conteudo)
+}
+
+// Guarda só as mensagens de uma pessoa que têm TEXTO, no mesmo formato do .txt
+// (assim a Edge Function lê do mesmo jeito). Mensagens só com foto ficam de fora:
+// a IA lê texto, e elas só ocupariam o limite de 8.000 caracteres.
 // Recebe o texto e o "nome" escolhido (o valor exato que veio de listarAutores).
-// Devolve o texto só com as mensagens dessa pessoa ('' se ela não tiver nenhuma).
+// Devolve o texto só com as mensagens dessa pessoa ('' se ela não tiver nenhuma com texto).
 export function filtrarPorAutor(texto, nome) {
   return separarBlocos(texto)
-    .filter((bloco) => bloco.nome === nome)
+    .filter((bloco) => bloco.nome === nome && blocoTemTexto(bloco))
     .map((bloco) => bloco.linhas.join('\n'))
     .join('\n')
 }

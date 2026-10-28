@@ -83,3 +83,19 @@ test('não sugere quando não tem certeza', () => {
   assert.equal(sugerirAutor([{ nome: 'Ana' }, { nome: '~ Ana' }], { nome: 'Ana' }), '', 'duas Anas: deixa a pessoa escolher')
   assert.equal(sugerirAutor(listarAutores(IPHONE), {}), '')
 })
+
+test('mensagens só com foto ficam de fora (a IA lê texto)', () => {
+  const N = '\u200e'
+  const conversa = [
+    `[22/10/2026, 17:40:03] ~\u202fLoja:`,
+    `${N}[22/10/2026, 17:42:59] ~\u202fLoja: ${N}<anexado: 0001-PHOTO.jpg>`,
+    `[22/10/2026, 17:43:20] ~\u202fLoja: Torta de frango R$ 19`,
+  ].join('\n')
+  assert.equal(filtrarPorAutor(conversa, '~\u202fLoja'), '[22/10/2026, 17:43:20] ~\u202fLoja: Torta de frango R$ 19')
+  assert.equal(filtrarPorAutor(conversa.split('\n').slice(0, 2).join('\n'), '~\u202fLoja'), '')
+})
+
+test('entende as quebras de linha especiais do iPhone (U+2028)', () => {
+  const conversa = '[22/10/2026, 17:43:20] Ana: Vendo bolo\u2028Chama no zap\n[22/10/2026, 17:44:00] Bia: oi'
+  assert.equal(filtrarPorAutor(conversa, 'Ana'), '[22/10/2026, 17:43:20] Ana: Vendo bolo\nChama no zap')
+})

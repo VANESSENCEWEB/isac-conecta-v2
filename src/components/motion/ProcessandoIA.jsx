@@ -9,7 +9,7 @@ import RoboIA from './RoboIA.jsx'
 import usePrefereMenosMovimento from './usePrefereMenosMovimento.js'
 import {
   DURACOES, FRASES_DA_ESPERA, contadoresFinais, contadoresParciais, escolherAnimados,
-  juntarIncluidos, mascararTelefone, proximoQuadro, tituloDaFase,
+  juntarIncluidos, mascararTelefone, proximoQuadro, textoDoMotivo, tituloDaFase,
 } from './roteiro.js'
 import { classificarTexto } from '../../services/ia.js'
 import { formatarPreco } from '../../utils/formatarPreco.js'
@@ -44,6 +44,8 @@ const FRASE_DO_SUBPASSO = {
 }
 
 const MAXIMO_NA_LISTA_FINAL = 6
+const BOLHAS_NA_TELA = 6
+ // no celular, o CSS esconde as mais antigas e deixa 3
 
 // -----------------------------------------------------------------------------
 // ESTADO DA TELA (reducer)
@@ -254,9 +256,10 @@ export default function ProcessandoIA({
   const cardsVisiveis = cards.slice(0, MAXIMO_NA_LISTA_FINAL)
   const cardsEscondidos = cards.length - cardsVisiveis.length
 
-  // Bolhas: no máximo 3 na tela (a mais nova embaixo, como no WhatsApp)
+  // Bolhas: até 8 (a mais nova embaixo, como no WhatsApp).
+  // No celular o CSS mostra só as 3 últimas; no computador grande, as 8 enchem o painel.
   const bolhasAteAgora = fase === 'reproduzindo' ? animados.slice(0, quadro.indice + 1) : fase === 'esperando' || fase === 'erro' ? [] : animados
-  const bolhas = bolhasAteAgora.slice(-3)
+  const bolhas = bolhasAteAgora.slice(-BOLHAS_NA_TELA)
   const primeiraBolha = bolhasAteAgora.length - bolhas.length
 
   const etapas = fase === 'esperando' ? { ativa: 0, progresso: null }
@@ -326,7 +329,14 @@ export default function ProcessandoIA({
         </dl>
 
         <EtapasIA {...etapas} />
+        </>
+        ) : null}
+      </div>
 
+      {/* ---------------- CONVERSA DO GRUPO ----------------
+          No celular fica embaixo da IA; no computador grande vira a coluna do meio. */}
+      {mostrarPainel ? (
+      <div className="processando__palco">
         {/* A conversa do grupo, no painel verde com o fundo "aurora" */}
         <div className="conversa" aria-hidden={fase === 'esperando' ? 'true' : undefined}>
           <span className="conversa__aurora conversa__aurora--1" aria-hidden="true" />
@@ -355,6 +365,7 @@ export default function ProcessandoIA({
               return (
                 <BolhaMensagem
                   key={`${item.indice}-${indice}`}
+                  antiga={posicao < bolhas.length - 3}
                   texto={item.texto_original}
                   preco={item.preco}
                   estado={estadoBolha}
@@ -394,9 +405,8 @@ export default function ProcessandoIA({
             onIncluir={incluirIgnorada}
           />
         ) : null}
-        </>
-        ) : null}
       </div>
+      ) : null}
 
       {/* ---------------- COLUNA DOS CARDS ---------------- */}
       <div className="processando__cards">
@@ -442,7 +452,7 @@ export default function ProcessandoIA({
           <p className="processando__aviso processando__aviso--local">
             {limiteDaIA
               ? `Você já usou as ${resultado.limite_ia.por_dia} análises com IA de hoje. Estes anúncios foram montados pelas regras do app: confira cada campo. Amanhã a IA volta.`
-              : 'A IA estava indisponível agora: os anúncios foram montados pelas regras do app. Confira cada campo.'}
+              : `${textoDoMotivo(resultado.motivo_local)} Os anúncios foram montados pelas regras do app: confira cada campo.`}
           </p>
         ) : null}
 

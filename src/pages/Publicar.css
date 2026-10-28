@@ -93,7 +93,7 @@
 }
 
 .publicar__voltar:focus-visible,
-.publicar__arquivo-escolhido button:focus-visible,
+.publicar__arquivo-escolhido > button:focus-visible,
 .publicar-card__editar:focus-visible,
 .publicar__proibido-topo:focus-visible,
 .publicar__exportar summary:focus-visible,
@@ -226,7 +226,10 @@
   line-height: 18px;
 }
 
-.publicar__arquivo-escolhido button {
+/* Só o "×" de tirar o arquivo (o filho direto). Antes a regra pegava também o
+   "Não sou eu · trocar", que ficava com letra de 28 px e saía da caixa. */
+.publicar__arquivo-escolhido > button {
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   border: 0;
@@ -787,7 +790,9 @@
 .publicar__trocar-autor {
   align-self: flex-start;
   min-height: 44px;
+  margin-top: 2px;
   padding: 0;
+  font-size: 14px;
   border: 0;
   background: none;
   color: var(--cor-texto-link);

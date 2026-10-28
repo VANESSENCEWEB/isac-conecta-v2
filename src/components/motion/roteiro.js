@@ -233,3 +233,16 @@ export function juntarIncluidos(resultado, incluidos) {
     },
   }
 }
+
+// Por que a IA não foi usada, em português (o código vem da função, sem detalhe da conta).
+// Recebe o código (motivo_local) ou null.
+// Devolve a frase. Ajuda a equipe a saber o que arrumar no Supabase.
+export function textoDoMotivo(motivo) {
+  if (motivo === 'sem_chave') return 'A IA não está ligada: falta a chave LLM_API_KEY nos secrets do Supabase.'
+  if (motivo === 'http_401' || motivo === 'http_403') return 'A chave da IA foi recusada (pode ter vencido).'
+  if (motivo === 'http_429') return 'A IA atingiu o limite de uso agora. Tente de novo em 1 minuto.'
+  if (motivo === 'tempo_esgotado') return 'A IA demorou demais para responder.'
+  if (motivo === 'resposta_invalida') return 'A IA respondeu de um jeito inesperado.'
+  if (motivo && motivo.startsWith('http_')) return `A IA respondeu com erro (${motivo.replace('http_', '')}).`
+  return 'A IA estava indisponível agora.'
+}

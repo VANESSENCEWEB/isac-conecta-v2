@@ -342,3 +342,29 @@ test('sem o modo convites, o nome de quem postou não aparece em lugar nenhum', 
   assert.ok(!/Fulana|Beltrano/.test(JSON.stringify(resultado)))
   assert.ok(resultado.itens.every((item) => !('nome_no_grupo' in item)))
 })
+
+// -----------------------------------------------------------------------------
+// CONVERSAS DO IPHONE E AVISO DE "IA INDISPONÍVEL"
+// -----------------------------------------------------------------------------
+test('iPhone: quebra de linha especial (U+2028) não some com a mensagem', () => {
+  const texto = '[22/10/2026, 17:43:20] Loja: Torta de frango R$ 19 Entrego em Gaibu\n[22/10/2026, 17:44:00] Ana: oi'
+  const mensagens = separarMensagens(texto)
+  assert.equal(mensagens.length, 2)
+  assert.match(mensagens[0].texto, /Torta de frango R\$ 19\nEntrego em Gaibu/)
+})
+
+test('conversa sem nada para a IA (só fotos) não diz que a IA caiu', async () => {
+  const { config } = iaFalsa({})
+  const texto = '[22/10/2026, 17:40:03] Loja:\n‎[22/10/2026, 17:42:59] Loja: ‎<anexado: 0001-PHOTO.jpg>'
+  const resultado = await processarTexto(texto, config)
+  assert.equal(resultado.resumo.mensagens_lidas, 0)
+  assert.equal(resultado.fonte, 'ia')
+  assert.equal(resultado.motivo_local, null)
+})
+
+test('quando a IA falha, a resposta diz o porquê com um código curto', async () => {
+  const { config } = iaFalsa({ status: 401 })
+  const resultado = await processarTexto('Vendo fogão 4 bocas 250 reais, zap 81 99999-0000', config)
+  assert.equal(resultado.fonte, 'local')
+  assert.equal(resultado.motivo_local, 'http_401')
+})
