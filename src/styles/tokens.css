@@ -6,6 +6,9 @@
 
   /* Ações */
   --cor-acao-principal: #0f4d3a;
+  /* Brilho "tecnológico" da IA lendo a conversa (tela Processando) */
+  --cor-neon-azul: #38bdf8;
+  --cor-neon-verde: #34d399;
   --cor-acao-principal-pressionado: #0a3528;
   /* Terracota: o botão de publicar (Anunciar e o "+"). Texto branco por cima (contraste 5:1, AA). */
   --cor-acao-publicar: #b4532f;

@@ -479,7 +479,8 @@ export default function Publicar() {
 
         {passo === 'processando' ? (
           <section className="publicar__bloco">
-            <PassosPublicar atual="processando" titulo="Organizando com a IA" />
+            {/* A seta volta para o passo 1 com o texto guardado (igual ao Cancelar) */}
+            <PassosPublicar atual="processando" titulo="Organizando com a IA" onVoltar={voltarEntrada} />
             <ProcessandoIA
               resultado={resultado}
               erro={erroIa}

@@ -13,6 +13,16 @@
   margin-inline: auto;
 }
 
+/* Passo 1: no celular, uma coluna (guia, campo, avisos, botão). */
+.publicar__entrada-grade,
+.publicar__entrada-principal,
+.publicar__entrada-avisos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
 .publicar__bloco,
 .publicar-enviado {
   display: flex;
@@ -96,7 +106,6 @@
 .publicar__arquivo-escolhido > button:focus-visible,
 .publicar-card__editar:focus-visible,
 .publicar__proibido-topo:focus-visible,
-.publicar__exportar summary:focus-visible,
 .publicar__aceite input:focus-visible,
 .publicar .campo input:focus-visible,
 .publicar .campo textarea:focus-visible,
@@ -289,24 +298,6 @@
 .publicar__seta {
   width: 18px;
   height: 18px;
-}
-
-.publicar__exportar {
-  color: var(--cor-texto-secundario);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.publicar__exportar summary {
-  min-height: 44px;
-  color: var(--cor-texto-link);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.publicar__exportar ol {
-  margin: 0;
-  padding-left: 20px;
 }
 
 .publicar__proibido {
@@ -705,7 +696,49 @@
     max-width: 420px;
   }
 
-  .publicar--entrada .publicar__acao,
+  /* Passo 1 no computador: o campo à esquerda; o guia e os avisos à direita, parados
+     enquanto a pessoa rola (sticky). */
+  .publicar--entrada {
+    width: min(100%, 1120px);
+  }
+
+  .publicar__entrada-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    column-gap: 40px;
+    row-gap: var(--espaco-4);
+    align-items: start;
+  }
+
+  .publicar__entrada-principal {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .publicar__entrada-grade > .publicar__acao {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .publicar__entrada-guia {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .publicar__entrada-avisos {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+
+  /* O campo de texto fica bem maior no computador */
+  .publicar--entrada .campo textarea {
+    min-height: 260px;
+  }
+
+  .publicar--entrada .publicar__acao {
+    align-items: flex-start;
+  }
+
   .publicar--confirmacao .publicar__acao,
   .publicar-enviado .publicar__acao {
     align-items: center;
