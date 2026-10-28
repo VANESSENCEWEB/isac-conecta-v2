@@ -12,7 +12,8 @@ export const MAXIMO_DE_PARTES = 10 // até 80 mil letras por importação (prote
 // Recebe o texto inteiro.
 // Devolve { partes, cortado }. cortado = true quando passou de 10 partes e o fim ficou de fora.
 export function dividirConversa(texto, limite = LIMITE_POR_PARTE, maximo = MAXIMO_DE_PARTES) {
-  const linhas = String(texto || '').replace(/\r\n/g, '\n').split('\n')
+  // Entende também as quebras de linha especiais do iPhone (U+2028 e U+2029)
+  const linhas = String(texto || '').replace(/\r\n|\r|\u2028|\u2029/g, '\n').split('\n')
   const partes = []
   let atual = ''
 

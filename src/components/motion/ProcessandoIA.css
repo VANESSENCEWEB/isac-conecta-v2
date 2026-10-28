@@ -28,6 +28,7 @@
 }
 
 .processando__ia,
+.processando__palco,
 .processando__cards {
   display: grid;
   gap: var(--espaco-4);
@@ -295,6 +296,11 @@
   gap: var(--espaco-2);
   min-height: 170px;
   align-content: end;
+}
+
+/* No celular cabem só as 3 bolhas mais novas; as antigas aparecem no computador grande. */
+.bolha--antiga {
+  display: none;
 }
 
 .conversa__ignoradas {
@@ -817,13 +823,51 @@
   animation-play-state: paused;
 }
 
+/* ---------- Celular: a conversa sobe para perto do título ----------
+   Antes ela ficava embaixo dos contadores, fora da tela, e a pessoa não via a animação.
+   "display: contents" deixa os filhos da coluna da IA no mesmo grid da página,
+   e "order" escolhe a ordem na tela (o leitor de tela continua na ordem do HTML). */
+@media (max-width: 899px) {
+  .processando__ia {
+    display: contents;
+  }
+
+  .processando__robo { order: 1; }
+  .processando__status { order: 2; }
+  .processando__titulo { order: 3; }
+  .processando__subtitulo { order: 4; }
+  .processando__palco { order: 5; }
+  .processando__log { order: 6; }
+  .processando__contadores { order: 7; }
+  .etapas-ia { order: 8; }
+  .processando__cards { order: 9; }
+  .processando__publicar { order: 10; }
+
+  /* O robô fica menor no celular, para a conversa aparecer sem rolar */
+  .processando__robo .robo {
+    max-width: 200px;
+  }
+
+  .processando {
+    gap: var(--espaco-3);
+  }
+}
+
 /* ---------- Desktop: duas colunas ---------- */
 @media (min-width: 900px) {
+  /* A IA e a conversa à esquerda, os cards à direita */
   .processando {
     grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
-    gap: 40px;
+    grid-template-areas:
+      "ia cards"
+      "palco cards";
+    gap: 24px 40px;
     align-items: start;
   }
+
+  .processando__ia { grid-area: ia; }
+  .processando__palco { grid-area: palco; }
+  .processando__cards { grid-area: cards; }
 
   .processando__cards {
     padding: var(--espaco-6);
@@ -856,6 +900,7 @@
 
   /* No computador não há barra de baixo */
   .processando__publicar {
+    grid-area: auto;
     grid-column: 2; /* embaixo da coluna dos cards */
     bottom: var(--espaco-4);
     justify-self: start;
@@ -863,6 +908,54 @@
 
   .processando__publicar .botao {
     width: auto;
+  }
+}
+
+/* ---------- Computador grande: três colunas que ocupam a altura da tela ----------
+   IA (robô, título, contadores) · a conversa do grupo (painel verde, alto) · os cards */
+@media (min-width: 1200px) {
+  .processando {
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: "ia palco cards";
+    align-items: stretch;
+    min-height: calc(100vh - 200px);
+  }
+
+  .processando__palco {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+  }
+
+  /* O painel verde cresce até o fim da coluna, e as bolhas ficam embaixo, como no WhatsApp */
+  .processando__palco .conversa {
+    flex: 1;
+    grid-template-rows: auto 1fr;
+    min-height: 520px;
+    padding: var(--espaco-5, 20px);
+  }
+
+  .conversa__bolhas {
+    min-height: 0;
+  }
+
+  .bolha--antiga {
+    display: block;
+    opacity: 0.75;
+  }
+
+  .processando__cards {
+    align-content: start;
+  }
+
+  .processando__publicar {
+    grid-column: 3;
+  }
+
+  /* No fim, o botão "Revisar e publicar" fica grudado embaixo: guarda espaço
+     para ele não cobrir o Cancelar e o "Analisar de novo". */
+  .processando--pronto .processando__cards {
+    padding-bottom: 96px;
   }
 }
 

@@ -6,8 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   contadoresParciais, escolherAnimados, etiquetaDoItem, juntarIncluidos, mascararTelefone,
-  mascararTelefonesNoTexto, proximoQuadro, separarTrechos, tituloDaFase,
-} from './roteiro.js'
+  mascararTelefonesNoTexto, proximoQuadro, separarTrechos, tituloDaFase, textoDoMotivo } from './roteiro.js'
 
 test('o ciclo de cada item segue: entra → lê → extrai → card, e passa para o próximo', () => {
   assert.deepEqual(proximoQuadro({ indice: 0, subpasso: 'entra' }, 2), { indice: 0, subpasso: 'le' })
@@ -68,4 +67,12 @@ test('"É anúncio": o item incluído entra na lista, sai das ignoradas e muda o
   assert.equal(final.resumo.ignoradas, 1)
   assert.equal(resultado.itens.length, 1, 'a resposta original não pode mudar')
   assert.equal(etiquetaDoItem(final.itens[1]).texto, 'Você incluiu')
+})
+
+test('o aviso diz por que a IA não foi usada', () => {
+  assert.match(textoDoMotivo('sem_chave'), /LLM_API_KEY/)
+  assert.match(textoDoMotivo('http_401'), /recusada/)
+  assert.match(textoDoMotivo('http_429'), /limite/)
+  assert.match(textoDoMotivo('http_500'), /500/)
+  assert.equal(textoDoMotivo(null), 'A IA estava indisponível agora.')
 })

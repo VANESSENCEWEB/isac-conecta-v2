@@ -123,7 +123,9 @@ Deno.serve(async (pedido: Request) => {
       incluirAutor: modoConvites,
     })
     // limite_ia: a tela avisa "você já usou as N análises com IA de hoje"
-    return responder({ ...resultado, limite_ia: { atingido: limiteAtingido, por_dia: limiteDiario } })
+    // Sem chave da IA nos secrets: avisa com um código (a tela mostra "chave não configurada")
+    const motivo = resultado.motivo_local ?? (!lerConfigIA() && resultado.fonte === 'local' ? 'sem_chave' : null)
+    return responder({ ...resultado, motivo_local: motivo, limite_ia: { atingido: limiteAtingido, por_dia: limiteDiario } })
   } catch (erro) {
     // Só a mensagem do erro no log, nunca o texto da pessoa (LGPD)
     console.error('Falha ao processar:', (erro as Error).message)
