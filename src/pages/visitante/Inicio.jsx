@@ -2,7 +2,10 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import { categorias } from '../../dados/categorias.js'
+import { IconeVerificado } from '../../components/Icones.jsx'
+import BuscaDoTopo from './BuscaDoTopo.jsx'
 import GrupoAoVivo from './GrupoAoVivo.jsx'
+import VitrineFlutuante from './VitrineFlutuante.jsx'
 import './Inicio.css'
 
 const TITULO_DA_PAGINA = 'ISAC Conecta · a vitrine do bairro no Cabo de Santo Agostinho'
@@ -14,6 +17,9 @@ const PASSOS = [
   { titulo: 'O ISAC confere', texto: 'A equipe aprova e o anúncio entra na vitrine. O contato é direto no seu WhatsApp.' },
 ]
 
+// As três garantias que aparecem embaixo da busca do topo.
+const GARANTIAS = ['Grátis', 'Conferido pelo ISAC', 'Contato direto no WhatsApp']
+
 // Para quem é o ISAC Conecta.
 const PARA_QUEM = [
   { titulo: 'Quem procura', texto: 'Acha o que precisa por categoria e por bairro, sem rolar mil mensagens e sem estar no grupo.' },
@@ -21,8 +27,10 @@ const PARA_QUEM = [
   { titulo: 'O comércio', texto: 'Ganha o selo Verificado e pode aparecer no topo da vitrine, a partir de R$ 30 por mês. O valor ajuda o Instituto.' },
 ]
 
-// Página inicial de quem chega sem conta (/). O topo mostra o produto funcionando:
-// mensagens do grupo virando anúncios. Quem já entrou vai direto para a vitrine (PaginaRaiz).
+// Página inicial de quem chega sem conta (/).
+// O topo tem a busca (o que + bairro) e os anúncios de verdade flutuando ao lado.
+// O "grupo ao vivo" (mensagens virando anúncios) fica em "Como funciona".
+// Quem já entrou vai direto para a vitrine (PaginaRaiz).
 // Não recebe propriedades.
 // Devolve a página.
 export default function Inicio() {
@@ -54,48 +62,57 @@ export default function Inicio() {
       <main className="inicio">
         <section className="inicio__hero" aria-labelledby="titulo-inicio">
           <div className="inicio__hero-texto">
+            <p className="inicio__olho">Classificados do bairro · Cabo de Santo Agostinho</p>
             <h1 id="titulo-inicio">O grupo do bairro, organizado.</h1>
             <p className="inicio__subtitulo">
-              Cole a mensagem que você mandou no WhatsApp. A IA transforma em anúncio, a equipe do ISAC confere e a
-              vizinhança encontra. De graça.
+              Tudo o que a vizinhança vende, aluga e oferece, num lugar só. Ache por categoria e por bairro, sem rolar
+              mil mensagens.
             </p>
-            <div className="inicio__acoes">
-              <Link className="botao botao--destaque" to="/cadastro?voltar=%2Fpublicar">Anunciar grátis</Link>
-              <Link className="botao botao--secundario" to="/vitrine">Ver a vitrine</Link>
-            </div>
-            <p className="inicio__assinatura">
-              Uma iniciativa do Instituto Social e Ambiental do Cabo (ISAC), em Cabo de Santo Agostinho.
-            </p>
-          </div>
-          <div className="inicio__hero-palco">
-            <GrupoAoVivo />
-          </div>
-        </section>
 
-        <section id="como-funciona" className="inicio__bloco" aria-labelledby="titulo-como-funciona">
-          <h2 id="titulo-como-funciona">Como funciona</h2>
-          <ol className="inicio__passos">
-            {PASSOS.map((passo, posicao) => (
-              <li key={passo.titulo}>
-                <span className="inicio__numero" aria-hidden="true">{posicao + 1}</span>
-                <h3>{passo.titulo}</h3>
-                <p>{passo.texto}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+            <BuscaDoTopo />
 
-        <section className="inicio__bloco" aria-labelledby="titulo-categorias-inicio">
-          <h2 id="titulo-categorias-inicio">Tem de tudo na vitrine</h2>
-          <ul className="inicio__categorias">
-            {categorias.filter((item) => item.id !== 'todos').map((item) => (
-              <li key={item.id}>
-                <Link className={`inicio__categoria inicio__categoria--${item.circulo}`} to={`/vitrine?categoria=${item.id}`}>
+            <ul className="inicio__garantias">
+              {GARANTIAS.map((texto) => (
+                <li key={texto}>
+                  <IconeVerificado />
+                  {texto}
+                </li>
+              ))}
+            </ul>
+
+            <nav className="inicio__atalhos" aria-label="Categorias da vitrine">
+              {categorias.filter((item) => item.id !== 'todos').map((item) => (
+                <Link key={item.id} className={`inicio__atalho inicio__atalho--${item.circulo}`} to={`/vitrine?categoria=${item.id}`}>
+                  <img src={item.icone} alt="" width="22" height="22" />
                   {item.nome}
                 </Link>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </nav>
+          </div>
+
+          <div className="inicio__hero-palco">
+            <VitrineFlutuante />
+          </div>
+        </section>
+
+        <section id="como-funciona" className="inicio__bloco inicio__como" aria-labelledby="titulo-como-funciona">
+          <div className="inicio__como-texto">
+            <h2 id="titulo-como-funciona">Como funciona</h2>
+            <p className="inicio__como-sub">A mensagem que você já manda no grupo vira um anúncio arrumado.</p>
+            <ol className="inicio__passos">
+              {PASSOS.map((passo, posicao) => (
+                <li key={passo.titulo}>
+                  <span className="inicio__numero" aria-hidden="true">{posicao + 1}</span>
+                  <h3>{passo.titulo}</h3>
+                  <p>{passo.texto}</p>
+                </li>
+              ))}
+            </ol>
+            <Link className="botao botao--destaque inicio__como-botao" to="/cadastro?voltar=%2Fpublicar">Anunciar grátis</Link>
+          </div>
+          <div className="inicio__como-palco">
+            <GrupoAoVivo />
+          </div>
         </section>
 
         <section id="para-o-comercio" className="inicio__bloco" aria-labelledby="titulo-para-quem">

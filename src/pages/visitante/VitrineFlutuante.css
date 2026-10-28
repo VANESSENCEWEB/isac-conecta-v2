@@ -1,0 +1,319 @@
+/* =============================================================================
+   VITRINE FLUTUANTE (lado direito do topo da página inicial)
+   Até 4 cards de anúncios reais, em 4 "lugares" do palco. Cada lugar tem posição,
+   largura e inclinação próprias (variáveis --x, --y, --largura, --giro).
+   Quando o lugar muda, o card desliza até o novo ponto (transition).
+   Dentro dele, o "boia" sobe e desce devagar (animation).
+   Só cores dos tokens.
+   ============================================================================= */
+
+.flutuante {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: 460px;
+  margin: 0 auto;
+}
+
+/* Uma mancha de luz verde e amarela atrás dos cards. */
+.flutuante__brilho {
+  position: absolute;
+  inset: 8% 4% 12%;
+  border-radius: 48% 52% 46% 54%;
+  background:
+    radial-gradient(60% 60% at 30% 35%, color-mix(in oklch, var(--cor-categoria-imoveis-clara) 55%, transparent) 0%, transparent 70%),
+    radial-gradient(60% 60% at 70% 65%, color-mix(in oklch, var(--cor-acao-principal) 28%, transparent) 0%, transparent 70%);
+  filter: blur(18px);
+  animation: flutuante-respirar 9s ease-in-out infinite alternate;
+}
+
+@keyframes flutuante-respirar {
+  from { transform: scale(1) rotate(0deg); }
+  to { transform: scale(1.06) rotate(8deg); }
+}
+
+.flutuante__lista {
+  position: absolute;
+  /* Embaixo fica uma faixa livre para o aviso e o botão de pausar. */
+  inset: 0 0 64px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- Os 4 lugares do palco -------------------------------------------------- */
+.flutuante__card {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  z-index: var(--camada);
+  width: var(--largura);
+  transform: rotate(var(--giro));
+  transition:
+    top 0.9s cubic-bezier(0.3, 0.7, 0.2, 1),
+    left 0.9s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 0.9s cubic-bezier(0.3, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* O lugar 0 é o da frente, o maior. */
+.flutuante__card--lugar-0 { --x: 20%; --y: 14%; --largura: 56%; --giro: -2deg; --camada: 4; --atraso: 0s; }
+.flutuante__card--lugar-1 { --x: 58%; --y: 2%; --largura: 40%; --giro: 5deg; --camada: 2; --atraso: -1.4s; }
+.flutuante__card--lugar-2 { --x: 0%; --y: 52%; --largura: 40%; --giro: -6deg; --camada: 3; --atraso: -2.6s; }
+.flutuante__card--lugar-3 { --x: 60%; --y: 58%; --largura: 38%; --giro: 3deg; --camada: 1; --atraso: -3.8s; }
+
+/* --- O card --------------------------------------------------------------- */
+.flutuante__boia {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: 20px;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  text-decoration: none;
+  box-shadow: 0 24px 40px -22px rgb(15 77 58 / 45%);
+  animation: flutuante-boiar 5s ease-in-out infinite;
+  animation-delay: var(--atraso);
+  transition: box-shadow 0.2s ease;
+}
+
+@keyframes flutuante-boiar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.flutuante__boia:hover {
+  box-shadow: 0 30px 48px -20px rgb(15 77 58 / 55%);
+}
+
+.flutuante__boia:focus-visible {
+  outline: 3px solid var(--cor-acao-publicar);
+  outline-offset: 3px;
+}
+
+.flutuante__foto {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--cor-fundo-pagina);
+}
+
+.flutuante__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Os cards de trás só mostram a foto e o título, para não poluir. */
+.flutuante__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+
+.flutuante__categoria {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-categoria-produtos);
+  color: var(--cor-texto-inverso);
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.flutuante__categoria--servicos { background: var(--cor-categoria-servicos); }
+.flutuante__categoria--imoveis { background: var(--cor-categoria-imoveis); }
+.flutuante__categoria--vagas { background: var(--cor-categoria-vagas); }
+.flutuante__categoria--eventos { background: var(--cor-categoria-eventos); }
+.flutuante__categoria--comunitario { background: var(--cor-categoria-comunitario); }
+
+.flutuante__titulo {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.flutuante__preco {
+  color: var(--cor-acao-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.flutuante__preco small {
+  margin-left: 2px;
+  color: var(--cor-texto-secundario);
+  font-family: var(--fonte-texto);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.flutuante__linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--cor-texto-secundario);
+  font-size: 0.75rem;
+}
+
+.flutuante__bairro,
+.flutuante__verificado {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.flutuante__bairro svg,
+.flutuante__verificado svg {
+  width: 13px;
+  height: 13px;
+}
+
+.flutuante__bairro svg {
+  color: var(--cor-acao-publicar);
+}
+
+.flutuante__verificado {
+  color: var(--cor-acao-principal);
+  font-weight: 700;
+}
+
+/* Nos cards menores (lugares 1, 2 e 3), o preço e a linha de baixo somem. */
+.flutuante__card:not(.flutuante__card--lugar-0) .flutuante__linha {
+  display: none;
+}
+
+/* --- Carregando ------------------------------------------------------------ */
+.flutuante__card--esqueleto .flutuante__boia {
+  height: 180px;
+  background: linear-gradient(100deg, var(--cor-fundo-superficie) 30%, var(--cor-fundo-pagina) 50%, var(--cor-fundo-superficie) 70%);
+  background-size: 300% 100%;
+  animation: flutuante-carregar 1.4s linear infinite;
+}
+
+@keyframes flutuante-carregar {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* --- Aviso e botão de pausar ---------------------------------------------- */
+.flutuante__aviso {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: 0 10px 20px -10px rgb(15 77 58 / 50%);
+}
+
+/* O pontinho "ao vivo" pulsa devagar. */
+.flutuante__ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-categoria-imoveis-clara);
+  animation: flutuante-pulsar 1.8s ease-in-out infinite;
+}
+
+@keyframes flutuante-pulsar {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+.flutuante__pausar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flutuante__pausar:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+/* --- Pausado (pelo botão) ou parado (reduzir movimento) -------------------- */
+.flutuante--parado .flutuante__boia,
+.flutuante--parado .flutuante__brilho,
+.flutuante--parado .flutuante__ponto {
+  animation-play-state: paused;
+}
+
+/* Celular pequeno: o palco fica mais baixo e os cards de trás, menores. */
+@media (max-width: 420px) {
+  .flutuante {
+    height: 400px;
+  }
+
+  .flutuante__card--lugar-0 { --x: 14%; --largura: 66%; }
+  .flutuante__card--lugar-1 { --x: 56%; --largura: 44%; }
+  .flutuante__card--lugar-2 { --largura: 44%; }
+  .flutuante__card--lugar-3 { --x: 58%; --largura: 42%; }
+
+  /* Nos cards de trás, quem tem foto mostra só a foto (quem não tem, mostra o texto). */
+  .flutuante__card:not(.flutuante__card--lugar-0) .flutuante__foto + .flutuante__info {
+    display: none;
+  }
+
+  /* No celular pequeno o aviso encurta para "No ar agora" e não encosta no botão de pausar. */
+  .flutuante__aviso-resto {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .flutuante {
+    height: 560px;
+  }
+
+  .flutuante__titulo {
+    font-size: 0.9375rem;
+  }
+
+  .flutuante__card--lugar-0 .flutuante__titulo {
+    font-size: 1.0625rem;
+  }
+
+  .flutuante__card--lugar-0 .flutuante__preco {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flutuante__card,
+  .flutuante__boia,
+  .flutuante__brilho,
+  .flutuante__ponto,
+  .flutuante__card--esqueleto .flutuante__boia {
+    transition: none;
+    animation: none;
+  }
+}

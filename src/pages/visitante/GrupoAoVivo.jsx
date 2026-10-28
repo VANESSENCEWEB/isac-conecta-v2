@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import './GrupoAoVivo.css'
 
 // =============================================================================
-// GRUPO AO VIVO (o topo da página inicial)
+// GRUPO AO VIVO (em "Como funciona", na página inicial)
 // Mostra, em 10 segundos, o que o ISAC Conecta faz:
 //   1. as mensagens chegam no grupo do bairro, uma a uma;
 //   2. a IA passa lendo;
@@ -88,7 +88,7 @@ function Mensagem({ mensagem, posicao, fase }) {
   )
 }
 
-// O palco animado do topo.
+// O palco animado do "Como funciona".
 // Não recebe propriedades.
 // Devolve o bloco, com o botão de pausar.
 export default function GrupoAoVivo() {
