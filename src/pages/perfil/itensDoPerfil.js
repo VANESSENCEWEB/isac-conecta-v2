@@ -8,6 +8,10 @@ import {
   IconeFila,
   IconeLista,
   IconeCamadas,
+  IconeGrade,
+  IconePainel,
+  IconePessoas,
+  IconeVerificado,
   IconeLoja,
   IconePessoa,
 } from '../../components/Icones.jsx'
@@ -51,3 +55,21 @@ export function abasDoPapel(papel) {
   return (MENU_POR_PAPEL[papel] || MENU_POR_PAPEL.morador).filter((item) => item.aba).map((item) => item.aba)
 }
 
+
+// Perfil da equipe (redesign do Figma "Perfil da equipe"): as áreas da equipe, com a
+// frase curta que aparece nos atalhos do Resumo. "noMenu" = também aparece na lateral.
+export const AREAS_DA_EQUIPE = [
+  { id: 'fila', rotulo: 'Fila de moderação', frase: 'Aprovar os anúncios novos', Icone: IconeEscudo, para: '/equipe/fila', noMenu: true, atalho: false },
+  { id: 'denuncias', rotulo: 'Denúncias', frase: 'Revisar denúncias da comunidade', Icone: IconeBandeira, para: '/equipe/denuncias', noMenu: true, atalho: true },
+  { id: 'selos', rotulo: 'Selos e destaques', frase: 'Pedidos de selo e destaques pagos', Icone: IconeVerificado, para: '/equipe/selos', noMenu: true, atalho: true },
+  { id: 'convites', rotulo: 'Convites do grupo', frase: 'Importar o grupo e convidar os donos', Icone: IconeLista, para: '/equipe/convites', noMenu: true, atalho: true },
+  { id: 'painel', rotulo: 'Painel de impacto', frase: 'Acompanhar o impacto no bairro', Icone: IconePainel, para: '/equipe/painel', noMenu: false, atalho: true },
+  { id: 'usuarios', rotulo: 'Usuários', frase: 'Buscar, avisar e suspender contas', Icone: IconePessoas, para: '/equipe/usuarios', noMenu: true, atalho: true },
+  { id: 'categorias', rotulo: 'Categorias', frase: 'Ligar, desligar e ordenar', Icone: IconeGrade, para: '/equipe/categorias', noMenu: true, atalho: true },
+]
+
+// "Minha conta" da equipe: as abas que abrem dentro do Perfil.
+export const CONTA_DA_EQUIPE = [
+  { id: 'dados', rotulo: 'Meus dados', Icone: IconePessoa, aba: 'dados' },
+  { id: 'senha', rotulo: 'Trocar senha', Icone: IconeCadeado, aba: 'senha' },
+]
