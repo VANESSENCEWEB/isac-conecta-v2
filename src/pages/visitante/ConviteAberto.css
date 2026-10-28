@@ -187,3 +187,205 @@
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 2px;
 }
+
+/* --- Acompanhamento (depois do "Publicar") -------------------------------- */
+
+/* Selo da situação: sempre com texto, a cor só reforça. */
+.convite-aberto__situacao {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--raio-pilula);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.convite-aberto__ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--raio-pilula);
+  background: currentColor;
+}
+
+/* Âmbar: aguardando a revisão do ISAC. */
+.convite-aberto__situacao--revisao {
+  background: var(--cor-selo-pendente-claro);
+  color: var(--cor-status-ajuste-texto);
+}
+
+.convite-aberto__situacao--revisao .convite-aberto__ponto {
+  background: var(--cor-selo-pendente-faixa);
+  animation: convite-pulsar 1.8s ease-in-out infinite;
+}
+
+/* Verde: publicado na vitrine. */
+.convite-aberto__situacao--publicado {
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-status-ativo-texto);
+}
+
+.convite-aberto__situacao--ajuste {
+  background: var(--cor-selo-ajuste-claro);
+  color: var(--cor-selo-ajuste-texto);
+}
+
+.convite-aberto__situacao--recusado {
+  background: var(--cor-status-recusado-fundo);
+  color: var(--cor-status-recusado-texto);
+}
+
+.convite-aberto__situacao--encerrado {
+  background: var(--cor-status-encerrado-fundo);
+  color: var(--cor-status-encerrado-texto);
+}
+
+@keyframes convite-pulsar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.convite-aberto__link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--cor-texto-link);
+  font-weight: 700;
+}
+
+.convite-aberto__acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.convite-aberto__compartilhar,
+.convite-aberto__vitrine {
+  align-self: stretch;
+  max-width: none;
+  text-decoration: none;
+}
+
+.convite-aberto__compartilhar svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Caixa do comércio: fundo verde-escuro, para se separar dos anúncios. */
+.convite-aberto__comercio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5, 24px) var(--espaco-4);
+  border-radius: var(--raio-card);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.convite-aberto__comercio .convite-aberto__olho {
+  color: var(--cor-categoria-imoveis-clara);
+}
+
+.convite-aberto__comercio h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.convite-aberto__comercio ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+  line-height: 1.45;
+}
+
+.convite-aberto__comercio .botao--secundario {
+  border-color: var(--cor-texto-inverso);
+  background: transparent;
+  color: var(--cor-texto-inverso);
+}
+
+.convite-aberto__comercio a:focus-visible,
+.convite-aberto__comercio button:focus-visible {
+  outline-color: var(--cor-categoria-imoveis-clara);
+}
+
+/* Aviso amigável de quem abriu um link compartilhado ainda em revisão. */
+.convite-aberto__fim--revisao {
+  border-left: 6px solid var(--cor-selo-pendente-faixa);
+  background: var(--cor-selo-pendente-claro);
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .convite-aberto__situacao--revisao .convite-aberto__ponto {
+    animation: none;
+  }
+}
+
+/* --- Card com foto (convite e acompanhamento) ------------------------------ */
+/* Celular: a foto em cima, larga. A partir de 520 px: a foto do lado. */
+.convite-aberto__anuncio--com-foto {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.convite-aberto__foto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--cor-categoria-todos);
+}
+
+.convite-aberto__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Sem foto: o ícone da categoria no meio do fundo colorido. */
+.convite-aberto__foto img.convite-aberto__icone {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.convite-aberto__foto--produtos { background: var(--cor-categoria-produtos-clara); }
+.convite-aberto__foto--servicos { background: var(--cor-categoria-servicos-clara); }
+.convite-aberto__foto--imoveis { background: var(--cor-categoria-imoveis-clara); }
+.convite-aberto__foto--vagas { background: var(--cor-categoria-vagas-clara); }
+.convite-aberto__foto--eventos { background: var(--cor-categoria-eventos-clara); }
+.convite-aberto__foto--comunitario { background: var(--cor-categoria-comunitario-clara); }
+
+.convite-aberto__info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--espaco-4);
+}
+
+@media (min-width: 520px) {
+  .convite-aberto__anuncio--com-foto {
+    flex-direction: row;
+  }
+
+  .convite-aberto__foto {
+    flex: 0 0 168px;
+    aspect-ratio: auto;
+    min-height: 168px;
+  }
+
+  .convite-aberto__info {
+    flex: 1;
+    min-width: 0;
+  }
+}

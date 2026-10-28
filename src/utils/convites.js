@@ -179,20 +179,93 @@ export function linkDoConvite(origem, codigo) {
   return `${String(origem || '').replace(/\/+$/, '')}/convite/${codigo}`
 }
 
-// O texto da mensagem que o ISAC manda pelo WhatsApp.
-// Recebe o nome no grupo, quantos anúncios e o link.
-// Devolve o texto (com a saída "SAIR", obrigatória para a pessoa poder recusar).
-export function mensagemDoConvite({ nome, quantidade, link }) {
-  const primeiroNome = String(nome || '').replace(/^~\s*/, '').trim().split(/\s+/)[0] || ''
-  const saudacao = primeiroNome && !/^\+?\d/.test(primeiroNome) ? `Olá, ${primeiroNome}!` : 'Olá!'
-  const anuncio = quantidade > 1 ? `os seus ${quantidade} anúncios` : 'o seu anúncio'
+// Primeiro nome de quem está no grupo, para a saudação.
+// Recebe o nome como aparece no WhatsApp ("~ Maria Souza", "+55 81 9...").
+// Devolve "Maria", ou vazio quando o "nome" é só um número.
+function primeiroNomeDoGrupo(nome) {
+  const primeiro = String(nome || '').replace(/^~\s*/, '').trim().split(/\s+/)[0] || ''
+  return primeiro && !/^\+?\d/.test(primeiro) ? primeiro : ''
+}
+
+// Encurta um título longo para caber na mensagem.
+// Recebe o título. Devolve até 50 letras, com "…" quando cortou.
+function tituloCurto(titulo) {
+  const texto = String(titulo || '').trim()
+  return texto.length > 50 ? `${texto.slice(0, 49).trim()}…` : texto
+}
+
+// O texto da mensagem que o ISAC manda pelo WhatsApp (o "Convidar" da fila).
+// Recebe o nome no grupo, quantos anúncios, o título do primeiro e o link.
+// Devolve o texto personalizado (com a saída "SAIR", obrigatória para a pessoa poder recusar).
+export function mensagemDoConvite({ nome, quantidade, titulo = '', link }) {
+  const primeiroNome = primeiroNomeDoGrupo(nome)
+  const saudacao = primeiroNome ? `Olá, ${primeiroNome}!` : 'Olá!'
+  const curto = tituloCurto(titulo)
+  const nomeDoAnuncio = curto ? ` "${curto}"` : ''
+  let anuncio = `o seu anúncio${nomeDoAnuncio}`
+
+  if (quantidade > 1) {
+    anuncio = curto ? `os seus ${quantidade} anúncios ("${curto}" e mais ${quantidade - 1})` : `os seus ${quantidade} anúncios`
+  }
 
   return [
-    `${saudacao} Aqui é o Instituto ISAC.`,
-    `Vimos ${anuncio} no grupo do bairro e preparamos tudo para você publicar de graça no ISAC Conecta, a vitrine do bairro.`,
-    `É só abrir o link, conferir e confirmar (vale por 7 dias): ${link}`,
+    `${saudacao} Aqui é o Instituto ISAC, do Cabo de Santo Agostinho. 👋`,
+    `Vimos ${anuncio} no grupo do bairro e deixamos tudo pronto no ISAC Conecta, a vitrine do bairro. É grátis.`,
+    `Abra o link, confira e publique com um toque (vale por 7 dias): ${link}`,
+    'Depois de publicado, quem procura no bairro te chama direto no seu WhatsApp.',
     'Se não quiser, toque em "Não quero" no link ou responda SAIR, e não mandamos mais mensagens.',
   ].join('\n\n')
+}
+
+// A mensagem que o dono manda no grupo para mostrar o anúncio dele.
+// Recebe o título (do primeiro anúncio), quantos anúncios e o link
+// (do anúncio publicado, ou do convite, quando são vários).
+// Devolve o texto.
+export function mensagemDeCompartilhar({ titulo = '', quantidade = 1, link }) {
+  const curto = tituloCurto(titulo)
+  let oQue = curto ? `"${curto}"` : 'o meu anúncio'
+
+  if (quantidade > 1) {
+    oQue = curto ? `"${curto}" e mais ${quantidade - 1}` : 'os meus anúncios'
+  }
+
+  return `Pessoal, coloquei ${oQue} no ISAC Conecta, a vitrine do bairro. Dá uma olhada: ${link}`
+}
+
+// Link do WhatsApp para compartilhar (a pessoa escolhe o grupo ou a conversa).
+// Recebe a mensagem.
+// Devolve a URL https://wa.me/?text=...
+export function linkWhatsAppParaCompartilhar(mensagem) {
+  return `https://wa.me/?text=${encodeURIComponent(String(mensagem || ''))}`
+}
+
+// O que a página do convite deve mostrar, a partir da resposta do banco (015).
+// Recebe o convite ({ situacao, e_seu, anuncios, em_revisao }) ou null.
+// Devolve 'nao_vale', 'aberto', 'dono' (já publicou) ou 'visitante' (link compartilhado).
+export function telaDoConvite(convite) {
+  if (!convite) {
+    return 'nao_vale'
+  }
+
+  if (convite.situacao === 'aberto') {
+    return 'aberto'
+  }
+
+  return convite.e_seu ? 'dono' : 'visitante'
+}
+
+// O link que o dono compartilha no grupo.
+// Recebe a origem do site, o código do convite e a lista de anúncios.
+// Devolve o link do anúncio quando só tem um e ele já está publicado; senão, o link do convite.
+export function linkParaCompartilhar(origem, codigo, anuncios = []) {
+  const base = String(origem || '').replace(/\/+$/, '')
+  const publicados = anuncios.filter((anuncio) => anuncio.situacao === 'publicado' && /^[0-9a-f-]{36}$/.test(String(anuncio.anuncio_id)))
+
+  if (anuncios.length === 1 && publicados.length === 1) {
+    return `${base}/anuncio/${publicados[0].anuncio_id}`
+  }
+
+  return linkDoConvite(base, codigo)
 }
 
 // Monta o link do WhatsApp para o número da pessoa, com a mensagem pronta.
