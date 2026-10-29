@@ -10,6 +10,8 @@
   --cor-neon-azul: #38bdf8;
   --cor-neon-verde: #34d399;
   --cor-acao-principal-pressionado: #0a3528;
+  /* Balão de mensagem do WhatsApp (animação da tela Entrar) */
+  --cor-balao-whatsapp: #dcf8c6;
   /* Terracota: o botão de publicar (Anunciar e o "+"). Texto branco por cima (contraste 5:1, AA). */
   --cor-acao-publicar: #b4532f;
   --cor-acao-publicar-pressionado: #9a4527;
