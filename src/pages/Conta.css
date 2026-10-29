@@ -304,3 +304,140 @@
   padding: 32px var(--lado, var(--espaco-5));
   color: var(--cor-texto-secundario);
 }
+
+/* =============================================================================
+   ENTRAR NO COMPUTADOR
+   No celular a tela continua igual (faixa verde em cima e formulário embaixo).
+   A partir de 960px vira duas colunas: boas-vindas à esquerda, formulário à direita.
+   Só cores e medidas dos tokens.
+   ============================================================================= */
+
+/* As vantagens só aparecem no computador. */
+.conta__vantagens {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .conta--entrar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    align-items: center;
+    gap: 40px;
+    max-width: 1120px;
+    padding: 32px var(--lado, var(--espaco-5)) 64px;
+  }
+
+  /* Coluna da esquerda: cartão verde com as boas-vindas. */
+  .conta--entrar .conta__faixa {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 560px;
+    margin: 0;
+    padding: 56px 48px;
+    border-radius: 32px;
+  }
+
+  /* Duas formas decorativas, nas cores da marca (não chamam atenção do leitor de tela). */
+  .conta--entrar .conta__faixa::before,
+  .conta--entrar .conta__faixa::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .conta--entrar .conta__faixa::before {
+    top: -90px;
+    right: -70px;
+    width: 260px;
+    height: 260px;
+    background: var(--cor-acao-publicar);
+    opacity: 0.35;
+  }
+
+  .conta--entrar .conta__faixa::after {
+    bottom: -60px;
+    left: -50px;
+    width: 180px;
+    height: 180px;
+    background: var(--cor-destaque-selo);
+    opacity: 0.2;
+  }
+
+  /* O texto fica acima das formas. */
+  .conta--entrar .conta__faixa > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .conta--entrar .conta__faixa h1 {
+    max-width: 440px;
+    font-size: 48px;
+    line-height: 50px;
+    letter-spacing: -1px;
+  }
+
+  .conta--entrar .conta__resumo {
+    max-width: 420px;
+    margin-top: 14px;
+    font-size: 18px;
+    line-height: 27px;
+  }
+
+  .conta--entrar .conta__vantagens {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 36px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .conta--entrar .conta__vantagens li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .conta__vantagem-icone {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--raio-pequeno);
+    background: rgb(255 255 255 / 12%);
+    color: var(--cor-destaque-selo);
+  }
+
+  .conta__vantagem-icone svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .conta--entrar .conta__vantagens p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 22px;
+    opacity: 0.92;
+  }
+
+  .conta--entrar .conta__vantagens strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 16px;
+    opacity: 1;
+  }
+
+  /* Coluna da direita: o formulário num cartão branco. */
+  .conta--entrar .conta__formulario {
+    padding: 40px 36px;
+    border: 1px solid var(--cor-borda-padrao);
+    border-radius: 28px;
+    background: var(--cor-fundo-superficie);
+    box-shadow: var(--sombra-destaque);
+  }
+}
