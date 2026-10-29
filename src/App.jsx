@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ProvedorFavoritos } from './contexto/Favoritos.jsx'
 import { ProvedorSessao } from './contexto/Sessao.jsx'
@@ -25,7 +26,8 @@ import ImportarConvites from './pages/equipe/ImportarConvites.jsx'
 import ListaCategorias from './pages/equipe/ListaCategorias.jsx'
 import ListaDenuncias from './pages/equipe/ListaDenuncias.jsx'
 import ListaUsuarios from './pages/equipe/ListaUsuarios.jsx'
-import PainelImpacto from './pages/equipe/PainelImpacto.jsx'
+// O painel de gestão usa a biblioteca de gráficos (pesada): só baixa quando a equipe abre a página.
+const PainelImpacto = lazy(() => import('./pages/equipe/PainelImpacto.jsx'))
 import ContaDaEquipe from './pages/equipe/ContaDaEquipe.jsx'
 import EditarAnuncio from './pages/morador/EditarAnuncio.jsx'
 import MeuAnuncio from './pages/morador/MeuAnuncio.jsx'
@@ -189,7 +191,9 @@ export default function App() {
               path="/equipe/painel"
               element={
                 <RotaProtegida papeis={['moderador']}>
-                  <PainelImpacto />
+                  <Suspense fallback={<p style={{ padding: 32, textAlign: 'center' }}>Carregando o painel…</p>}>
+                    <PainelImpacto />
+                  </Suspense>
                 </RotaProtegida>
               }
             />
