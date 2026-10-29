@@ -4,11 +4,19 @@ import Alerta from '../components/Alerta.jsx'
 import Botao from '../components/Botao.jsx'
 import { Campo, CampoSenha } from '../components/Campo.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
-import { IconeEscudo } from '../components/Icones.jsx'
+import { IconeEscudo, IconeLista, IconeMais } from '../components/Icones.jsx'
 import { entrar } from '../services/auth.js'
 import { digitosDoTelefone, erroDoTelefone, mascararTelefone } from '../utils/validarCadastro.js'
 import './Conta.css'
 import { destinoSeguro, linkComVolta } from '../utils/destinoSeguro.js'
+
+// Vantagens mostradas ao lado do formulário (só no computador, onde sobra espaço).
+// Cada item tem um ícone, um título curto e uma frase simples.
+const VANTAGENS = [
+  { id: 'anuncios', Icone: IconeLista, titulo: 'Seus anúncios num lugar só', texto: 'Veja o que está em análise e o que já está na vitrine.' },
+  { id: 'publicar', Icone: IconeMais, titulo: 'Publicar é rápido', texto: 'Cole a mensagem do grupo e a IA organiza para você.' },
+  { id: 'confere', Icone: IconeEscudo, titulo: 'Tudo conferido pelo ISAC', texto: 'A equipe revisa cada anúncio antes de ele aparecer.' },
+]
 
 // Tela para entrar com o telefone e a senha.
 // Não recebe propriedades.
@@ -75,11 +83,27 @@ export default function Entrar() {
 
   return (
     <CascaPagina>
-      <main className="conta">
+      {/* "conta--entrar": no computador vira duas colunas (boas-vindas | formulário). */}
+      <main className="conta conta--entrar">
         <header className="conta__faixa">
           <p className="conta__olho">BEM-VINDO DE VOLTA</p>
           <h1>Entre para continuar</h1>
           <p className="conta__resumo">Acesse seus anúncios e publique para o bairro.</p>
+
+          {/* Lista de vantagens: escondida no celular pelo CSS, para a tela ficar curta. */}
+          <ul className="conta__vantagens">
+            {VANTAGENS.map(({ id, Icone, titulo, texto }) => (
+              <li key={id}>
+                <span className="conta__vantagem-icone" aria-hidden="true">
+                  <Icone />
+                </span>
+                <p>
+                  <strong>{titulo}</strong>
+                  {texto}
+                </p>
+              </li>
+            ))}
+          </ul>
         </header>
 
         <form className="conta__formulario" onSubmit={aoEnviar} noValidate>

@@ -23,17 +23,17 @@ export default function CartaoConta({ conta, comLink = true, folhaAberta, envian
   const daEquipe = conta.papel === 'moderador'
 
   return (
-    <li className={conta.suspensa ? 'conta conta--suspensa' : 'conta'}>
+    <li className={conta.suspensa ? 'cartao-conta cartao-conta--suspensa' : 'cartao-conta'}>
       <div className="fila__topo">
-        <span className={`conta__papel conta__papel--${conta.papel}`}>{NOMES_DOS_PAPEIS[conta.papel] || conta.papel}</span>
+        <span className={`cartao-conta__papel cartao-conta__papel--${conta.papel}`}>{NOMES_DOS_PAPEIS[conta.papel] || conta.papel}</span>
         <span className="fila__tempo">desde {desde(conta.desde)}</span>
       </div>
-      <div className="conta__quem">
-        <Avatar nome={conta.nome} foto={conta.foto} className="conta__avatar" />
+      <div className="cartao-conta__quem">
+        <Avatar nome={conta.nome} foto={conta.foto} className="cartao-conta__avatar" />
         <h2 className="fila__titulo">
           {/* O nome abre a página da conta (dados e anúncios), quando o card está na lista. */}
           {comLink ? <Link to={`/equipe/usuarios/${conta.id}`}>{conta.nome}</Link> : conta.nome}
-          {conta.verificado ? <span className="conta__verificado"> · Verificado</span> : null}
+          {conta.verificado ? <span className="cartao-conta__verificado"> · Verificado</span> : null}
         </h2>
       </div>
       <p className="fila__linha">

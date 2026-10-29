@@ -581,7 +581,7 @@
   outline-offset: 2px;
 }
 
-.conta {
+.cartao-conta {
   display: flex;
   flex-direction: column;
   gap: var(--espaco-2);
@@ -592,16 +592,16 @@
   background: var(--cor-fundo-superficie);
 }
 
-.conta--suspensa {
+.cartao-conta--suspensa {
   border-left-color: var(--cor-selo-recusado-faixa);
 }
 
-.conta h2,
-.conta p {
+.cartao-conta h2,
+.cartao-conta p {
   margin: 0;
 }
 
-.conta__papel {
+.cartao-conta__papel {
   padding: 3px 8px;
   border-radius: var(--raio-pilula);
   background: var(--cor-selo-encerrado-fundo);
@@ -611,17 +611,17 @@
   text-transform: uppercase;
 }
 
-.conta__papel--comercio {
+.cartao-conta__papel--comercio {
   background: var(--cor-selo-ativo-claro);
   color: var(--cor-selo-ativo-fundo);
 }
 
-.conta__papel--moderador {
+.cartao-conta__papel--moderador {
   background: var(--cor-acao-principal);
   color: var(--cor-texto-inverso);
 }
 
-.conta__verificado {
+.cartao-conta__verificado {
   color: var(--cor-texto-secundario);
   font-size: 0.875rem;
   font-weight: 600;
@@ -1006,33 +1006,33 @@
 }
 
 /* --- Selos e destaques (etapa 10a) ----------------------------------------- */
-.conta--analise {
+.cartao-conta--analise {
   border-left-color: var(--cor-selo-pendente-faixa);
 }
 
-.conta h3 {
+.cartao-conta h3 {
   margin: 0;
 }
 
-.conta h3 a,
-.conta dd a {
+.cartao-conta h3 a,
+.cartao-conta dd a {
   color: var(--cor-texto-principal);
 }
 
-.conta h3 a:focus-visible,
-.conta dd a:focus-visible {
+.cartao-conta h3 a:focus-visible,
+.cartao-conta dd a:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 2px;
 }
 
 /* --- Foto de perfil na lista de Usuários ----------------------------------- */
-.conta__quem {
+.cartao-conta__quem {
   display: flex;
   align-items: center;
   gap: var(--espaco-3);
 }
 
-.conta__avatar {
+.cartao-conta__avatar {
   display: grid;
   flex-shrink: 0;
   place-items: center;
@@ -1045,11 +1045,11 @@
 }
 
 /* --- Página de uma conta (equipe) ------------------------------------------ */
-.conta h2 a {
+.cartao-conta h2 a {
   color: var(--cor-texto-principal);
 }
 
-.conta h2 a:focus-visible {
+.cartao-conta h2 a:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 2px;
 }
