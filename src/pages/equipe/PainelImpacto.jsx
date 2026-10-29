@@ -1,120 +1,142 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
-import Botao from '../../components/Botao.jsx'
-import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
-import { buscarPainel } from '../../services/painel.js'
+import {
+  IconeBandeira,
+  IconeCamadas,
+  IconeEstrela,
+  IconeFila,
+  IconeGrade,
+  IconeLista,
+  IconePainel,
+  IconePessoas,
+  IconeTendencia,
+} from '../../components/Icones.jsx'
+import NumeroAnimado from '../../components/painel/NumeroAnimado.jsx'
+import { buscarPainel, buscarSeries } from '../../services/painel.js'
 import { emReais } from '../../utils/comercio.js'
-import { barrasDasCategorias, comerciosParaAMeta, progressoDaMeta } from '../../utils/painel.js'
+import { avisosDoPainel, comerciosParaAMeta, progressoDaMeta, somarCampo, variacao } from '../../utils/painel.js'
+import { Faisca, GraficoAnunciosPorDia, GraficoCategorias, GraficoFunil, GraficoOrigem, GraficoReceita } from './painel/Graficos.jsx'
+import { CORES } from './painel/cores.js'
+import SinoAvisos from './painel/SinoAvisos.jsx'
 import './Equipe.css'
+import './painel/Painel.css'
 
-// Nome do mês atual: "outubro".
-// Não recebe argumentos.
-// Devolve o texto.
-function mesAtual() {
-  return new Date().toLocaleDateString('pt-BR', { month: 'long' })
-}
+// =============================================================================
+// PAINEL DE GESTÃO DA EQUIPE (/equipe/painel)
+// Visão geral do ISAC Conecta: números do período, gráficos e avisos do dia.
+// Só números somados: nenhum nome ou telefone aparece aqui (LGPD).
+// Os dados vêm de duas funções do banco, que só a equipe consegue chamar:
+//   • painel_de_impacto (migration 014): a foto de agora;
+//   • painel_series (migration 016): os números dia a dia e mês a mês.
+// =============================================================================
 
-// Um número do painel. Vira link quando tem uma tela para agir sobre ele.
-// Recebe o valor, o rótulo, o destino (opcional) e o tom (cor da faixa do semáforo).
-// Devolve o cartão.
-function Numero({ valor, rotulo, para, tom = 'neutro' }) {
-  const conteudo = (
-    <>
-      <strong>{valor}</strong>
-      <span>{rotulo}</span>
-    </>
-  )
+// Opções de período do seletor (em dias).
+const PERIODOS = [7, 30, 90]
 
-  return para ? (
-    <Link className={`painel-numero painel-numero--${tom}`} to={para}>{conteudo}</Link>
-  ) : (
-    <div className={`painel-numero painel-numero--${tom}`}>{conteudo}</div>
-  )
-}
+// Atalhos do menu lateral da equipe.
+const ATALHOS = [
+  { para: '/equipe/painel', rotulo: 'Visão geral', Icone: IconePainel },
+  { para: '/equipe/fila', rotulo: 'Fila de anúncios', Icone: IconeFila },
+  { para: '/equipe/denuncias', rotulo: 'Denúncias', Icone: IconeBandeira },
+  { para: '/equipe/convites', rotulo: 'Convites do grupo', Icone: IconeLista },
+  { para: '/equipe/usuarios', rotulo: 'Pessoas', Icone: IconePessoas },
+  { para: '/equipe/selos', rotulo: 'Selos e destaques', Icone: IconeEstrela },
+  { para: '/equipe/categorias', rotulo: 'Categorias', Icone: IconeGrade },
+]
 
-// A barra da meta de R$ 2.000 por mês com destaques (D04, D22).
-// Recebe a receita do mês e a meta.
-// Devolve o cartão.
-function BarraDaMeta({ receita, meta }) {
-  const progresso = progressoDaMeta(receita, meta)
-  const comercios = comerciosParaAMeta(progresso.falta)
-
+// Menu lateral da equipe (no celular vira uma faixa de atalhos que rola para o lado).
+// Não recebe propriedades.
+// Devolve a navegação.
+function LateralEquipe() {
   return (
-    <section className="painel-meta" aria-labelledby="titulo-meta">
-      <h2 id="titulo-meta">Receita com destaques em {mesAtual()}</h2>
-      <p className="painel-meta__valores">
-        <strong>{emReais(receita)}</strong>
-        <span>de {emReais(meta)} por mês</span>
-      </p>
-      <div
-        className="painel-meta__barra"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={progresso.porcento}
-        aria-label={`${progresso.porcentoReal}% da meta do mês`}
-      >
-        <span style={{ width: `${progresso.porcento}%` }} />
-      </div>
-      <p className="painel-meta__texto">
-        {progresso.falta > 0
-          ? `${progresso.porcentoReal}% da meta. Faltam ${emReais(progresso.falta)}, uns ${comercios} comércio(s) no plano Mensal.`
-          : `Meta batida! ${progresso.porcentoReal}% da meta do mês.`}
-      </p>
-      <p className="equipe__nota">Pagamento simulado nesta versão (ambiente de teste). Conta só destaque aprovado pela equipe.</p>
-    </section>
-  )
-}
-
-// As categorias com mais anúncios no ar, em barras.
-// Recebe a lista [{ slug, nome, anuncios }].
-// Devolve a seção.
-function Categorias({ categorias }) {
-  const barras = barrasDasCategorias(categorias)
-
-  return (
-    <section className="painel-categorias" aria-labelledby="titulo-categorias-painel">
-      <h2 id="titulo-categorias-painel" className="analise__rotulo">Categorias com mais anúncios no ar</h2>
+    <nav className="gestao__lateral" aria-label="Áreas da equipe">
+      <p className="gestao__marca">Equipe ISAC</p>
       <ul>
-        {barras.map((categoria) => (
-          <li key={categoria.slug}>
-            <span className="painel-categorias__nome">{categoria.nome}</span>
-            <span className="painel-categorias__trilho" aria-hidden="true">
-              <span className={`painel-categorias__barra painel-categorias__barra--${categoria.slug}`} style={{ width: `${categoria.largura}%` }} />
-            </span>
-            <strong>{categoria.anuncios}</strong>
+        {ATALHOS.map(({ para, rotulo, Icone }) => (
+          <li key={para}>
+            <NavLink to={para} end className={({ isActive }) => (isActive ? 'gestao__atalho gestao__atalho--ativo' : 'gestao__atalho')}>
+              <Icone />
+              {rotulo}
+            </NavLink>
           </li>
         ))}
       </ul>
+      <Link className="gestao__importar" to="/equipe/convites/importar">
+        <IconeCamadas />
+        Importar conversa do grupo
+      </Link>
+    </nav>
+  )
+}
+
+// Cartão de número com a setinha de tendência e o mini gráfico.
+// Recebe o título, o valor, a variação ({ porcento }), a legenda, as linhas por dia,
+// o campo do mini gráfico, a cor e como formatar o valor.
+// Devolve o cartão.
+function CartaoNumero({ titulo, valor, mudanca, legenda, porDia, campo, cor, formatar }) {
+  const porcento = mudanca?.porcento
+  const sentido = porcento === null || porcento === undefined ? 'igual' : porcento > 0 ? 'sobe' : porcento < 0 ? 'desce' : 'igual'
+
+  return (
+    <article className="cartao-numero">
+      <p className="cartao-numero__titulo">{titulo}</p>
+      <p className="cartao-numero__valor">
+        <NumeroAnimado valor={valor} formatar={formatar} />
+      </p>
+      <p className="cartao-numero__legenda">
+        {sentido !== 'igual' ? (
+          <span className={`tendencia tendencia--${sentido}`}>
+            <IconeTendencia />
+            {porcento > 0 ? '+' : ''}{porcento}%
+          </span>
+        ) : null}
+        {legenda}
+      </p>
+      {porDia && campo ? <Faisca porDia={porDia} campo={campo} cor={cor} /> : null}
+    </article>
+  )
+}
+
+// Um cartão de gráfico com título e uma frase explicando o que ele mostra.
+// Recebe o título, a frase, a classe extra (largura na grade) e o gráfico (children).
+// Devolve o cartão.
+function CartaoGrafico({ titulo, explica, classe = '', children }) {
+  return (
+    <section className={`cartao-grafico ${classe}`}>
+      <h2>{titulo}</h2>
+      {explica ? <p className="cartao-grafico__explica">{explica}</p> : null}
+      {children}
     </section>
   )
 }
 
-// Painel de impacto da equipe (/equipe/painel, RF36): só números somados, sem dado pessoal.
+// Painel de gestão da equipe.
 // Não recebe propriedades.
 // Devolve a página.
 export default function PainelImpacto() {
-  const [carga, setCarga] = useState({ pronta: false, painel: null, erro: '' })
+  const [periodo, setPeriodo] = useState(30)
   const [tentativa, setTentativa] = useState(0)
+  const [carga, setCarga] = useState({ pronta: false, painel: null, series: null, erro: '' })
 
-  // Busca os números ao abrir e ao tocar em "Atualizar".
+  // Busca a foto de agora e as séries ao abrir, ao trocar o período e ao tocar em "Atualizar".
+  // Pede o DOBRO de dias para poder comparar com o período anterior (máximo 120 no banco).
   useEffect(() => {
     let viva = true
 
-    buscarPainel().then((resultado) => {
+    Promise.all([buscarPainel(), buscarSeries(Math.min(periodo * 2, 120))]).then(([foto, linhas]) => {
       if (viva) {
-        setCarga({ pronta: true, ...resultado })
+        setCarga({ pronta: true, painel: foto.painel, series: linhas.series, erro: foto.erro || linhas.erro })
       }
     })
 
     return () => {
       viva = false
     }
-  }, [tentativa])
+  }, [periodo, tentativa])
 
-  // Busca os números de novo.
+  // Busca tudo de novo.
   // Não recebe argumentos.
   // Não devolve valor.
   function atualizar() {
@@ -122,57 +144,177 @@ export default function PainelImpacto() {
     setTentativa((atual) => atual + 1)
   }
 
-  const painel = carga.painel
+  const { painel, series } = carga
+
+  // Só os dias do período escolhido (as séries vêm com o dobro, para comparar).
+  const porDia = useMemo(() => (series?.por_dia || []).slice(-periodo), [series, periodo])
+  const todosOsDias = series?.por_dia || []
+  const avisos = useMemo(() => avisosDoPainel(painel, series), [painel, series])
+  const meta = Number(painel?.meta_mensal) || 2000
+  const receita = Number(painel?.receita_do_mes) || 0
+  const progresso = progressoDaMeta(receita, meta)
+  const ordenadas = [...(painel?.categorias || [])].filter((categoria) => categoria.anuncios > 0)
 
   return (
     <CascaPagina>
-      <main className="equipe painel">
-        <BotaoVoltar destino="/perfil" />
-        <header className="equipe__cabeca">
-          <p className="equipe__olho">EQUIPE ISAC · IMPACTO</p>
-          <h1>Painel de impacto</h1>
-          <p>Só números somados: nenhum nome ou telefone aparece aqui.</p>
-          <Botao tipo="secundario" onClick={atualizar} desabilitado={!carga.pronta}>Atualizar</Botao>
-        </header>
+      <div className="gestao">
+        <LateralEquipe />
 
-        {!carga.pronta ? <p aria-busy="true">Carregando os números…</p> : null}
-        {carga.erro ? <Alerta tipo="erro" titulo="Não foi possível carregar o painel">{carga.erro}</Alerta> : null}
+        <main className="gestao__miolo">
+          <header className="gestao__topo">
+            <div>
+              <p className="equipe__olho">EQUIPE ISAC · PAINEL DE GESTÃO</p>
+              <h1>Visão geral</h1>
+              <p className="gestao__subtitulo">Só números somados: nenhum nome ou telefone aparece aqui.</p>
+            </div>
 
-        {painel ? (
-          <>
-            <BarraDaMeta receita={Number(painel.receita_do_mes)} meta={Number(painel.meta_mensal)} />
-
-            <section aria-labelledby="titulo-vitrine-painel">
-              <h2 id="titulo-vitrine-painel" className="analise__rotulo">Vitrine e moderação</h2>
-              <div className="painel-numeros">
-                <Numero valor={painel.anuncios_no_ar} rotulo="Anúncios no ar" tom="ativo" />
-                <Numero valor={painel.na_fila} rotulo="Na fila" tom="pendente" para="/equipe/fila" />
-                <Numero valor={painel.pedem_ajuste} rotulo="Pedem ajuste" tom="ajuste" />
-                <Numero valor={painel.anuncios_denunciados} rotulo="Denunciados" tom="recusado" para="/equipe/denuncias" />
-                <Numero valor={painel.anuncios_no_mes} rotulo={`Publicados em ${mesAtual()}`} />
+            <div className="gestao__controles">
+              <div className="gestao__periodos" role="group" aria-label="Período">
+                {PERIODOS.map((dias) => (
+                  <button
+                    key={dias}
+                    type="button"
+                    className={dias === periodo ? 'gestao__periodo gestao__periodo--ativo' : 'gestao__periodo'}
+                    aria-pressed={dias === periodo}
+                    onClick={() => setPeriodo(dias)}
+                  >
+                    {dias} dias
+                  </button>
+                ))}
               </div>
-            </section>
+              <button type="button" className="gestao__atualizar" onClick={atualizar} disabled={!carga.pronta}>
+                {carga.pronta ? 'Atualizar' : 'Atualizando…'}
+              </button>
+              <SinoAvisos avisos={avisos} />
+            </div>
+          </header>
 
-            <section aria-labelledby="titulo-pessoas-painel">
-              <h2 id="titulo-pessoas-painel" className="analise__rotulo">Pessoas e comércio</h2>
-              <div className="painel-numeros">
-                <Numero valor={painel.contas_total} rotulo="Contas no app" para="/equipe/usuarios" />
-                <Numero valor={painel.contas_novas_no_mes} rotulo={`Novas em ${mesAtual()}`} />
-                <Numero valor={painel.comercios_verificados} rotulo="Comércios verificados" tom="ativo" />
-                <Numero valor={painel.destaques_ativos} rotulo="Destaques ativos" para="/equipe/selos" />
-                <Numero valor={painel.convites_mandados_no_mes} rotulo="Convites mandados no mês" para="/equipe/convites" />
-                <Numero valor={painel.convites_aceitos_no_mes} rotulo="Convites aceitos no mês" tom="ativo" />
+          {carga.erro ? <Alerta tipo="erro" titulo="Não foi possível carregar o painel">{carga.erro}</Alerta> : null}
+
+          {/* Esqueleto enquanto carrega pela primeira vez (cartões cinza piscando de leve). */}
+          {!painel && !carga.erro ? (
+            <div className="gestao__numeros" aria-busy="true" aria-label="Carregando os números">
+              {[1, 2, 3, 4].map((n) => <div key={n} className="cartao-numero cartao-numero--esqueleto" />)}
+            </div>
+          ) : null}
+
+          {painel ? (
+            <>
+              {/* Faixa de avisos importantes, visível sem abrir o sino. */}
+              {avisos.some((aviso) => aviso.nivel === 'alerta') ? (
+                <div className="gestao__faixa-alerta" role="status">
+                  <strong>Atenção:</strong> {avisos.find((aviso) => aviso.nivel === 'alerta').texto}{' '}
+                  <Link to={avisos.find((aviso) => aviso.nivel === 'alerta').para}>Resolver agora</Link>
+                </div>
+              ) : null}
+
+              <div className="gestao__numeros">
+                <CartaoNumero
+                  titulo={`Anúncios novos · ${periodo} dias`}
+                  valor={somarCampo(porDia, 'anuncios')}
+                  mudanca={variacao(todosOsDias, 'anuncios', periodo)}
+                  legenda="em relação ao período anterior"
+                  porDia={porDia}
+                  campo="anuncios"
+                  cor={CORES.terracota}
+                />
+                <CartaoNumero
+                  titulo={`Contas novas · ${periodo} dias`}
+                  valor={somarCampo(porDia, 'contas')}
+                  mudanca={variacao(todosOsDias, 'contas', periodo)}
+                  legenda="em relação ao período anterior"
+                  porDia={porDia}
+                  campo="contas"
+                  cor={CORES.verde}
+                />
+                <CartaoNumero
+                  titulo={`Importados do grupo · ${periodo} dias`}
+                  valor={somarCampo(porDia, 'importados')}
+                  mudanca={variacao(todosOsDias, 'importados', periodo)}
+                  legenda="anúncios trazidos da conversa"
+                  porDia={porDia}
+                  campo="importados"
+                  cor={CORES.azul}
+                />
+                <article className="cartao-numero cartao-numero--meta">
+                  <p className="cartao-numero__titulo">Receita do mês (destaques)</p>
+                  <p className="cartao-numero__valor">
+                    <NumeroAnimado valor={receita} formatar={emReais} />
+                  </p>
+                  <div
+                    className="meta-anel"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={progresso.porcento}
+                    aria-label={`${progresso.porcentoReal}% da meta de ${emReais(meta)}`}
+                  >
+                    <span style={{ width: `${progresso.porcento}%` }} />
+                  </div>
+                  <p className="cartao-numero__legenda">
+                    {progresso.falta > 0
+                      ? `${progresso.porcentoReal}% da meta · faltam ${comerciosParaAMeta(progresso.falta)} comércio(s) no Mensal`
+                      : `Meta batida: ${progresso.porcentoReal}%`}
+                  </p>
+                </article>
               </div>
-            </section>
 
-            <Categorias categorias={painel.categorias || []} />
+              <div className="gestao__graficos">
+                <CartaoGrafico
+                  classe="cartao-grafico--largo"
+                  titulo="Anúncios por dia"
+                  explica="Quantos anúncios entraram em cada dia e quantos deles estão na vitrine hoje."
+                >
+                  <GraficoAnunciosPorDia porDia={porDia} />
+                </CartaoGrafico>
 
-            <p className="equipe__nota">
-              Atualizado às {new Date(painel.atualizado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.
-            </p>
-          </>
-        ) : null}
-      </main>
+                <CartaoGrafico titulo="Agora na moderação" explica="Toque para abrir a lista.">
+                  <ul className="agora">
+                    <li><Link to="/equipe/fila"><span>Na fila</span><strong>{painel.na_fila}</strong></Link></li>
+                    <li><Link to="/equipe/fila"><span>Pedem ajuste</span><strong>{painel.pedem_ajuste}</strong></Link></li>
+                    <li><Link to="/equipe/denuncias"><span>Denunciados</span><strong>{painel.anuncios_denunciados}</strong></Link></li>
+                    <li><Link to="/equipe/selos"><span>Destaques ativos</span><strong>{painel.destaques_ativos}</strong></Link></li>
+                    <li><Link to="/equipe/usuarios"><span>Comércios verificados</span><strong>{painel.comercios_verificados}</strong></Link></li>
+                    <li><Link to="/equipe/usuarios"><span>Contas no app</span><strong>{painel.contas_total}</strong></Link></li>
+                  </ul>
+                </CartaoGrafico>
+
+                <CartaoGrafico
+                  titulo="Funil dos convites"
+                  explica="Dos anúncios importados do grupo, quantos receberam convite e quantos viraram anúncio no app."
+                >
+                  <GraficoFunil funil={series?.funil_convites} />
+                </CartaoGrafico>
+
+                <CartaoGrafico
+                  classe="cartao-grafico--duplo"
+                  titulo="Receita x meta"
+                  explica={`Destaques aprovados nos últimos 6 meses. A linha tracejada é a meta de ${emReais(meta)}.`}
+                >
+                  <GraficoReceita meses={series?.receita_por_mes || []} meta={meta} />
+                </CartaoGrafico>
+
+                <CartaoGrafico classe="cartao-grafico--duplo" titulo="Categorias no ar" explica="Anúncios na vitrine agora, por categoria.">
+                  {ordenadas.length ? (
+                    <GraficoCategorias categorias={ordenadas} />
+                  ) : (
+                    <p className="cartao-grafico__vazio">Nenhum anúncio no ar ainda.</p>
+                  )}
+                </CartaoGrafico>
+                <CartaoGrafico titulo="De onde vêm os anúncios" explica={`Nos últimos ${periodo > 60 ? 120 : periodo * 2} dias.`}>
+                  <GraficoOrigem origem={series?.origem} />
+                </CartaoGrafico>
+
+              </div>
+
+              <p className="equipe__nota">
+                Atualizado às {new Date(painel.atualizado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.
+                Pagamento dos destaques simulado nesta versão (ambiente de teste).
+              </p>
+            </>
+          ) : null}
+        </main>
+      </div>
     </CascaPagina>
   )
 }

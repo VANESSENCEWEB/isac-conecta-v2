@@ -30,3 +30,23 @@ export async function buscarPainel() {
 
   return { painel: data, erro: '' }
 }
+
+// Busca as séries dos gráficos (migration 016): números por dia e por mês.
+// Recebe quantos dias olhar para trás (7 a 120; o banco corrige se vier fora).
+// Devolve { series, erro }.
+export async function buscarSeries(dias = 30) {
+  if (!supabaseEstaConfigurado()) {
+    return { series: null, erro: 'O app ainda não está ligado ao banco.' }
+  }
+
+  const { data, error } = await obterSupabase().rpc('painel_series', { p_dias: dias })
+
+  if (error) {
+    return {
+      series: null,
+      erro: tipoDoErro(error) === 'rede' ? 'Sem conexão. Verifique a internet e tente de novo.' : 'Não foi possível carregar os gráficos agora.',
+    }
+  }
+
+  return { series: data, erro: '' }
+}

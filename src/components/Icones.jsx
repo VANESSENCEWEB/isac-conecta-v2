@@ -293,3 +293,22 @@ export function IconeSair() {
     </svg>
   )
 }
+
+// Sino (avisos do painel da equipe).
+export function IconeSino() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path d="M6 15V10a5 5 0 0 1 10 0v5l1.5 2h-13L6 15Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M9.2 19a2 2 0 0 0 3.6 0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// Setinha de tendência (sobe). Gire 180° com CSS para "desce".
+export function IconeTendencia() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3 11 7 7l2.5 2.5L13 6M10 6h3v3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
