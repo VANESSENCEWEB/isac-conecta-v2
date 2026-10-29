@@ -4,19 +4,13 @@ import Alerta from '../components/Alerta.jsx'
 import Botao from '../components/Botao.jsx'
 import { Campo, CampoSenha } from '../components/Campo.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
-import { IconeEscudo, IconeLista, IconeMais } from '../components/Icones.jsx'
+import { IconeEscudo } from '../components/Icones.jsx'
+import MapaDoBairro from '../components/entrar/MapaDoBairro.jsx'
 import { entrar } from '../services/auth.js'
 import { digitosDoTelefone, erroDoTelefone, mascararTelefone } from '../utils/validarCadastro.js'
 import './Conta.css'
 import { destinoSeguro, linkComVolta } from '../utils/destinoSeguro.js'
-
-// Vantagens mostradas ao lado do formulário (só no computador, onde sobra espaço).
-// Cada item tem um ícone, um título curto e uma frase simples.
-const VANTAGENS = [
-  { id: 'anuncios', Icone: IconeLista, titulo: 'Seus anúncios num lugar só', texto: 'Veja o que está em análise e o que já está na vitrine.' },
-  { id: 'publicar', Icone: IconeMais, titulo: 'Publicar é rápido', texto: 'Cole a mensagem do grupo e a IA organiza para você.' },
-  { id: 'confere', Icone: IconeEscudo, titulo: 'Tudo conferido pelo ISAC', texto: 'A equipe revisa cada anúncio antes de ele aparecer.' },
-]
+import { textosDoEntrar } from '../utils/textosEntrar.js'
 
 // Tela para entrar com o telefone e a senha.
 // Não recebe propriedades.
@@ -26,6 +20,8 @@ export default function Entrar() {
   // Quem veio de um convite volta para ele depois de entrar (só caminhos do próprio site).
   const [parametros] = useSearchParams()
   const voltar = destinoSeguro(parametros.get('voltar'))
+  // O título muda conforme o motivo de entrar (convite, publicar, comércio...).
+  const textos = textosDoEntrar(voltar)
   const [telefone, setTelefone] = useState('')
   const [senha, setSenha] = useState('')
   const [tocados, setTocados] = useState({})
@@ -83,96 +79,92 @@ export default function Entrar() {
 
   return (
     <CascaPagina>
-      {/* "conta--entrar": no computador vira duas colunas (boas-vindas | formulário). */}
+      {/* "conta--entrar": no computador vira duas colunas (título + login | animação). */}
       <main className="conta conta--entrar">
-        <header className="conta__faixa">
-          <p className="conta__olho">BEM-VINDO DE VOLTA</p>
-          <h1>Entre para continuar</h1>
-          <p className="conta__resumo">Acesse seus anúncios e publique para o bairro.</p>
+        <div className="conta__coluna">
+          <header className="conta__faixa">
+            <p className="conta__olho">{textos.olho}</p>
+            <h1>
+              {textos.antes}
+              <span className="conta__destaque">{textos.destaque}</span>
+              {textos.depois}
+            </h1>
+            <p className="conta__resumo">{textos.resumo}</p>
+          </header>
 
-          {/* Lista de vantagens: escondida no celular pelo CSS, para a tela ficar curta. */}
-          <ul className="conta__vantagens">
-            {VANTAGENS.map(({ id, Icone, titulo, texto }) => (
-              <li key={id}>
-                <span className="conta__vantagem-icone" aria-hidden="true">
-                  <Icone />
-                </span>
-                <p>
-                  <strong>{titulo}</strong>
-                  {texto}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </header>
+          <form className="conta__formulario" onSubmit={aoEnviar} noValidate>
+            {erroServidor ? (
+              <Alerta tipo="erro" titulo="Não deu para entrar">
+                {erroServidor}
+              </Alerta>
+            ) : null}
 
-        <form className="conta__formulario" onSubmit={aoEnviar} noValidate>
-          {erroServidor ? (
-            <Alerta tipo="erro" titulo="Não deu para entrar">
-              {erroServidor}
-            </Alerta>
-          ) : null}
+            <Campo
+              id="telefone"
+              rotulo="Telefone com DDD"
+              tipo="tel"
+              valor={telefone}
+              onChange={(valor) => {
+                setTelefone(mascararTelefone(valor))
+                setErroServidor('')
+              }}
+              onBlur={() => marcarTocado('telefone')}
+              placeholder="(81) 9 9999-9999"
+              ajuda="Use o telefone cadastrado na sua conta."
+              autoComplete="tel"
+              inputMode="numeric"
+              erro={erroTelefone}
+            />
 
-          <Campo
-            id="telefone"
-            rotulo="Telefone com DDD"
-            tipo="tel"
-            valor={telefone}
-            onChange={(valor) => {
-              setTelefone(mascararTelefone(valor))
-              setErroServidor('')
-            }}
-            onBlur={() => marcarTocado('telefone')}
-            placeholder="(81) 9 9999-9999"
-            ajuda="Use o telefone cadastrado na sua conta."
-            autoComplete="tel"
-            inputMode="numeric"
-            erro={erroTelefone}
-          />
+            <CampoSenha
+              id="senha"
+              rotulo="Senha"
+              valor={senha}
+              onChange={(valor) => {
+                setSenha(valor)
+                setErroServidor('')
+              }}
+              onBlur={() => marcarTocado('senha')}
+              placeholder="Sua senha"
+              autoComplete="current-password"
+              erro={erroSenha}
+            />
 
-          <CampoSenha
-            id="senha"
-            rotulo="Senha"
-            valor={senha}
-            onChange={(valor) => {
-              setSenha(valor)
-              setErroServidor('')
-            }}
-            onBlur={() => marcarTocado('senha')}
-            placeholder="Sua senha"
-            autoComplete="current-password"
-            erro={erroSenha}
-          />
+            <div className="conta__linha">
+              <span>Problemas para entrar?</span>
+              <button type="button" onClick={() => setLembrete(true)}>
+                Esqueci minha senha
+              </button>
+            </div>
 
-          <div className="conta__linha">
-            <span>Problemas para entrar?</span>
-            <button type="button" onClick={() => setLembrete(true)}>
-              Esqueci minha senha
-            </button>
-          </div>
+            {lembrete ? (
+              <p className="conta__lembrete">
+                Nesta versão o aplicativo não envia uma senha nova. Fale com o ISAC para recuperar o acesso.
+              </p>
+            ) : null}
 
-          {lembrete ? (
-            <p className="conta__lembrete">
-              Nesta versão o aplicativo não envia uma senha nova. Fale com o ISAC para recuperar o acesso.
+            <Botao tipo="primario" icone className="botao--largo" type="submit" desabilitado={!podeEntrar || enviando}>
+              {enviando ? 'Entrando…' : 'Entrar'}
+            </Botao>
+
+            <p className="conta__troca">
+              Ainda não tem conta? <Link to={linkComVolta('/cadastro', voltar)}>Criar conta grátis</Link>
             </p>
-          ) : null}
 
-          <Botao tipo="primario" icone className="botao--largo" type="submit" desabilitado={!podeEntrar || enviando}>
-            {enviando ? 'Entrando…' : 'Entrar'}
-          </Botao>
+            <aside className="conta__nota">
+              <IconeEscudo />
+              <p>
+                <strong>Proteja sua conta</strong>
+                Não compartilhe sua senha com ninguém, nem com a equipe do ISAC.
+              </p>
+            </aside>
+          </form>
+        </div>
 
-          <p className="conta__troca">
-            Ainda não tem conta? <Link to={linkComVolta('/cadastro', voltar)}>Criar conta grátis</Link>
-          </p>
-
-          <aside className="conta__nota">
-            <IconeEscudo />
-            <p>
-              <strong>Proteja sua conta</strong>
-              Não compartilhe sua senha com ninguém, nem com a equipe do ISAC.
-            </p>
-          </aside>
-        </form>
+        {/* Animação do grupo virando classificados (só aparece no computador). */}
+        <div className="conta__mapa">
+          <MapaDoBairro />
+        </div>
       </main>
     </CascaPagina>
   )
