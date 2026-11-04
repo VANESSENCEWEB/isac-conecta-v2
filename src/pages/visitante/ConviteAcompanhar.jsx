@@ -157,7 +157,7 @@ function CaixaDoComercio() {
       <h2 id="titulo-caixa-comercio">Venda mais com o selo Verificado</h2>
       <ul>
         <li>Selo Verificado no seu nome, que passa confiança.</li>
-        <li>Seu anúncio no topo da vitrine, a partir de R$ 15 por semana.</li>
+        <li>Seu anúncio no topo da vitrine, por R$ 15 por semana ou R$ 30 por mês.</li>
         <li>Texto do anúncio melhorado com IA (chega em breve).</li>
       </ul>
       <div className="convite-aberto__botoes">

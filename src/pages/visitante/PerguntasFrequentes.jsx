@@ -7,7 +7,7 @@ import './PerguntasFrequentes.css'
 const PERGUNTAS = [
   {
     pergunta: 'É grátis?',
-    resposta: 'Sim. Anunciar e procurar é grátis. O comércio pode pagar um destaque para aparecer no topo da vitrine (a partir de R$ 15 por semana), e esse valor ajuda o Instituto.',
+    resposta: 'Sim. Anunciar e procurar é grátis. O comércio pode pagar um destaque para aparecer no topo da vitrine (R$ 15 por semana ou R$ 30 por mês), e esse valor ajuda o Instituto.',
   },
   {
     pergunta: 'Preciso sair do grupo do WhatsApp?',

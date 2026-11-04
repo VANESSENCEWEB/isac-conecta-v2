@@ -85,7 +85,7 @@
   border-radius: var(--raio-pilula);
   background: color-mix(in oklch, var(--cor-texto-inverso) 12%, transparent);
   color: color-mix(in oklch, var(--cor-texto-inverso) 72%, transparent);
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 14px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -116,7 +116,7 @@
 .vitrine-acao__nome {
   display: block;
   color: var(--cor-acao-principal);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -187,12 +187,14 @@
   list-style: none;
 }
 
+/* Altura fixa (16 + 2 + 2 = 20 px): as três pílulas cabem até no card baixo de 132 px. */
 .vitrine-acao__chips li {
-  padding: 3px 9px;
+  padding: 2px 9px;
+  line-height: 16px;
   border-radius: var(--raio-pilula);
   background: var(--cor-fundo-superficie);
   color: var(--cor-acao-principal);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 800;
   box-shadow: 0 4px 10px -4px rgb(0 0 0 / 35%);
   opacity: 0;
@@ -273,7 +275,7 @@
 
 .vitrine-acao__info small {
   color: var(--cor-texto-secundario);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -310,7 +312,7 @@
   border-radius: var(--raio-pilula);
   background: var(--cor-verificado);
   color: var(--cor-texto-inverso);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   opacity: 0;
   transform: scale(0.4);

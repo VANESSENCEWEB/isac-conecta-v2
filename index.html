@@ -10,21 +10,61 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Título e descrição que aparecem no Google (descrição com até 160 caracteres) -->
     <title>ISAC Conecta · a vitrine do bairro no Cabo de Santo Agostinho</title>
     <meta
       name="description"
-      content="Produtos, serviços, vagas, imóveis e eventos do bairro num lugar só. Cole a mensagem do grupo do WhatsApp e a IA monta o seu anúncio. Grátis, com moderação do Instituto ISAC."
+      content="Produtos, serviços, vagas, imóveis e eventos do bairro num lugar só. Cole a mensagem do grupo e a IA monta o anúncio. Grátis e conferido pelo ISAC."
     />
     <meta name="theme-color" content="#0f4d3a" />
+
+    <!-- Endereço oficial da página: evita conteúdo duplicado no Google -->
+    <link rel="canonical" href="https://isac-conecta-pi.vercel.app/" />
+
+    <!-- Prévia ao compartilhar no WhatsApp, Facebook e LinkedIn (Open Graph).
+         A imagem precisa de endereço completo (com https) e tem 1200×630. -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="ISAC Conecta" />
+    <meta property="og:url" content="https://isac-conecta-pi.vercel.app/" />
     <meta property="og:title" content="ISAC Conecta · a vitrine do bairro" />
     <meta property="og:description" content="Do grupo do WhatsApp para a vitrine do bairro. Grátis para quem procura e para quem anuncia." />
-    <meta property="og:image" content="/video/capa.jpg" />
+    <meta property="og:image" content="https://isac-conecta-pi.vercel.app/og/isac-conecta.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ISAC Conecta: no grupo, seu anúncio some. Aqui, ele fica." />
+
+    <!-- Prévia no X/Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ISAC Conecta · a vitrine do bairro" />
+    <meta name="twitter:description" content="Do grupo do WhatsApp para a vitrine do bairro. Grátis para quem procura e para quem anuncia." />
+    <meta name="twitter:image" content="https://isac-conecta-pi.vercel.app/og/isac-conecta.jpg" />
+    <meta name="twitter:image:alt" content="ISAC Conecta: no grupo, seu anúncio some. Aqui, ele fica." />
+
+    <!-- Estilo só do conteúdo provisório abaixo (some quando o React carrega) -->
+    <style>
+      .pre-carga { max-width: 640px; margin: 0 auto; padding: 48px 20px; font-family: 'DM Sans', system-ui, sans-serif; color: #14231d; line-height: 1.5; }
+      .pre-carga h1 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 32px; line-height: 1.1; margin: 0 0 12px; }
+      .pre-carga a { color: #0f4d3a; font-weight: 600; margin-right: 16px; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Conteúdo provisório: robôs de busca e quem está sem JavaScript leem isto.
+         O React substitui tudo dentro de #root assim que carrega. -->
+    <div id="root">
+      <main class="pre-carga">
+        <h1>ISAC Conecta: a vitrine do bairro no Cabo de Santo Agostinho</h1>
+        <p>No grupo, seu anúncio some. Aqui, ele fica. Produtos, serviços, vagas, imóveis e eventos do bairro num lugar só. Grátis e conferido pela equipe do Instituto ISAC.</p>
+        <p>
+          <a href="/vitrine">Ver a vitrine</a>
+          <a href="/entrar">Entrar</a>
+          <a href="/termos">Termos de uso</a>
+          <a href="/privacidade">Privacidade</a>
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

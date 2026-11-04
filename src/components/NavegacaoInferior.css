@@ -38,7 +38,7 @@
   border-radius: 16px;
   color: var(--cor-texto-secundario);
   font-family: var(--fonte-texto);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 14px;
   text-decoration: none;
@@ -89,7 +89,7 @@
   min-width: 0;
   color: var(--cor-acao-publicar);
   font-family: var(--fonte-texto);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 14px;
   text-decoration: none;
