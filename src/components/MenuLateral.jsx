@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { linksDeContato } from '../dados/contatosIsac.js'
 import useAcessibilidade from '../hooks/useAcessibilidade.js'
 import useGavetaAberta from '../hooks/useGavetaAberta.js'
@@ -12,11 +12,12 @@ import './MenuLateral.css'
 const EXPLORAR = [
   { rotulo: 'Voltar ao início', para: '/', Icone: IconeCasa },
   { rotulo: 'Vitrine do bairro', para: '/vitrine', Icone: IconeLista },
-  { rotulo: 'Como funciona', para: '/#como-funciona', Icone: IconeAjuda },
+  { rotulo: 'Como funciona', para: '/#como-funciona', Icone: IconeCaminho },
   { rotulo: 'Como anunciar', para: '/publicar', Icone: IconeMegafone },
 ]
 
 const AJUDA = [
+  { rotulo: 'Perguntas frequentes', para: '/#perguntas', Icone: IconeAjuda },
   { rotulo: 'Termos de uso', para: '/termos', Icone: IconeDocumento },
   { rotulo: 'Política de privacidade', para: '/privacidade', Icone: IconeEscudo },
   { rotulo: 'Termo de Destaque', para: '/termo-destaque', Icone: IconeDocumento },
@@ -35,6 +36,18 @@ function IconeAjuda() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
       <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// Três pontos ligados por uma linha: os passos de "Como funciona".
+function IconeCaminho() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="6" cy="6" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="18" cy="12" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="6" cy="18" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8.2 7.1 15.8 10.9M15.8 13.1 8.2 16.9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   )
 }
@@ -158,8 +171,11 @@ function GrupoDeLinks({ titulo, itens }) {
 export default function MenuLateral({ aberto, onFechar }) {
   const { logado } = useSessao()
   const { preferencias, alternar } = useAcessibilidade()
+  const { pathname } = useLocation()
   const painelRef = useRef(null)
   const contatos = linksDeContato()
+  // Na página inicial não faz sentido "Voltar ao início": a pessoa já está nele.
+  const explorar = pathname === '/' ? EXPLORAR.filter((item) => item.para !== '/') : EXPLORAR
 
   // Esc fecha, o Tab não escapa e a página de trás não rola (hook useGavetaAberta).
   useGavetaAberta(aberto, onFechar, painelRef)
@@ -202,7 +218,7 @@ export default function MenuLateral({ aberto, onFechar }) {
         </header>
 
         <div className="menu-lateral__corpo">
-          <GrupoDeLinks titulo="Explorar" itens={EXPLORAR} />
+          <GrupoDeLinks titulo="Explorar" itens={explorar} />
           <GrupoDeLinks titulo="Ajuda" itens={AJUDA} />
 
           <section className="menu-lateral__grupo" aria-label="Acessibilidade">

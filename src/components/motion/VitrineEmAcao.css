@@ -7,7 +7,7 @@
    ============================================================================= */
 
 .vitrine-acao {
-  --vitrine-altura: clamp(138px, 22svh, 220px);
+  --vitrine-altura: clamp(142px, 22svh, 220px);
   position: relative;
   height: var(--vitrine-altura);
   margin: 0;
@@ -64,11 +64,12 @@
   animation: vitrine-aurora-2 11s ease-in-out infinite alternate;
 }
 
-/* --- Etapas (Grupo · IA lê · Vitrine), em cima à esquerda, antes da mensagem --- */
+/* --- Etapas (Grupo · IA lê · Vitrine), em cima à DIREITA ---------------------
+   Ficam do lado oposto da mensagem (que começa à esquerda), com 16 px de folga até ela. */
 .vitrine-acao__etapas {
   position: absolute;
-  top: 10px;
-  left: 12px;
+  top: 12px;
+  right: 12px;
   display: flex;
   gap: 4px;
   margin: 0;
@@ -96,7 +97,7 @@
 /* --- Bolha do grupo ---------------------------------------------------------- */
 .vitrine-acao__bolha {
   position: absolute;
-  top: 34px;
+  top: 46px;
   left: 12px;
   width: 57%;
   padding: 7px 10px 8px;
@@ -172,7 +173,7 @@
 /* --- O que a IA achou (pílulas que saltam da mensagem) ----------------------- */
 .vitrine-acao__chips {
   position: absolute;
-  top: 34px;
+  top: 46px;
   right: 12px;
   display: flex;
   flex-direction: column;
@@ -209,7 +210,7 @@
 /* --- O anúncio arrumado ------------------------------------------------------ */
 .vitrine-acao__card {
   position: absolute;
-  top: 40px;
+  top: 46px;
   right: 12px;
   left: 12px;
   display: flex;
@@ -314,7 +315,7 @@
 /* Cartas "fantasma" atrás do anúncio: a vitrine enchendo. */
 .vitrine-acao__pilha span {
   position: absolute;
-  top: 40px;
+  top: 46px;
   right: 12px;
   left: 12px;
   height: 64px;
@@ -379,7 +380,7 @@
 /* Celular bem baixo (ex.: 360 × 640): o card fica um pouco menor para os botões caberem. */
 @media (max-height: 660px) {
   .vitrine-acao {
-    --vitrine-altura: 128px;
+    --vitrine-altura: 132px;
   }
 }
 
