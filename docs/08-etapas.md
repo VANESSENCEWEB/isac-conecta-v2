@@ -194,6 +194,10 @@
 ## Página inicial
 - [x] Página inicial para quem chega sem conta (`/`): no topo, o "grupo ao vivo" (as mensagens chegam, a IA lê, as conversas somem e as vendas viram anúncios, com alerta de golpe), com botão de pausar e versão parada para quem pede menos movimento (`src/pages/visitante/GrupoAoVivo.jsx`); depois Como funciona, categorias (abrem a vitrine filtrada), para quem é, chamada para criar conta e rodapé com os textos legais. Quem entrou na conta vai direto para a vitrine. A vitrine também fica em `/vitrine`. Título e descrição para o Google (`index.html`)
 
+- [x] Página inicial no celular igual ao Figma "▶ Início · Home completa" (04/nov): a primeira tela cabe sem rolar (busca que digita "Buscar produtos / imóveis / serviços / vagas", com borda dourada que brilha no hover; foto; título; categorias passando sozinhas; Explorar meu bairro e Já tenho conta). No cabeçalho, o selo "Perto de você · até 10 km" com o pin 3D pulando. No computador o topo continua o mesmo (`src/pages/visitante/InicioCelular.jsx`, `BuscaAnimada.jsx`, `CarrosselCategorias.jsx`)
+- [x] Menu lateral (botão ☰) em todas as telas, igual ao Figma "Menu · Visitante · v2": Entrar e Criar conta (ou Meu perfil), Explorar, Ajuda, Acessibilidade (Texto maior, Alto contraste, Menos animação, salvas no aparelho), redes do ISAC e "Sou da equipe ISAC · entrar". Fecha com X, Esc ou tocando fora; o Tab não escapa do menu (`src/components/MenuLateral.jsx`, `src/utils/acessibilidade.js`)
+- [ ] Preencher os contatos oficiais do ISAC (WhatsApp, Instagram, e-mail) em `src/dados/contatosIsac.js`: enquanto estiverem vazios, os ícones não aparecem no menu
+
 ## Etapa 12 · Entrega
 - [ ] Rodar todo o [07](07-seguranca-e-lgpd.md) e o [09](09-testes-e-demo.md)
 - [ ] Publicar na Vercel (variáveis configuradas no painel da Vercel)
