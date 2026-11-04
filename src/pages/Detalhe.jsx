@@ -17,6 +17,7 @@ import {
   IconeVoltar,
 } from '../components/Icones.jsx'
 import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
+import Rodape from '../components/Rodape.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { buscarCategoria } from '../dados/categorias.js'
@@ -185,6 +186,8 @@ export default function Detalhe() {
           <Link to="/vitrine">Voltar para a vitrine</Link>
         </main>
       )}
+
+      <Rodape />
     </div>
   )
 }

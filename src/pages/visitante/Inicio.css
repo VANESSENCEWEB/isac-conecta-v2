@@ -11,8 +11,9 @@
   gap: 72px;
   width: 100%;
   margin: 0 auto;
-  /* O mesmo respiro lateral do cabeçalho: o hero alinha com a pílula de cima. */
-  padding: var(--espaco-5) var(--lado, 16px) 128px;
+  /* O mesmo respiro lateral do cabeçalho: o hero alinha com a pílula de cima.
+     Sem espaço embaixo: o rodapé (Rodape, da CascaPagina) vem logo depois. */
+  padding: var(--espaco-5) var(--lado, 16px) 0;
 }
 
 .inicio h1,
@@ -234,44 +235,6 @@
   scroll-margin-top: 112px;
 }
 
-/* Como funciona: uma linha do tempo, com o número grande ligado por um traço. */
-.inicio__passos {
-  display: grid;
-  gap: var(--espaco-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: passo;
-}
-
-.inicio__passos li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  grid-template-rows: auto auto;
-  column-gap: var(--espaco-4);
-  row-gap: 4px;
-}
-
-.inicio__numero {
-  grid-row: 1 / 3;
-  color: var(--cor-acao-publicar);
-  font-family: var(--fonte-titulo);
-  font-size: 3rem;
-  font-weight: 800;
-  line-height: 0.9;
-}
-
-.inicio__passos h3 {
-  font-size: 1.25rem;
-}
-
-.inicio__passos p {
-  max-width: 36ch;
-  color: var(--cor-texto-secundario);
-  line-height: 1.5;
-}
-
 /* Como funciona: os passos de um lado e o "grupo ao vivo" do outro. */
 .inicio__como {
   display: grid;
@@ -292,9 +255,6 @@
   line-height: 1.5;
 }
 
-.inicio__como-botao {
-  align-self: flex-start;
-}
 
 .inicio__como-palco {
   display: flex;
@@ -338,10 +298,18 @@
 .inicio__final {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-5);
+  gap: var(--espaco-6);
   padding: var(--espaco-8) var(--espaco-6);
   border-radius: 32px;
-  background: var(--cor-acao-principal);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in oklch, var(--cor-destaque-selo) 22%, transparent), transparent 60%),
+    linear-gradient(150deg, var(--cor-acao-principal), var(--cor-acao-principal-pressionado));
+}
+
+.inicio__final-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
 }
 
 .inicio__final h2 {
@@ -349,34 +317,57 @@
   color: var(--cor-texto-inverso);
 }
 
+.inicio__final-texto > p {
+  max-width: 40ch;
+  color: color-mix(in oklch, var(--cor-texto-inverso) 85%, transparent);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Os três motivos, com o ✓ amarelo. */
+.inicio__motivos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--cor-texto-inverso);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.inicio__motivos span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-destaque-selo);
+  color: var(--cor-texto-principal);
+  font-size: 0.75rem;
+}
+
+/* Os dois botões, um embaixo do outro, com espaço entre eles. */
+.inicio__acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.inicio__acoes .botao {
+  width: 100%;
+  max-width: none;
+  min-height: 52px;
+}
+
 /* "Já tenho conta" fica claro sobre o fundo verde. */
 .inicio__botao-claro {
   border-color: var(--cor-texto-inverso);
   background: transparent;
   color: var(--cor-texto-inverso);
-}
-
-/* --- Rodapé ---------------------------------------------------------------- */
-.inicio__rodape {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-3);
-  color: var(--cor-texto-secundario);
-  font-size: 0.875rem;
-}
-
-.inicio__rodape nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--espaco-5);
-}
-
-.inicio__rodape a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--cor-texto-link);
-  font-weight: 600;
 }
 
 .inicio a:focus-visible {
@@ -457,6 +448,11 @@
     gap: 64px;
   }
 
+  .inicio__acoes {
+    flex-direction: row;
+    flex-shrink: 0;
+  }
+
   .inicio__acoes .botao {
     flex: 0 0 auto;
     width: auto;
@@ -475,11 +471,6 @@
     padding: 56px;
   }
 
-  .inicio__rodape {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

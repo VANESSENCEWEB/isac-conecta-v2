@@ -1,0 +1,132 @@
+/* =============================================================================
+   COMO FUNCIONA (passos ligados por uma linha, acendendo ao rolar)
+   Ícone numa caixinha à esquerda, título e frase à direita.
+   Estados: "feito" (verde cheio com ✓), "ativo" (borda verde, sombra, título verde)
+   e "proximo" (mais apagado). A linha entre as caixas fica verde até o passo ativo.
+   ============================================================================= */
+
+.passos-como {
+  --caixa: 48px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passos-como__passo {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--caixa) minmax(0, 1fr);
+  column-gap: 16px;
+  padding-bottom: 28px;
+  transition: opacity 0.35s ease;
+}
+
+.passos-como__passo:last-child {
+  padding-bottom: 0;
+}
+
+/* A linha que liga uma caixa à próxima (sai do meio de baixo da caixa). */
+.passos-como__passo:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--caixa) + 6px);
+  bottom: 6px;
+  left: calc(var(--caixa) / 2 - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--cor-borda-padrao);
+  transition: background-color 0.35s ease;
+}
+
+.passos-como__passo--feito:not(:last-child)::before {
+  background: var(--cor-acao-principal);
+}
+
+.passos-como__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--caixa);
+  height: var(--caixa);
+  padding: 12px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: 14px;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-secundario);
+  box-shadow: 0 2px 6px -3px rgb(15 77 58 / 20%);
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.passos-como__icone svg {
+  width: 100%;
+  height: 100%;
+}
+
+.passos-como__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+}
+
+.passos-como__texto h3 {
+  margin: 0;
+  color: var(--cor-texto-principal);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.3;
+  transition: color 0.35s ease;
+}
+
+.passos-como__numero {
+  color: var(--cor-acao-publicar);
+}
+
+.passos-como__texto p {
+  margin: 0;
+  max-width: 38ch;
+  color: var(--cor-texto-secundario);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* Feito: caixa verde cheia com o ✓. */
+.passos-como__passo--feito .passos-como__icone {
+  border-color: var(--cor-acao-principal);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+/* Ativo: borda verde, sombra que "acende" e um leve aumento. */
+.passos-como__passo--ativo .passos-como__icone {
+  border-color: var(--cor-acao-principal);
+  color: var(--cor-acao-principal);
+  box-shadow:
+    0 0 0 4px color-mix(in oklch, var(--cor-acao-principal) 14%, transparent),
+    0 10px 20px -10px rgb(15 77 58 / 45%);
+  transform: scale(1.06);
+}
+
+.passos-como__passo--ativo h3 {
+  color: var(--cor-acao-principal);
+}
+
+/* Próximo: ainda não chegou, fica mais apagado (mas legível). */
+.passos-como__passo--proximo {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passos-como__passo,
+  .passos-como__passo::before,
+  .passos-como__icone,
+  .passos-como__texto h3 {
+    transition: none;
+  }
+
+  .passos-como__passo--ativo .passos-como__icone {
+    transform: none;
+  }
+}

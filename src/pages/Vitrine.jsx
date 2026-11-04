@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
@@ -10,6 +10,7 @@ import Categoria from '../components/Categoria.jsx'
 import ChipFiltro from '../components/ChipFiltro.jsx'
 import { IconeBusca, IconeEstrela, IconePino, IconeSeta } from '../components/Icones.jsx'
 import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
+import Rodape from '../components/Rodape.jsx'
 import Botao from '../components/Botao.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
 import { useCategoriasLigadas } from '../hooks/useCategoriasLigadas.js'
@@ -320,10 +321,6 @@ export default function Vitrine() {
     alternarFavorito(id)
   }
 
-  function avisarProximaEtapa() {
-    setAviso('O menu entra numa etapa seguinte.')
-  }
-
   const chips = []
 
   if (buscaAplicada) {
@@ -393,7 +390,6 @@ export default function Vitrine() {
             listaRef={listaRef}
             estaFavorito={estaFavorito}
             onFavoritar={aoFavoritar}
-            onAviso={avisarProximaEtapa}
           />
         ) : (
           <EstadoDaLista
@@ -407,6 +403,8 @@ export default function Vitrine() {
           />
         )}
       </main>
+
+      <Rodape />
     </div>
   )
 }
@@ -433,7 +431,6 @@ function VitrineCheia({
   listaRef,
   estaFavorito,
   onFavoritar,
-  onAviso,
 }) {
   return (
     <>
@@ -520,16 +517,6 @@ function VitrineCheia({
         ) : null}
       </section>
 
-      <footer className="vitrine__rodape">
-        <p>
-          Espaço comunitário do Instituto Social e Ambiental do Cabo (ISAC). Os anúncios são de responsabilidade de quem publica. Denúncias e pedidos sobre seus dados (LGPD): [e-mail do ISAC].
-        </p>
-        <div className="vitrine__links">
-          <Link to="/termos">Termos de uso</Link>
-          <Link to="/privacidade">Política de privacidade</Link>
-          <button type="button" onClick={onAviso}>Fale com o ISAC</button>
-        </div>
-      </footer>
     </>
   )
 }

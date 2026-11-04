@@ -3,7 +3,6 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ProvedorFavoritos } from './contexto/Favoritos.jsx'
 import { ProvedorSessao } from './contexto/Sessao.jsx'
 import RotaProtegida, { RotaSoVisitante } from './components/RotaProtegida.jsx'
-import SeletorPerfil from './components/SeletorPerfil.jsx'
 import Componentes from './pages/Componentes.jsx'
 import Cadastro from './pages/Cadastro.jsx'
 import Detalhe from './pages/Detalhe.jsx'
@@ -37,13 +36,12 @@ const QUEM_ANUNCIA = ['morador', 'comercio']
 
 // Liga as rotas do documento de arquitetura.
 // Não recebe propriedades.
-// Devolve o roteador e, no desenvolvimento, a faixa para simular o perfil.
+// Devolve o roteador com todas as telas.
 export default function App() {
   return (
     <BrowserRouter>
       <ProvedorSessao>
         <ProvedorFavoritos>
-          {import.meta.env.DEV ? <SeletorPerfil /> : null}
           <Routes>
             {/* "/" = página inicial para quem chega sem conta; vitrine para quem entrou. */}
             <Route path="/" element={<PaginaRaiz />} />
