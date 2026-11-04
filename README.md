@@ -102,6 +102,10 @@ O **ISAC Conecta** é o Projeto Integrador da Residência em Software e IA (**Gr
   </tr>
 </table>
 
+<p align="center">
+  <a href="./docs/TELAS.md"><b>📱 Ver todas as telas do celular, por perfil →</b></a>
+</p>
+
 O design completo (Visitante, Morador, Comércio e Moderador) está no Figma: [ISAC CONECTA - MOBILE](https://www.figma.com/design/znliKOBTD6lG8lu9o9GTQq).
 
 ## 🧭 Como funciona
