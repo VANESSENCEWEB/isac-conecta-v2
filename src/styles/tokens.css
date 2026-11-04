@@ -1,8 +1,11 @@
 :root {
   /* Fundo e superfície */
-  --cor-fundo-pagina: #fbf6ee;
+  /* Fundo creme um pouco mais quente (04/nov, Figma da Vanessa): o logo não "salta" tanto. */
+  --cor-fundo-pagina: #f5efe4;
   --cor-fundo-superficie: #ffffff;
   --cor-borda-padrao: #ede5d8;
+  /* Borda dourada da busca da página inicial (no hover ela fica mais forte e ganha um brilho). */
+  --cor-borda-busca: #dfa547;
 
   /* Ações */
   --cor-acao-principal: #0f4d3a;

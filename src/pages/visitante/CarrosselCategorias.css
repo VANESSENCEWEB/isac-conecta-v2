@@ -1,0 +1,100 @@
+/* =============================================================================
+   CARROSSEL DE CATEGORIAS (página inicial, celular)
+   Fileira que rola de lado, com "encaixe" em cada item (scroll-snap).
+   A borda da direita some no creme da página: dá a dica de que tem mais.
+   ============================================================================= */
+
+.carrossel-cat {
+  position: relative;
+  margin: 0 calc(var(--lado, 16px) * -1);
+}
+
+.carrossel-cat::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 32px;
+  background: linear-gradient(to right, transparent, var(--cor-fundo-pagina));
+  pointer-events: none;
+}
+
+.carrossel-cat__fileira {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 4px var(--lado, 16px);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--lado, 16px);
+  scrollbar-width: none;
+}
+
+.carrossel-cat__fileira::-webkit-scrollbar {
+  display: none;
+}
+
+.carrossel-cat__fileira li {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+.carrossel-cat__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 76px;
+  color: var(--cor-texto-principal);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Círculo cheio na cor da categoria, com o ícone 3D dentro. */
+.carrossel-cat__circulo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(50px, 13vw, 60px);
+  aspect-ratio: 1;
+  border-radius: var(--raio-pilula);
+  box-shadow: 0 6px 14px -8px rgb(15 77 58 / 40%);
+  transition: transform var(--transicao-botao);
+}
+
+.carrossel-cat__circulo img {
+  width: 60%;
+  height: 60%;
+  object-fit: contain;
+}
+
+.carrossel-cat__circulo--produtos { background: var(--cor-categoria-produtos-clara); }
+.carrossel-cat__circulo--servicos { background: var(--cor-categoria-servicos-clara); }
+.carrossel-cat__circulo--imoveis { background: var(--cor-categoria-imoveis-clara); }
+.carrossel-cat__circulo--vagas { background: var(--cor-categoria-vagas-clara); }
+.carrossel-cat__circulo--eventos { background: var(--cor-categoria-eventos-clara); }
+.carrossel-cat__circulo--comunitario { background: var(--cor-categoria-comunitario-clara); }
+
+.carrossel-cat__item:hover .carrossel-cat__circulo {
+  transform: translateY(-3px) scale(1.04);
+}
+
+.carrossel-cat__item:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrossel-cat__circulo {
+    transition: none;
+  }
+
+  .carrossel-cat__item:hover .carrossel-cat__circulo {
+    transform: none;
+  }
+}
