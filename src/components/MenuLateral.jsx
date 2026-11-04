@@ -5,7 +5,9 @@ import { linksDeContato } from '../dados/contatosIsac.js'
 import useAcessibilidade from '../hooks/useAcessibilidade.js'
 import useGavetaAberta from '../hooks/useGavetaAberta.js'
 import { useSessao } from '../hooks/useSessao.js'
+import { useTelaLarga } from '../hooks/useTelaLarga.js'
 import { IconeCasa, IconeEscudo, IconeLista, IconePessoa, IconeSeta } from './Icones.jsx'
+import { atalhosDaConta, nomeDoPerfil } from './itensNavegacao.js'
 import './MenuLateral.css'
 
 // Os links de "Explorar" e "Ajuda". Tudo são páginas que já existem no site.
@@ -133,8 +135,9 @@ function IconeDaRede({ id }) {
   )
 }
 
-// Um grupo de links (Explorar ou Ajuda), num cartão branco.
-// Recebe o título e a lista de itens { rotulo, para, Icone }.
+// Um grupo de links (Explorar, Ajuda ou Sua área), num cartão branco.
+// Recebe o título e a lista de itens { rotulo, para, Icone }. O Icone é opcional:
+// sem ele, aparece só um pontinho verde (os atalhos da conta não têm ícone próprio).
 // Devolve o grupo.
 function GrupoDeLinks({ titulo, itens }) {
   return (
@@ -144,8 +147,8 @@ function GrupoDeLinks({ titulo, itens }) {
         {itens.map(({ rotulo, para, Icone }) => (
           <li key={rotulo}>
             <Link className="menu-lateral__item" to={para}>
-              <span className="menu-lateral__icone">
-                <Icone />
+              <span className={Icone ? 'menu-lateral__icone' : 'menu-lateral__icone menu-lateral__icone--ponto'}>
+                {Icone ? <Icone /> : null}
               </span>
               <span className="menu-lateral__item-nome">{rotulo}</span>
               <span className="menu-lateral__seta">
@@ -163,6 +166,7 @@ function GrupoDeLinks({ titulo, itens }) {
 // Pensado para caber inteiro numa tela de celular, sem rolar (ajuste de 04/nov):
 //   • topo verde, mais baixo, com o nome ISAC Conecta e o botão fechar;
 //   • logo abaixo, Entrar e Criar conta (ou "Meu perfil"): é o que mais importa;
+//   • no computador, quem entrou vê também "Sua área", com os atalhos do perfil;
 //   • depois as páginas (Explorar e Ajuda) e, por último, Acessibilidade em três blocos lado a lado;
 //   • redes do ISAC (só as preenchidas em src/dados/contatosIsac.js) e "Sou da equipe ISAC".
 // Fecha com o X, com Esc, tocando fora ou ao escolher um link.
@@ -170,13 +174,17 @@ function GrupoDeLinks({ titulo, itens }) {
 // Recebe: aberto (true/false) e onFechar (função que fecha).
 // Devolve o menu, ou nada quando está fechado.
 export default function MenuLateral({ aberto, onFechar }) {
-  const { logado } = useSessao()
+  const { logado, papel } = useSessao()
+  const telaLarga = useTelaLarga()
   const { preferencias, alternar } = useAcessibilidade()
   const { pathname } = useLocation()
   const painelRef = useRef(null)
   const contatos = linksDeContato()
   // Na página inicial não faz sentido "Voltar ao início": a pessoa já está nele.
   const explorar = pathname === '/' ? EXPLORAR.filter((item) => item.para !== '/') : EXPLORAR
+  // No computador não existe a barra de baixo: quem entrou vê aqui os atalhos do perfil.
+  // No celular eles ficam fora, para o menu continuar cabendo numa tela só (a barra de baixo já leva lá).
+  const suaArea = logado && telaLarga ? atalhosDaConta(papel).flatMap((grupo) => grupo.itens) : []
 
   // Esc fecha, o Tab não escapa e a página de trás não rola (hook useGavetaAberta).
   useGavetaAberta(aberto, onFechar, painelRef)
@@ -234,6 +242,7 @@ export default function MenuLateral({ aberto, onFechar }) {
               <Link className="botao botao--secundario" to="/cadastro">Criar conta</Link>
             </div>
           )}
+          {suaArea.length ? <GrupoDeLinks titulo={`Sua área · ${nomeDoPerfil(papel)}`} itens={suaArea} /> : null}
           <GrupoDeLinks titulo="Explorar" itens={explorar} />
           <GrupoDeLinks titulo="Ajuda" itens={AJUDA} />
 

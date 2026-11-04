@@ -1,0 +1,191 @@
+/* Menu da conta: só no computador. No celular a barra de baixo faz esse papel. */
+.menu-conta {
+  position: relative;
+  display: none;
+  flex-shrink: 0;
+}
+
+@media (min-width: 900px) {
+  .menu-conta {
+    display: block;
+  }
+}
+
+/* Botão: inicial num círculo verde, primeiro nome e a setinha. */
+.menu-conta__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px 0 6px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font-family: var(--fonte-texto);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu-conta__botao:hover,
+.menu-conta__botao[aria-expanded='true'] {
+  border-color: var(--cor-acao-principal);
+}
+
+.menu-conta__botao:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.menu-conta__inicial {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  font-size: 0.9375rem;
+}
+
+.menu-conta__nome {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-conta__seta svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.menu-conta__botao[aria-expanded='true'] .menu-conta__seta svg {
+  transform: rotate(180deg);
+}
+
+/* Telas médias de computador: só a inicial, para sobrar espaço para a busca. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .menu-conta__nome {
+    display: none;
+  }
+}
+
+/* O submenu: cartão branco que desce do botão, alinhado pela direita. */
+.menu-conta__painel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 280px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  box-shadow: 0 18px 40px -16px rgb(15 77 58 / 35%);
+  animation: menu-conta-entrar 0.16s ease-out;
+}
+
+@keyframes menu-conta-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.menu-conta__perfil {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 4px;
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--cor-borda-padrao);
+}
+
+.menu-conta__perfil strong {
+  color: var(--cor-texto-principal);
+  font-size: 0.9375rem;
+}
+
+.menu-conta__perfil span {
+  color: var(--cor-acao-principal);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.menu-conta__grupo {
+  padding: 6px 0;
+}
+
+.menu-conta__grupo + .menu-conta__grupo {
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+.menu-conta__titulo {
+  margin: 4px 12px 4px;
+  color: var(--cor-texto-secundario);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.menu-conta__grupo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-conta__link {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--raio-medio);
+  color: var(--cor-texto-principal);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.menu-conta__link:hover,
+.menu-conta__link:focus-visible {
+  background: var(--cor-fundo-pagina);
+  color: var(--cor-acao-principal);
+  outline: none;
+}
+
+.menu-conta__sair {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  border: 0;
+  border-top: 1px solid var(--cor-borda-padrao);
+  border-radius: 0 0 var(--raio-medio) var(--raio-medio);
+  background: transparent;
+  color: var(--cor-status-recusado-texto);
+  font-family: var(--fonte-texto);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: left;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.menu-conta__sair:hover {
+  background: var(--cor-status-recusado-fundo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-conta__painel {
+    animation: none;
+  }
+
+  .menu-conta__seta svg {
+    transition: none;
+  }
+}

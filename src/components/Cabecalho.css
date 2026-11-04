@@ -356,9 +356,6 @@
     background: var(--cor-fundo-pagina);
   }
 
-  .cabecalho--sem-anunciar .cabecalho__anunciar {
-    display: none;
-  }
 }
 
 /* Página inicial (como no mockup): "+ Anunciar" verde, "Entrar" só texto,
@@ -379,8 +376,8 @@
     padding-right: 10px;
   }
 
-  /* No computador o selo "Perto de você" e a busca animada saem (os links e a busca em pílula ocupam o meio). */
-  .cabecalho .cabecalho__perto,
+  /* No computador a busca animada sai (a busca em pílula ocupa o meio).
+     O selo "Perto de você" fica, logo depois do logo (regras no fim deste arquivo). */
   .cabecalho .cabecalho__busca-inicio {
     display: none;
   }
@@ -434,7 +431,7 @@
   }
 }
 
-/* --- Selo "Perto de você · até 10 km" (página inicial, celular) ------------ */
+/* --- Selo "Perto de você · até 10 km" (todas as telas) --------------------- */
 .cabecalho__perto {
   display: inline-flex;
   grid-area: perto;
@@ -531,5 +528,43 @@
   .cabecalho__pino img,
   .cabecalho__pino::after {
     animation: none;
+  }
+}
+
+/* Selo no computador: dentro da pílula branca, sem sombra própria, com o fundo da página. */
+@media (min-width: 900px) {
+  .cabecalho__perto {
+    flex-shrink: 0;
+    margin-right: 4px;
+    background: var(--cor-fundo-pagina);
+    box-shadow: none;
+  }
+}
+
+/* Telas médias de computador: só o pin, para sobrar espaço para a busca e os links. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .cabecalho__perto {
+    padding: 4px 10px;
+  }
+
+  .cabecalho__perto-texto {
+    display: none;
+  }
+}
+
+/* Botão de ação da equipe ("Importar grupo"): verde da marca, não terracota. */
+.cabecalho--equipe .cabecalho__anunciar {
+  background: var(--cor-acao-principal);
+}
+
+.cabecalho--equipe .cabecalho__anunciar:hover {
+  background: var(--cor-acao-principal-pressionado);
+}
+
+/* Telas médias de computador, para quem entrou: os links do perfil saem do cabeçalho
+   (eles estão no menu da conta e no ☰) e a busca fica com espaço para digitar. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .cabecalho--app.cabecalho--logado .cabecalho__links {
+    display: none;
   }
 }
