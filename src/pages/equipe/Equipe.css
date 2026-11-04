@@ -1265,3 +1265,14 @@ a.painel-numero:focus-visible {
     transition: none;
   }
 }
+
+/* Título do anúncio que vira link (Selos e destaques): verde da marca, sem o azul padrão do navegador (04/nov). */
+.fila__titulo a {
+  color: var(--cor-acao-principal);
+  text-decoration: none;
+}
+
+.fila__titulo a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
