@@ -205,6 +205,7 @@
 - [x] Requisito "pesquisa e filtros por categoria, localização e palavra-chave": a folha de Filtros ganhou o campo Palavra-chave (a mesma busca do topo, no título e na descrição), junto de Categoria, Bairro e Ordenar
 - [x] Categorias da página inicial com círculo de "vidro" claro tingido da cor da categoria (ícone 3D bem visível)
 - [x] Cabeçalho do celular igual em todas as telas (logo, "Perto de você", ☰ e a busca animada), preso ao rolar; conferido nas 13 telas do visitante, todas com a barra de baixo (Início, Buscar, Anunciar, Salvos, Entrar) e o rodapé
+- [x] Auditoria de SEO e acessibilidade (04/nov): imagem de compartilhamento 1200×630 com endereço completo (`public/og/isac-conecta.jpg`), og:url, Twitter cards e canonical; `robots.txt` e `sitemap.xml`; conteúdo de texto dentro do `#root` para robôs; descrição com até 160 caracteres; letras de leitura com no mínimo 12 px (11 px só em etiquetas); um H1 só por página (`src/hooks/useTelaLarga.js` monta só o topo do celular ou só o do computador); títulos do rodapé como texto, não H2; preço do destaque escrito igual em todo lugar (R$ 15 por semana ou R$ 30 por mês)
 - [ ] Busca sem diferenciar acento ("fogao" achar "fogão"): precisa de uma migration com a extensão unaccent
 - [ ] Preencher os contatos oficiais do ISAC (WhatsApp, Instagram, e-mail) em `src/dados/contatosIsac.js`: enquanto estiverem vazios, os ícones não aparecem no menu
 

@@ -103,10 +103,13 @@ export default function Rodape() {
         </div>
 
         <nav className="rodape__colunas" aria-label="Links do rodapé">
-          {colunasDoRodape(logado).map((coluna) => (
+          {colunasDoRodape(logado).map((coluna, indice) => (
             <div key={coluna.titulo} className="rodape__coluna">
-              <h2>{coluna.titulo}</h2>
-              <ul>
+              {/* Título da coluna como texto (não h2): o rodapé não entra no índice de títulos da página. */}
+              <p className="rodape__titulo" id={`rodape-coluna-${indice}`}>
+                {coluna.titulo}
+              </p>
+              <ul aria-labelledby={`rodape-coluna-${indice}`}>
                 {coluna.links.map((link) => (
                   <li key={link.para}>
                     <Link to={link.para}>{link.rotulo}</Link>

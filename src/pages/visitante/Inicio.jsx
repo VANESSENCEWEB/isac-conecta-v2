@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import CascaPagina from '../../components/CascaPagina.jsx'
+import { useTelaLarga } from '../../hooks/useTelaLarga.js'
 import { categorias } from '../../dados/categorias.js'
 import { prefereMenosMovimento } from '../../utils/topoDoInicio.js'
 import BuscaDoTopo from './BuscaDoTopo.jsx'
@@ -23,7 +24,7 @@ const GARANTIAS = ['Grátis', 'Conferido pelo ISAC', 'Contato direto no WhatsApp
 const PARA_QUEM = [
   { titulo: 'Quem procura', texto: 'Acha o que precisa por categoria e por bairro, sem rolar mil mensagens e sem estar no grupo.' },
   { titulo: 'Quem anuncia', texto: 'Publica de graça. Cola o texto, confere e pronto: quem se interessar chama no WhatsApp.' },
-  { titulo: 'O comércio', texto: 'Ganha o selo Verificado e pode aparecer no topo da vitrine, a partir de R$ 30 por mês. O valor ajuda o Instituto.' },
+  { titulo: 'O comércio', texto: 'Ganha o selo Verificado e pode aparecer no topo da vitrine: R$ 15 por semana ou R$ 30 por mês. O valor ajuda o Instituto.' },
 ]
 
 // Página inicial de quem chega sem conta (/).
@@ -38,6 +39,7 @@ export default function Inicio() {
   const { hash } = useLocation()
   const [parado] = useState(prefereMenosMovimento) // "reduzir movimento" ligado no aparelho
   const [pausado, setPausado] = useState(false) // o botão "Pausar animação"
+  const telaLarga = useTelaLarga() // monta só um topo: celular ou computador (um H1 só na página)
 
   // O título da aba do navegador (ajuda também nos resultados do Google).
   useEffect(() => {
@@ -63,64 +65,67 @@ export default function Inicio() {
   return (
     <CascaPagina variante="inicio">
       <main className="inicio">
-        <InicioCelular />
+        {/* Celular e computador têm topos diferentes; só um é montado por vez. */}
+        {telaLarga ? (
+          <section className="inicio__hero" aria-labelledby="titulo-inicio">
+            <div className="inicio__hero-grade">
+              <div className="inicio__hero-texto">
+                <h1 id="titulo-inicio">
+                  <span className="inicio__marca-isac">ISAC</span> <span className="inicio__marca-conecta">Conecta</span>
+                </h1>
+                <p className="inicio__subtitulo">Os vizinhos do Cabo, num lugar só. Anúncio grátis e conferido pela equipe.</p>
 
-        <section className="inicio__hero" aria-labelledby="titulo-inicio">
-          <div className="inicio__hero-grade">
-            <div className="inicio__hero-texto">
-              <h1 id="titulo-inicio">
-                <span className="inicio__marca-isac">ISAC</span> <span className="inicio__marca-conecta">Conecta</span>
-              </h1>
-              <p className="inicio__subtitulo">Os vizinhos do Cabo, num lugar só. Anúncio grátis e conferido pela equipe.</p>
+                <BuscaDoTopo />
 
-              <BuscaDoTopo />
+                <ul className="inicio__garantias">
+                  {GARANTIAS.map((texto) => (
+                    <li key={texto}>
+                      <span aria-hidden="true">✓</span> {texto}
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-              <ul className="inicio__garantias">
-                {GARANTIAS.map((texto) => (
-                  <li key={texto}>
-                    <span aria-hidden="true">✓</span> {texto}
-                  </li>
-                ))}
-              </ul>
+              <div className="inicio__hero-palco">
+                <VitrineFlutuante pausado={pausado} />
+              </div>
             </div>
 
-            <div className="inicio__hero-palco">
-              <VitrineFlutuante pausado={pausado} />
-            </div>
-          </div>
+            <nav className="inicio__atalhos" aria-label="Categorias da vitrine">
+              {categorias.map((item) => (
+                <Link
+                  key={item.id}
+                  className={item.id === 'todos' ? 'inicio__atalho inicio__atalho--todos' : 'inicio__atalho'}
+                  to={item.id === 'todos' ? '/vitrine' : `/vitrine?categoria=${item.id}`}
+                >
+                  <span className={`inicio__atalho-icone inicio__atalho-icone--${item.circulo}`} aria-hidden="true">
+                    <img src={item.icone} alt="" width="22" height="22" />
+                  </span>
+                  {item.nome}
+                </Link>
+              ))}
+            </nav>
 
-          <nav className="inicio__atalhos" aria-label="Categorias da vitrine">
-            {categorias.map((item) => (
-              <Link
-                key={item.id}
-                className={item.id === 'todos' ? 'inicio__atalho inicio__atalho--todos' : 'inicio__atalho'}
-                to={item.id === 'todos' ? '/vitrine' : `/vitrine?categoria=${item.id}`}
-              >
-                <span className={`inicio__atalho-icone inicio__atalho-icone--${item.circulo}`} aria-hidden="true">
-                  <img src={item.icone} alt="" width="22" height="22" />
-                </span>
-                {item.nome}
+            <div className="inicio__hero-rodape">
+              <Link className="inicio__descer" to="/#como-funciona">
+                Como funciona <span aria-hidden="true">↓</span>
               </Link>
-            ))}
-          </nav>
-
-          <div className="inicio__hero-rodape">
-            <Link className="inicio__descer" to="/#como-funciona">
-              Como funciona <span aria-hidden="true">↓</span>
-            </Link>
-            {parado ? null : (
-              <button
-                type="button"
-                className="inicio__pausar"
-                onClick={() => setPausado((atual) => !atual)}
-                aria-pressed={pausado}
-              >
-                <span aria-hidden="true">{pausado ? '▶' : '❚❚'}</span>
-                {pausado ? 'Continuar animação' : 'Pausar animação'}
-              </button>
-            )}
-          </div>
-        </section>
+              {parado ? null : (
+                <button
+                  type="button"
+                  className="inicio__pausar"
+                  onClick={() => setPausado((atual) => !atual)}
+                  aria-pressed={pausado}
+                >
+                  <span aria-hidden="true">{pausado ? '▶' : '❚❚'}</span>
+                  {pausado ? 'Continuar animação' : 'Pausar animação'}
+                </button>
+              )}
+            </div>
+          </section>
+        ) : (
+          <InicioCelular />
+        )}
 
         <section id="como-funciona" className="inicio__bloco inicio__como" aria-labelledby="titulo-como-funciona">
           <div className="inicio__como-texto">

@@ -174,7 +174,7 @@
   border-radius: var(--raio-pilula);
   background: var(--cor-categoria-produtos);
   color: var(--cor-texto-inverso);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
