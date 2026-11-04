@@ -1,21 +1,73 @@
 /* =============================================================================
    CARROSSEL DE CATEGORIAS (página inicial, celular)
-   Fileira que rola de lado, com "encaixe" em cada item (scroll-snap).
-   A borda da direita some no creme da página: dá a dica de que tem mais.
+   Três colunas: seta ‹ | janela que rola | seta ›.
+   As setas encostam nas margens da página (mesmo alinhamento do logo, da busca
+   e dos botões) e ficam na altura do meio dos círculos, nunca por cima deles.
    ============================================================================= */
 
 .carrossel-cat {
-  position: relative;
-  margin: 0 calc(var(--lado, 16px) * -1);
+  --circulo: 54px; /* tamanho do círculo da categoria */
+  --seta: 32px; /* tamanho visível da seta (a área de toque é maior, veja ::before) */
+  display: grid;
+  grid-template-columns: var(--seta) minmax(0, 1fr) var(--seta);
+  align-items: start;
+  gap: 8px;
 }
 
-.carrossel-cat::after {
+.carrossel-cat__seta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--seta);
+  height: var(--seta);
+  /* centro da seta = centro do círculo (4 px de respiro em cima + metade do círculo) */
+  margin-top: calc(4px + var(--circulo) / 2 - var(--seta) / 2);
+  padding: 8px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-acao-principal);
+  box-shadow: 0 4px 10px -6px rgb(15 77 58 / 35%);
+  cursor: pointer;
+  transition: background-color var(--transicao-botao), color var(--transicao-botao);
+}
+
+/* Área de toque de 44 px, sem aumentar o desenho. */
+.carrossel-cat__seta::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.carrossel-cat__seta svg {
+  width: 100%;
+  height: 100%;
+}
+
+.carrossel-cat__seta:hover {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.carrossel-cat__seta:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+/* A janela corta a fileira; a borda da direita some no creme (dica de que tem mais). */
+.carrossel-cat__janela {
+  position: relative;
+  min-width: 0;
+}
+
+.carrossel-cat__janela::after {
   content: '';
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 32px;
+  width: 20px;
   background: linear-gradient(to right, transparent, var(--cor-fundo-pagina));
   pointer-events: none;
 }
@@ -24,11 +76,10 @@
   display: flex;
   gap: 16px;
   margin: 0;
-  padding: 4px var(--lado, 16px);
+  padding: 4px 0;
   overflow-x: auto;
   list-style: none;
   scroll-snap-type: x mandatory;
-  scroll-padding: 0 var(--lado, 16px);
   scrollbar-width: none;
 }
 
@@ -46,7 +97,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  width: 76px;
+  width: 72px;
   color: var(--cor-texto-principal);
   font-size: 0.8125rem;
   font-weight: 700;
@@ -59,8 +110,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: clamp(50px, 13vw, 60px);
-  aspect-ratio: 1;
+  width: var(--circulo);
+  height: var(--circulo);
   border-radius: var(--raio-pilula);
   box-shadow: 0 6px 14px -8px rgb(15 77 58 / 40%);
   transition: transform var(--transicao-botao);
@@ -90,7 +141,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carrossel-cat__circulo {
+  .carrossel-cat__circulo,
+  .carrossel-cat__seta {
     transition: none;
   }
 
