@@ -21,7 +21,8 @@ const ITENS_POR_PERFIL = {
     { id: 'inicio', rotulo: 'Início', para: '/', Icone: IconeCasa },
     { id: 'buscar', rotulo: 'Buscar', para: '/buscar', Icone: IconeBusca },
     { id: 'publicar', publicar: true, rotulo: 'Anunciar', para: '/publicar' },
-    { id: 'salvos', rotulo: 'Salvos', para: '/perfil?aba=salvos', precisaEntrar: true, Icone: IconeCoracao },
+    // Salvos: sem conta, abre o convite "Entre para ver seus salvos" (RotaProtegida), e não o Entrar direto.
+    { id: 'salvos', rotulo: 'Salvos', para: '/perfil?aba=salvos', Icone: IconeCoracao },
     { id: 'entrar', rotulo: 'Entrar', para: '/entrar', Icone: IconeConta },
   ],
   morador: [
@@ -96,7 +97,7 @@ export function itemAtivoDaRota(caminho, papel = 'visitante') {
   if (caminho === '/vitrine' || caminho.startsWith('/anuncio/')) return 'vitrine'
   if (caminho.startsWith('/meus-anuncios')) return 'anuncios'
   if (caminho.startsWith('/negocio')) return 'negocio'
-  if (caminho === '/perfil') return 'perfil'
+  if (caminho === '/perfil') return papel === 'visitante' ? 'salvos' : 'perfil'
   if (caminho === '/equipe/fila' || caminho.startsWith('/equipe/anuncio/')) return 'fila'
   if (caminho.startsWith('/equipe/denuncias')) return 'denuncias'
   if (caminho.startsWith('/equipe/selos')) return 'selos'

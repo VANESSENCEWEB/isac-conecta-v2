@@ -48,8 +48,16 @@ function IconeCheck() {
 
 // Os quatro passos, na ordem em que acontecem.
 const PASSOS = [
-  { titulo: 'Cole a mensagem', texto: 'A mesma que você já mandou no grupo. Ou importe a conversa inteira.', Icone: IconeMensagem },
-  { titulo: 'A IA organiza', texto: 'Título, preço, categoria e bairro, num card arrumado. E avisa quando algo parece golpe.', Icone: IconeBrilho },
+  {
+    titulo: 'Cole, importe ou escreva',
+    texto: 'Cole a mensagem do grupo, importe a conversa inteira ou escreva do seu jeito, sem se preocupar com o texto.',
+    Icone: IconeMensagem,
+  },
+  {
+    titulo: 'A IA monta o anúncio',
+    texto: 'Escreve o melhor texto e organiza título, preço, categoria e bairro num card arrumado. E avisa quando algo parece golpe.',
+    Icone: IconeBrilho,
+  },
   { titulo: 'O ISAC confere', texto: 'A equipe aprova e o anúncio entra na vitrine do bairro.', Icone: IconeEscudo },
   { titulo: 'Os vizinhos te chamam', texto: 'Quem se interessar fala com você direto no WhatsApp.', Icone: IconeConversa },
 ]

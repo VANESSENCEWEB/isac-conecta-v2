@@ -16,11 +16,11 @@ const EXPLORAR = [
   { rotulo: 'Como anunciar', para: '/publicar', Icone: IconeMegafone },
 ]
 
+// "Termos e privacidade" abre a página de regras, que já tem as abas
+// Termos de uso, Política de privacidade e Termo de Destaque (menos linhas no menu).
 const AJUDA = [
   { rotulo: 'Perguntas frequentes', para: '/#perguntas', Icone: IconeAjuda },
-  { rotulo: 'Termos de uso', para: '/termos', Icone: IconeDocumento },
-  { rotulo: 'Política de privacidade', para: '/privacidade', Icone: IconeEscudo },
-  { rotulo: 'Termo de Destaque', para: '/termo-destaque', Icone: IconeDocumento },
+  { rotulo: 'Termos e privacidade', para: '/termos', Icone: IconeDocumento },
 ]
 
 // As três opções de acessibilidade, na ordem do Figma.
@@ -160,9 +160,10 @@ function GrupoDeLinks({ titulo, itens }) {
 }
 
 // Menu lateral (gaveta que abre pelo botão ☰ do cabeçalho), igual ao Figma "Menu · Visitante · v2".
-//   • topo verde com o nome ISAC Conecta e o botão fechar;
-//   • primeiro as páginas: Explorar, Ajuda e Acessibilidade;
-//   • embaixo, Entrar e Criar conta (ou "Meu perfil", para quem já entrou);
+// Pensado para caber inteiro numa tela de celular, sem rolar (ajuste de 04/nov):
+//   • topo verde, mais baixo, com o nome ISAC Conecta e o botão fechar;
+//   • logo abaixo, Entrar e Criar conta (ou "Meu perfil"): é o que mais importa;
+//   • depois as páginas (Explorar e Ajuda) e, por último, Acessibilidade em três blocos lado a lado;
 //   • redes do ISAC (só as preenchidas em src/dados/contatosIsac.js) e "Sou da equipe ISAC".
 // Fecha com o X, com Esc, tocando fora ou ao escolher um link.
 // Enquanto está aberto, a página de trás não rola e o Tab não sai do menu.
@@ -214,10 +215,25 @@ export default function MenuLateral({ aberto, onFechar }) {
               <IconeFechar />
             </button>
           </div>
-          <p>Os vizinhos do Cabo, num lugar só.</p>
         </header>
 
         <div className="menu-lateral__corpo">
+          {/* Entrar e Criar conta primeiro: é a ação que a pessoa mais procura no menu. */}
+          {logado ? (
+            <div className="menu-lateral__acesso">
+              <Link className="botao botao--destaque" to="/perfil">
+                <span className="menu-lateral__icone-botao" aria-hidden="true">
+                  <IconePessoa />
+                </span>
+                Meu perfil
+              </Link>
+            </div>
+          ) : (
+            <div className="menu-lateral__acesso">
+              <Link className="botao botao--destaque" to="/entrar">Entrar</Link>
+              <Link className="botao botao--secundario" to="/cadastro">Criar conta</Link>
+            </div>
+          )}
           <GrupoDeLinks titulo="Explorar" itens={explorar} />
           <GrupoDeLinks titulo="Ajuda" itens={AJUDA} />
 
@@ -241,21 +257,6 @@ export default function MenuLateral({ aberto, onFechar }) {
             </div>
           </section>
 
-          {logado ? (
-            <div className="menu-lateral__acesso">
-              <Link className="botao botao--destaque" to="/perfil">
-                <span className="menu-lateral__icone-botao" aria-hidden="true">
-                  <IconePessoa />
-                </span>
-                Meu perfil
-              </Link>
-            </div>
-          ) : (
-            <div className="menu-lateral__acesso">
-              <Link className="botao botao--destaque" to="/entrar">Entrar</Link>
-              <Link className="botao botao--secundario" to="/cadastro">Criar conta</Link>
-            </div>
-          )}
         </div>
 
         <footer className="menu-lateral__rodape">

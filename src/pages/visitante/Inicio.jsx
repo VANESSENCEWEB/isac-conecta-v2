@@ -130,7 +130,7 @@ export default function Inicio() {
         <section id="como-funciona" className="inicio__bloco inicio__como" aria-labelledby="titulo-como-funciona">
           <div className="inicio__como-texto">
             <h2 id="titulo-como-funciona">Como funciona</h2>
-            <p className="inicio__como-sub">A mensagem que você já manda no grupo vira um anúncio arrumado.</p>
+            <p className="inicio__como-sub">Mande do seu jeito: a mensagem do grupo ou um texto na hora vira um anúncio arrumado.</p>
             <PassosComoFunciona />
           </div>
           <div className="inicio__como-palco">
@@ -158,7 +158,7 @@ export default function Inicio() {
         <section className="inicio__final" aria-labelledby="titulo-final">
           <div className="inicio__final-texto">
             <h2 id="titulo-final">Seu anúncio pronto em menos de um minuto.</h2>
-            <p>Cole a mensagem que você já manda no grupo. A IA arruma, o ISAC confere e os vizinhos te encontram.</p>
+            <p>Cole a mensagem do grupo ou escreva do seu jeito. A IA monta o anúncio, o ISAC confere e os vizinhos te encontram.</p>
             <ul className="inicio__motivos">
               {MOTIVOS.map((motivo) => (
                 <li key={motivo}>
