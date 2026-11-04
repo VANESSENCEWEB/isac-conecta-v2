@@ -9,12 +9,42 @@ html.a11y-texto-maior body {
   zoom: 1.125;
 }
 
-/* Alto contraste: o texto cinza vira quase preto, as bordas escurecem
-   e todo link ganha sublinhado (não depende só da cor). */
+/* Alto contraste (reforçado em 04/nov): antes só escurecia um pouco o cinza,
+   e na prática a pessoa só via os sublinhados. Agora o site inteiro muda:
+   • fundo branco puro (sem o creme) e cartões brancos com borda escura;
+   • texto preto e texto secundário quase preto;
+   • verde, laranja e vermelho mais escuros (contraste acima de 7:1, nível AAA);
+   • bordas grossas nos cartões, campos e botões de contorno;
+   • links sublinhados (não depende só da cor). */
 html.a11y-alto-contraste {
-  --cor-texto-secundario: #26322c;
-  --cor-borda-padrao: #6f7a74;
-  --cor-borda-busca: #8a5a00;
+  --cor-fundo-pagina: #ffffff;
+  --cor-fundo-superficie: #ffffff;
+  --cor-texto-principal: #000000;
+  --cor-texto-secundario: #1f2a24;
+  --cor-texto-link: #8f1d0b;
+  --cor-borda-padrao: #2b3530;
+  --cor-borda-busca: #2b3530;
+  --cor-acao-principal: #08321f;
+  --cor-acao-principal-pressionado: #041c11;
+  --cor-acao-publicar: #8f2400;
+  --cor-acao-publicar-pressionado: #6b1a00;
+  --cor-botao-verde: #08321f;
+  --cor-botao-laranja: #8f2400;
+  --cor-botao-verde-hover: #041c11;
+  --cor-botao-verde-active: #041c11;
+  --cor-botao-laranja-hover: #6b1a00;
+  --cor-botao-laranja-active: #6b1a00;
+}
+
+/* Tudo que tem borda fina passa a ter borda de 2 px, e o foco do teclado fica bem grosso. */
+html.a11y-alto-contraste :is(input, textarea, select, .campo input, .campo textarea) {
+  border-width: 2px;
+  border-color: var(--cor-borda-padrao);
+}
+
+html.a11y-alto-contraste :is(a, button, input, textarea, select):focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 3px;
 }
 
 html.a11y-alto-contraste a:not(.botao, .nav-inferior__item, .nav-inferior__publicar) {

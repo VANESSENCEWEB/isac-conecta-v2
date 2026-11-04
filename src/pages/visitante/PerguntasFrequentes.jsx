@@ -15,7 +15,7 @@ const PERGUNTAS = [
   },
   {
     pergunta: 'Como a IA ajuda?',
-    resposta: 'Você cola a mensagem que já mandou no grupo e a IA separa título, preço, categoria e bairro num card arrumado. Ela também avisa quando algo parece golpe. Você confere tudo antes de enviar.',
+    resposta: 'Você cola a mensagem que já mandou no grupo ou escreve do seu jeito, e a IA monta o anúncio: escreve um texto melhor e separa título, preço, categoria e bairro num card arrumado. Ela também avisa quando algo parece golpe. Você confere tudo antes de enviar.',
   },
   {
     pergunta: 'Quem confere os anúncios?',

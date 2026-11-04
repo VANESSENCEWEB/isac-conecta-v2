@@ -60,7 +60,7 @@ export default function EntradaPublicar({
 
       <header className="publicar__intro">
         <h1>Como você quer publicar?</h1>
-        <p>A IA lê o texto do jeito que está no grupo e monta o anúncio para você conferir.</p>
+        <p>Cole a mensagem do grupo, importe a conversa ou escreva do seu jeito. A IA monta o anúncio com um texto caprichado para você conferir.</p>
       </header>
 
       <div className="publicar__entrada-grade">
@@ -71,11 +71,11 @@ export default function EntradaPublicar({
         <div className="publicar__entrada-principal">
           {perguntarAutor ? null : (
             <div className="campo">
-              <label htmlFor="texto-anuncio">{autorEscolhido ? 'Suas mensagens' : 'Cole a mensagem ou a conversa'}</label>
+              <label htmlFor="texto-anuncio">{autorEscolhido ? 'Suas mensagens' : 'Cole ou escreva a mensagem'}</label>
               <textarea
                 id="texto-anuncio"
                 value={texto}
-                placeholder="Cole aqui, do jeito que está no WhatsApp: o que é, o preço, o bairro e o contato."
+                placeholder="Cole aqui ou escreva do seu jeito: o que é, o preço, o bairro e o contato."
                 onChange={(evento) => onTexto(evento.target.value)}
               />
               <p className="campo__ajuda">

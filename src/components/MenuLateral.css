@@ -39,7 +39,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: max(20px, env(safe-area-inset-top)) 16px 20px 20px;
+  /* Topo mais baixo (04/nov): sobra espaço para Entrar e Criar conta aparecerem logo. */
+  padding: max(14px, env(safe-area-inset-top)) 12px 14px 20px;
   background: linear-gradient(135deg, var(--cor-acao-principal), var(--cor-acao-principal-pressionado));
   color: var(--cor-texto-inverso);
 }
@@ -62,13 +63,6 @@
 /* "Conecta" no amarelo do selo de destaque, como no Figma. */
 .menu-lateral__marca h2 span {
   color: var(--cor-destaque-selo);
-}
-
-.menu-lateral__topo p {
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  opacity: 0.88;
 }
 
 .menu-lateral__fechar {
@@ -100,16 +94,14 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
+  gap: 12px;
+  padding: 14px 16px 12px;
 }
 
-/* Entrar e Criar conta ficam no fim do corpo, logo acima do rodapé (as páginas vêm antes). */
+/* Entrar e Criar conta ficam no começo do corpo, logo abaixo do topo verde. */
 .menu-lateral__acesso {
   display: flex;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 8px;
 }
 
 .menu-lateral__acesso .botao {
@@ -157,7 +149,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 10px 0 14px;
   color: var(--cor-texto-principal);
   font-size: 0.9375rem;
@@ -202,26 +194,31 @@
   transform: translateX(2px);
 }
 
-/* Acessibilidade: pílulas que ligam e desligam (aria-pressed). Ligada = verde cheio. */
+/* Acessibilidade: três blocos lado a lado (ícone em cima, nome embaixo), numa linha só.
+   Ligam e desligam (aria-pressed). Ligado = verde cheio. */
 .menu-lateral__opcoes {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 
 .menu-lateral__opcao {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 14px 0 10px;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 8px 4px;
   border: 1px solid var(--cor-borda-padrao);
-  border-radius: var(--raio-pilula);
+  border-radius: 14px;
   background: var(--cor-fundo-superficie);
   color: var(--cor-texto-principal);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -244,8 +241,8 @@
 .menu-lateral__rodape {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 16px max(24px, env(safe-area-inset-bottom));
+  gap: 4px;
+  padding: 10px 16px max(14px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--cor-borda-padrao);
 }
 

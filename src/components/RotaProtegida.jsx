@@ -1,4 +1,4 @@
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useSessao } from '../hooks/useSessao.js'
 import { destinoSeguro } from '../utils/destinoSeguro.js'
 import CascaPagina from './CascaPagina.jsx'
@@ -11,13 +11,16 @@ import '../pages/TelaEtapa.css'
 // Devolve a tela, o convite para entrar, ou o aviso de outro perfil.
 export default function RotaProtegida({ papeis, children }) {
   const { logado, papel, carregando } = useSessao()
+  const { pathname, search } = useLocation()
 
   if (carregando) {
     return <AguardandoConta />
   }
 
   if (!logado) {
-    return <EntreParaPublicar />
+    // Quem veio pela aba "Salvos" vê o convite de salvos; o resto, o de publicar.
+    const motivo = pathname === '/perfil' && new URLSearchParams(search).get('aba') === 'salvos' ? 'salvos' : 'publicar'
+    return <EntreParaPublicar motivo={motivo} />
   }
 
   if (papeis && !papeis.includes(papel)) {

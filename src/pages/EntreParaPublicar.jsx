@@ -1,7 +1,8 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Botao from '../components/Botao.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
 import { IconeCoracao, IconeMais } from '../components/Icones.jsx'
+import { linkComVolta } from '../utils/destinoSeguro.js'
 import './EntreParaPublicar.css'
 
 // Prancheta do benefício "acompanhar", no mesmo traço dos outros ícones.
@@ -17,17 +18,41 @@ function IconePrancheta() {
   )
 }
 
-const BENEFICIOS = [
-  { texto: 'Publique produtos e serviços', classe: 'coral', Icone: IconeMais },
-  { texto: 'Acompanhe seus anúncios', classe: 'teal', Icone: IconePrancheta },
-  { texto: 'Salve o que gostar no bairro', classe: 'roxo', Icone: IconeCoracao },
-]
+const BENEFICIO_PUBLICAR = { texto: 'Publique produtos e serviços', classe: 'coral', Icone: IconeMais }
+const BENEFICIO_ACOMPANHAR = { texto: 'Acompanhe seus anúncios', classe: 'teal', Icone: IconePrancheta }
+const BENEFICIO_SALVAR = { texto: 'Salve o que gostar no bairro', classe: 'roxo', Icone: IconeCoracao }
 
-// Convite para quem tenta publicar, favoritar ou abrir uma área sem estar logado.
-// Não recebe propriedades.
+// Os textos de cada motivo. A tela é a mesma; muda só o convite.
+//   • "publicar": quem tocou em Anunciar (ou abriu outra área de quem anuncia);
+//   • "salvos": quem tocou em Salvos, na barra de baixo, sem ter entrado.
+// O benefício que combina com o motivo vem primeiro na lista.
+const TEXTOS = {
+  publicar: {
+    chamada: 'Anuncie para a vizinhança inteira',
+    tituloInicio: 'Entre para',
+    tituloDestaque: 'publicar',
+    texto: 'Com sua conta você anuncia de graça e acompanha tudo num lugar só.',
+    beneficios: [BENEFICIO_PUBLICAR, BENEFICIO_ACOMPANHAR, BENEFICIO_SALVAR],
+  },
+  salvos: {
+    chamada: 'Guarde o que gostou no bairro',
+    tituloInicio: 'Entre para ver seus',
+    tituloDestaque: 'salvos',
+    texto: 'Com sua conta você salva anúncios do bairro e encontra tudo de novo quando quiser.',
+    beneficios: [BENEFICIO_SALVAR, BENEFICIO_PUBLICAR, BENEFICIO_ACOMPANHAR],
+  },
+}
+
+// Convite para quem tenta publicar, ver os salvos ou abrir uma área sem estar logado.
+// Recebe motivo: "publicar" (padrão) ou "salvos".
 // Devolve a ilustração, os benefícios e os três caminhos.
-export default function EntreParaPublicar() {
+// Entrar e Criar conta guardam a página atual: depois do login, a pessoa volta para ela.
+export default function EntreParaPublicar({ motivo = 'publicar' }) {
   const navigate = useNavigate()
+  const { pathname, search } = useLocation()
+  const textos = TEXTOS[motivo] || TEXTOS.publicar
+  // Página atual (ex.: "/perfil?aba=salvos"), para voltar a ela depois de entrar.
+  const paginaAtual = `${pathname}${search}`
 
   return (
     <CascaPagina>
@@ -36,7 +61,7 @@ export default function EntreParaPublicar() {
           <span className="entrar-publicar__circulo entrar-publicar__circulo--coral" aria-hidden="true" />
           <span className="entrar-publicar__circulo entrar-publicar__circulo--amarelo" aria-hidden="true" />
           <p className="entrar-publicar__selo">Grátis para o bairro</p>
-          <p className="entrar-publicar__chamada">Anuncie para a vizinhança inteira</p>
+          <p className="entrar-publicar__chamada">{textos.chamada}</p>
           <span className="entrar-publicar__atalho" aria-hidden="true">
             <svg viewBox="0 0 24 24">
               <path
@@ -52,14 +77,14 @@ export default function EntreParaPublicar() {
         </section>
 
         <h1>
-          Entre para <span>publicar</span>
+          {textos.tituloInicio} <span>{textos.tituloDestaque}</span>
         </h1>
         <p className="entrar-publicar__texto">
-          Com sua conta você anuncia de graça e acompanha tudo num lugar só.
+          {textos.texto}
         </p>
 
         <ul className="entrar-publicar__beneficios">
-          {BENEFICIOS.map((item) => {
+          {textos.beneficios.map((item) => {
             const Icone = item.Icone
 
             return (
@@ -74,10 +99,10 @@ export default function EntreParaPublicar() {
         </ul>
 
         <div className="entrar-publicar__acoes">
-          <Botao tipo="primario" icone className="botao--largo" onClick={() => navigate('/entrar')}>
+          <Botao tipo="primario" icone className="botao--largo" onClick={() => navigate(linkComVolta('/entrar', paginaAtual))}>
             Entrar
           </Botao>
-          <Botao tipo="secundario" className="botao--largo" onClick={() => navigate('/cadastro')}>
+          <Botao tipo="secundario" className="botao--largo" onClick={() => navigate(linkComVolta('/cadastro', paginaAtual))}>
             Criar conta grátis
           </Botao>
           <Botao tipo="link" icone onClick={() => navigate('/vitrine')}>

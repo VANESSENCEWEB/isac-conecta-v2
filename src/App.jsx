@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ProvedorFavoritos } from './contexto/Favoritos.jsx'
 import { ProvedorSessao } from './contexto/Sessao.jsx'
+import RolarParaOTopo from './components/RolarParaOTopo.jsx'
 import RotaProtegida, { RotaSoVisitante } from './components/RotaProtegida.jsx'
 import Componentes from './pages/Componentes.jsx'
 import Cadastro from './pages/Cadastro.jsx'
@@ -40,6 +41,8 @@ const QUEM_ANUNCIA = ['morador', 'comercio']
 export default function App() {
   return (
     <BrowserRouter>
+      {/* Toda página nova abre no topo (menos âncoras e o botão Voltar). */}
+      <RolarParaOTopo />
       <ProvedorSessao>
         <ProvedorFavoritos>
           <Routes>
