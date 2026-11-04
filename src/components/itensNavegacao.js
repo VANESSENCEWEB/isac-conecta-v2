@@ -10,6 +10,10 @@ import {
   IconePessoa,
 } from './Icones.jsx'
 
+// Endereço dos salvos. Visitante que abre este endereço (pela aba Salvos ou tocando no coração)
+// vê o convite "Entre para ver seus salvos"; quem já entrou vê a aba Salvos do perfil.
+export const LINK_DOS_SALVOS = '/perfil?aba=salvos'
+
 // Uma lista só para a barra do celular e para os links do desktop.
 // Todos os perfis têm 5 itens, com o botão do meio (terracota) sempre no centro.
 // O comércio troca "Anúncios" por "Negócio", como no Figma.
@@ -22,7 +26,7 @@ const ITENS_POR_PERFIL = {
     { id: 'buscar', rotulo: 'Buscar', para: '/buscar', Icone: IconeBusca },
     { id: 'publicar', publicar: true, rotulo: 'Anunciar', para: '/publicar' },
     // Salvos: sem conta, abre o convite "Entre para ver seus salvos" (RotaProtegida), e não o Entrar direto.
-    { id: 'salvos', rotulo: 'Salvos', para: '/perfil?aba=salvos', Icone: IconeCoracao },
+    { id: 'salvos', rotulo: 'Salvos', para: LINK_DOS_SALVOS, Icone: IconeCoracao },
     { id: 'entrar', rotulo: 'Entrar', para: '/entrar', Icone: IconeConta },
   ],
   morador: [

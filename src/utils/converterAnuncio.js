@@ -11,7 +11,7 @@
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
 const TEXTO_DO_GRUPO =
-  'Importado da conversa do grupo. A equipe do ISAC revisou o anúncio, mas o anunciante não é verificado.'
+  'Veio do grupo do bairro e só foi publicado depois que a própria pessoa autorizou, pelo convite do ISAC. A equipe revisou o anúncio, mas quem anuncia ainda não é verificado.'
 
 // Quantas horas se passaram desde a data do banco.
 // Recebe a data em texto (ISO) e "agora" (dá para mudar nos testes).

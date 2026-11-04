@@ -45,8 +45,9 @@
   letter-spacing: -0.9px;
 }
 
+/* "perto de você" na terracota do link, a mesma cor do "Aqui, ele fica." da página inicial. */
 .vitrine__titulo span {
-  color: var(--cor-acao-principal);
+  color: var(--cor-texto-link);
 }
 
 .vitrine__resumo,
@@ -169,18 +170,69 @@
   min-width: 0;
 }
 
+/* "Em destaque" com mais destaque (04/nov):
+   • a estrela fica dentro de uma medalha dourada de 36 px, com brilho que passa de vez em quando;
+   • o título ganha um marca-texto amarelo embaixo. */
+.vitrine__cabeca h2.vitrine__titulo-destaque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .vitrine__estrela {
+  position: relative;
   display: inline-flex;
-  width: 18px;
-  height: 18px;
-  margin-right: 6px;
-  color: var(--cor-destaque-selo);
-  vertical-align: -2px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: var(--raio-pilula);
+  background: radial-gradient(circle at 30% 25%, #fff3c4 0%, var(--cor-destaque-selo) 55%, #e0a800 100%);
+  color: var(--cor-texto-principal);
+  box-shadow:
+    0 0 0 3px color-mix(in oklch, var(--cor-destaque-selo) 35%, transparent),
+    0 6px 14px -6px rgb(160 110 0 / 70%);
+  animation: vitrine-estrela-pulsar 2.8s ease-in-out infinite;
 }
 
 .vitrine__estrela svg {
-  width: 18px;
-  height: 18px;
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+
+/* O brilho: uma faixa clara que atravessa a medalha. */
+.vitrine__estrela::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 75%) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: vitrine-estrela-brilho 2.8s ease-in-out infinite;
+}
+
+.vitrine__marca-texto {
+  background: linear-gradient(transparent 62%, color-mix(in oklch, var(--cor-destaque-selo) 70%, transparent) 62%);
+  padding: 0 2px;
+}
+
+@keyframes vitrine-estrela-pulsar {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes vitrine-estrela-brilho {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitrine__estrela,
+  .vitrine__estrela::after {
+    animation: none;
+  }
 }
 
 .vitrine__cabeca h2,

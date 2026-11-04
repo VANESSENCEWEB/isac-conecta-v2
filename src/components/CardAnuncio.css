@@ -49,12 +49,12 @@
   place-items: center;
 }
 
-.card-anuncio__foto--produtos { background: var(--cor-categoria-produtos-clara); }
-.card-anuncio__foto--servicos { background: var(--cor-categoria-servicos-clara); }
-.card-anuncio__foto--imoveis { background: var(--cor-categoria-imoveis-clara); }
-.card-anuncio__foto--vagas { background: var(--cor-categoria-vagas-clara); }
-.card-anuncio__foto--eventos { background: var(--cor-categoria-eventos-clara); }
-.card-anuncio__foto--comunitario { background: var(--cor-categoria-comunitario-clara); }
+.card-anuncio__foto--produtos { --cat: var(--cor-categoria-produtos-clara); }
+.card-anuncio__foto--servicos { --cat: var(--cor-categoria-servicos-clara); }
+.card-anuncio__foto--imoveis { --cat: var(--cor-categoria-imoveis-clara); }
+.card-anuncio__foto--vagas { --cat: var(--cor-categoria-vagas-clara); }
+.card-anuncio__foto--eventos { --cat: var(--cor-categoria-eventos-clara); }
+.card-anuncio__foto--comunitario { --cat: var(--cor-categoria-comunitario-clara); }
 
 .card-anuncio__info {
   display: flex;
@@ -93,14 +93,29 @@
 .card-anuncio__selo--eventos { background: var(--cor-categoria-eventos); }
 .card-anuncio__selo--comunitario { background: var(--cor-categoria-comunitario); }
 
+/* Selo "Verificado" (04/nov): agora parece um selo de verdade.
+   Pílula verde cheia, texto branco e a roseta dourada com o ✓ verde. */
 .card-anuncio__verificado {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  color: var(--cor-verificado);
-  font-size: 12px;
-  font-weight: 700;
+  gap: 4px;
+  padding: 2px 8px 2px 4px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-verificado);
+  color: var(--cor-texto-inverso);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   line-height: 18px;
+  box-shadow: 0 2px 6px -2px color-mix(in oklch, var(--cor-verificado) 60%, transparent);
+}
+
+.card-anuncio__verificado .icone-verificado {
+  color: var(--cor-destaque-selo);
+}
+
+.card-anuncio__verificado .icone-verificado__check {
+  stroke: var(--cor-verificado);
 }
 
 .card-anuncio__verificado svg,

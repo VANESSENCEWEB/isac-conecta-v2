@@ -148,12 +148,12 @@
   object-fit: contain;
 }
 
-.flutuante__foto--produtos { background: var(--cor-categoria-produtos-clara); }
-.flutuante__foto--servicos { background: var(--cor-categoria-servicos-clara); }
-.flutuante__foto--imoveis { background: var(--cor-categoria-imoveis-clara); }
-.flutuante__foto--vagas { background: var(--cor-categoria-vagas-clara); }
-.flutuante__foto--eventos { background: var(--cor-categoria-eventos-clara); }
-.flutuante__foto--comunitario { background: var(--cor-categoria-comunitario-clara); }
+.flutuante__foto--produtos { --cat: var(--cor-categoria-produtos-clara); }
+.flutuante__foto--servicos { --cat: var(--cor-categoria-servicos-clara); }
+.flutuante__foto--imoveis { --cat: var(--cor-categoria-imoveis-clara); }
+.flutuante__foto--vagas { --cat: var(--cor-categoria-vagas-clara); }
+.flutuante__foto--eventos { --cat: var(--cor-categoria-eventos-clara); }
+.flutuante__foto--comunitario { --cat: var(--cor-categoria-comunitario-clara); }
 
 /* O coração, por cima da foto. Salvar funciona até para quem não entrou (fica no aparelho). */
 .flutuante__coracao {
