@@ -201,6 +201,7 @@
 - [x] Rodapé verde em todas as páginas, por seção (Explorar, Ajuda, Legal), com o aviso de responsabilidade (`src/components/Rodape.jsx`)
 - [x] Como funciona em 4 passos ligados por uma linha, acendendo conforme a página rola (`PassosComoFunciona.jsx`), Perguntas frequentes em acordeão (`PerguntasFrequentes.jsx`) e chamada final com os motivos; sem botões repetidos
 - [x] Sem a faixa de "perfil de teste": o papel vem só da conta de verdade
+- [x] Grupo ao vivo com tamanho fixo (4 mensagens, cada uma numa vaga de altura fixa; a conversa vira o aviso "Só conversa"), sem a página "pular"; primeira tela do celular ocupando a altura visível, sem a próxima seção aparecer cortada
 - [ ] Preencher os contatos oficiais do ISAC (WhatsApp, Instagram, e-mail) em `src/dados/contatosIsac.js`: enquanto estiverem vazios, os ícones não aparecem no menu
 
 ## Etapa 12 · Entrega
