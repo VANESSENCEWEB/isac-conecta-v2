@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import usePrefereMenosMovimento from '../../components/motion/usePrefereMenosMovimento.js'
 import './GrupoAoVivo.css'
 
 // =============================================================================
@@ -6,12 +7,17 @@ import './GrupoAoVivo.css'
 // Mostra, em 10 segundos, o que o ISAC Conecta faz:
 //   1. as mensagens chegam no grupo do bairro, uma a uma;
 //   2. a IA passa lendo;
-//   3. as conversas apagam e cada mensagem de venda vira um anúncio, no mesmo lugar.
+//   3. a mensagem sai e, no mesmo lugar, entra o anúncio arrumado
+//      (no lugar da conversa entra o aviso "Só conversa · fica fora da vitrine").
 // Depois recomeça. Tudo é fictício (nomes, bairros e telefones de exemplo).
-// Acessibilidade: tem botão de pausar, e quem pediu "reduzir movimento" vê o resultado parado.
+//
+// TAMANHO FIXO: cada mensagem ocupa sempre o mesmo espaço (balão e anúncio ficam
+// um em cima do outro, na mesma "vaga"). Nada cresce nem encolhe durante a animação,
+// então a página não "pula".
+// Acessibilidade: botão de pausar, e quem pediu menos movimento vê o resultado parado.
 // =============================================================================
 
-// As mensagens do grupo. "anuncio" é o que a IA monta; sem "anuncio" é conversa (some).
+// As 4 mensagens do grupo. "anuncio" é o que a IA monta; sem "anuncio" é só conversa.
 const MENSAGENS = [
   { id: 'bomdia', autor: 'Cida', texto: 'Bom dia, vizinhança! ☀️' },
   {
@@ -20,7 +26,6 @@ const MENSAGENS = [
     texto: 'vendo fogão 4 bocas seminovo 250 reais, retirar na vila social',
     anuncio: { categoria: 'produtos', selo: 'Produto', titulo: 'Fogão 4 bocas seminovo', preco: 'R$ 250', bairro: 'Vila Social' },
   },
-  { id: 'gato', autor: 'Bia', texto: 'alguém viu um gato cinza perto da praça?' },
   {
     id: 'iphone',
     autor: '+55 81 9••••-••••',
@@ -31,50 +36,45 @@ const MENSAGENS = [
     id: 'vaga',
     autor: 'Seu Zé',
     texto: 'precisa-se de ajudante de cozinha, seg a sex, no centro',
-    anuncio: { categoria: 'vagas', selo: 'Vaga', titulo: 'Ajudante de cozinha', preco: 'Salário a combinar', bairro: 'Centro' },
+    anuncio: { categoria: 'vagas', selo: 'Vaga', titulo: 'Ajudante de cozinha', preco: 'Seg a sex', bairro: 'Centro' },
   },
 ]
 
-// Quanto dura cada fase, em milissegundos.
-const DURACAO = { chegando: 2900, lendo: 1500, organizado: 4800, saindo: 700 }
+// Quanto dura cada fase, em milissegundos, e qual vem depois.
+const DURACAO = { chegando: 2600, lendo: 1500, organizado: 4800, saindo: 600 }
 const PROXIMA = { chegando: 'lendo', lendo: 'organizado', organizado: 'saindo', saindo: 'chegando' }
 
-// Diz se a pessoa pediu menos movimento (configuração de acessibilidade do aparelho).
-// Não recebe argumentos.
-// Devolve true ou false.
-function prefereMenosMovimento() {
-  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+// Os números do resumo, contados a partir da lista (se a lista mudar, o texto acompanha).
+const TOTAL_ANUNCIOS = MENSAGENS.filter((mensagem) => mensagem.anuncio && mensagem.anuncio.categoria !== 'alerta').length
+const TOTAL_ALERTAS = MENSAGENS.filter((mensagem) => mensagem.anuncio?.categoria === 'alerta').length
+
+// O texto do estado, ao lado do nome do grupo.
+// Recebe a fase.
+// Devolve o texto.
+function textoDoEstado(fase) {
+  if (fase === 'lendo') return 'IA lendo as mensagens…'
+  if (fase === 'organizado') return 'Organizado pelo ISAC Conecta'
+  return `${MENSAGENS.length} mensagens novas`
 }
 
-// Uma mensagem do grupo, que pode virar anúncio.
-// Recebe a mensagem, a posição (para a ordem de chegada) e a fase atual.
-// Devolve o item da lista.
-function Mensagem({ mensagem, posicao, fase }) {
-  const virou = fase === 'organizado' && mensagem.anuncio
-  const sumiu = fase === 'organizado' && !mensagem.anuncio
-  const classes = ['grupo__item']
-
-  if (virou) {
-    classes.push('grupo__item--anuncio', `grupo__item--${mensagem.anuncio.categoria}`)
-  }
-
-  if (sumiu) {
-    classes.push('grupo__item--sumiu')
-  }
+// Uma mensagem do grupo, numa vaga de altura fixa.
+// Recebe a mensagem e a posição (para a ordem de chegada e de troca).
+// Devolve o item da lista. Na fase "organizado", o CSS troca o balão pelo anúncio
+// (ou apaga a conversa), sem mudar a altura da vaga.
+function Mensagem({ mensagem, posicao }) {
+  const tipo = mensagem.anuncio ? `grupo__item--${mensagem.anuncio.categoria}` : 'grupo__item--conversa'
 
   return (
-    <li className={classes.join(' ')} style={{ '--ordem': posicao }}>
-      {/* O "miolo" é o que encolhe até sumir quando a mensagem é só conversa. */}
-      <div className="grupo__miolo">
+    <li className={`grupo__item ${tipo}`} style={{ '--ordem': posicao }}>
       {/* A mensagem como chegou no grupo */}
-      <div className="grupo__balao" aria-hidden={virou || sumiu}>
+      <div className="grupo__balao">
         <span className="grupo__autor">{mensagem.autor}</span>
         <span className="grupo__texto">{mensagem.texto}</span>
       </div>
 
-      {/* O anúncio que a IA montou com ela */}
       {mensagem.anuncio ? (
-        <div className="grupo__anuncio" aria-hidden={!virou}>
+        // O anúncio que a IA montou com ela (aparece no mesmo lugar do balão)
+        <div className="grupo__anuncio">
           <span className="grupo__selo">{mensagem.anuncio.selo}</span>
           <strong>{mensagem.anuncio.titulo}</strong>
           <span className="grupo__linha">
@@ -82,59 +82,86 @@ function Mensagem({ mensagem, posicao, fase }) {
             <span>{mensagem.anuncio.bairro}</span>
           </span>
         </div>
-      ) : null}
-      </div>
+      ) : (
+        // Conversa: não vira anúncio. No lugar do balão aparece o aviso, ocupando a vaga inteira.
+        <div className="grupo__fora">
+          <strong>Só conversa</strong>
+          <span>Fica no grupo, fora da vitrine</span>
+        </div>
+      )}
     </li>
+  )
+}
+
+// Ícones do botão de pausar e continuar.
+function IconePausar() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 6v12M15 6v12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconeContinuar() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 5.5v13l10-6.5z" fill="currentColor" />
+    </svg>
   )
 }
 
 // O palco animado do "Como funciona".
 // Não recebe propriedades.
-// Devolve o bloco, com o botão de pausar.
+// Devolve o bloco, com o botão de pausar no topo.
 export default function GrupoAoVivo() {
-  const [parado] = useState(prefereMenosMovimento)
+  const parado = usePrefereMenosMovimento()
   const [pausado, setPausado] = useState(false)
-  const [fase, setFase] = useState(() => (prefereMenosMovimento() ? 'organizado' : 'chegando'))
+  const [faseAnimada, setFase] = useState('chegando')
+  // Quem pediu menos movimento vê direto o resultado (anúncios prontos), parado.
+  const fase = parado ? 'organizado' : faseAnimada
 
-  // Passa para a próxima fase depois do tempo dela (a não ser que esteja pausado).
+  // Passa para a próxima fase depois do tempo dela (a não ser que esteja pausado ou parado).
   useEffect(() => {
     if (parado || pausado) {
       return undefined
     }
 
-    const relogio = window.setTimeout(() => setFase((atual) => PROXIMA[atual]), DURACAO[fase])
+    const relogio = window.setTimeout(() => setFase((atual) => PROXIMA[atual]), DURACAO[faseAnimada])
     return () => window.clearTimeout(relogio)
-  }, [fase, pausado, parado])
-
-  const anuncios = MENSAGENS.filter((mensagem) => mensagem.anuncio && mensagem.anuncio.categoria !== 'alerta').length
-  const alertas = MENSAGENS.filter((mensagem) => mensagem.anuncio?.categoria === 'alerta').length
+  }, [faseAnimada, pausado, parado])
 
   return (
     <figure className={`grupo grupo--${fase}${pausado ? ' grupo--pausado' : ''}`}>
       <div className="grupo__topo">
-        <span className="grupo__nome">Grupo do bairro</span>
-        <span className="grupo__estado" aria-live="polite">
-          {fase === 'lendo' ? 'IA lendo as mensagens…' : fase === 'organizado' ? 'Organizado pelo ISAC Conecta' : `${MENSAGENS.length} mensagens novas`}
-        </span>
+        <div className="grupo__titulo">
+          <span className="grupo__nome">Grupo do bairro</span>
+          <span className="grupo__estado" aria-live="polite">{textoDoEstado(fase)}</span>
+        </div>
+
+        {parado ? null : (
+          <button
+            type="button"
+            className="grupo__pausar"
+            onClick={() => setPausado((atual) => !atual)}
+            aria-pressed={pausado}
+            aria-label={pausado ? 'Continuar animação' : 'Pausar animação'}
+          >
+            {pausado ? <IconeContinuar /> : <IconePausar />}
+          </button>
+        )}
       </div>
 
       <ul className="grupo__lista">
         {MENSAGENS.map((mensagem, posicao) => (
-          <Mensagem key={mensagem.id} mensagem={mensagem} posicao={posicao} fase={fase} />
+          <Mensagem key={mensagem.id} mensagem={mensagem} posicao={posicao} />
         ))}
       </ul>
 
       <span className="grupo__leitura" aria-hidden="true" />
 
       <figcaption className="grupo__resumo">
-        {MENSAGENS.length} mensagens viraram {anuncios} anúncios e {alertas} alerta de golpe
+        {MENSAGENS.length} mensagens viraram {TOTAL_ANUNCIOS} anúncios e {TOTAL_ALERTAS} alerta de golpe
       </figcaption>
-
-      {parado ? null : (
-        <button type="button" className="grupo__pausar" onClick={() => setPausado((atual) => !atual)} aria-pressed={pausado}>
-          {pausado ? 'Continuar animação' : 'Pausar animação'}
-        </button>
-      )}
     </figure>
   )
 }

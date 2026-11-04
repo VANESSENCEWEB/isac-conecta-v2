@@ -1,20 +1,23 @@
 /* =============================================================================
    GRUPO AO VIVO (em "Como funciona", na página inicial)
-   Um painel verde (a cor do ISAC) com as mensagens do grupo. Cada mensagem tem duas
-   camadas no mesmo lugar: o balão (como chegou) e o anúncio (como a IA organizou).
-   A troca entre as duas é a animação principal da página. Só cores dos tokens.
+   Um painel verde (a cor do ISAC) com 4 mensagens do grupo.
+   TAMANHO FIXO: cada mensagem é uma "vaga" de altura fixa (--vaga), e o balão e o
+   anúncio ficam um em cima do outro dentro dela. A troca é só de opacidade e posição,
+   então o painel nunca cresce nem encolhe. Só cores dos tokens.
+   Ordem da troca: o balão sai primeiro (0,25 s) e o anúncio entra depois (0,3 s depois),
+   para os dois nunca aparecerem um por cima do outro.
    ============================================================================= */
 
 .grupo {
+  --vaga: 88px; /* altura fixa de cada mensagem (balão ou anúncio) */
   position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--espaco-3);
   width: 100%;
   max-width: 440px;
-  min-height: 520px;
   margin: 0;
-  padding: var(--espaco-5) var(--espaco-4) var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-4) var(--espaco-4);
   overflow: hidden;
   border-radius: 32px;
   background:
@@ -24,13 +27,19 @@
   box-shadow: 0 30px 60px -30px color-mix(in oklch, var(--cor-acao-principal) 70%, black);
 }
 
+/* --- Topo: nome do grupo, estado e o botão de pausar ------------------------ */
 .grupo__topo {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 4px 12px;
+  gap: 12px;
   padding: 0 var(--espaco-1);
+}
+
+.grupo__titulo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .grupo__nome {
@@ -39,54 +48,80 @@
   font-weight: 800;
 }
 
+/* Uma linha só, sempre do mesmo tamanho (o texto troca, a altura não). */
 .grupo__estado {
+  overflow: hidden;
   font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   opacity: 0.85;
 }
 
+.grupo__pausar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border: 1px solid color-mix(in oklch, var(--cor-texto-inverso) 40%, transparent);
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: var(--cor-texto-inverso);
+  cursor: pointer;
+}
+
+.grupo__pausar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.grupo__pausar:hover {
+  background: color-mix(in oklch, var(--cor-texto-inverso) 12%, transparent);
+}
+
+.grupo__pausar:focus-visible {
+  outline: 3px solid var(--cor-destaque-selo);
+  outline-offset: 2px;
+}
+
+/* --- Lista: 4 vagas de altura fixa ----------------------------------------- */
 .grupo__lista {
   display: flex;
   flex-direction: column;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* --- Cada mensagem: balão e anúncio no mesmo lugar ------------------------- */
 .grupo__item {
-  display: grid;
-  grid-template-rows: 1fr;
-  margin-bottom: 10px;
-  transition:
-    grid-template-rows 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-    margin 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 0.4s ease;
-}
-
-.grupo__miolo {
   position: relative;
-  min-height: 0;
-  overflow: hidden;
+  height: var(--vaga);
 }
 
-/* As duas camadas: a visível fica no fluxo (dá a altura); a outra fica por cima, invisível. */
+/* As duas camadas ocupam a vaga inteira, uma em cima da outra. */
 .grupo__balao,
-.grupo__anuncio {
-  transition:
-    opacity 0.45s ease,
-    transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-    background-color 0.45s ease;
+.grupo__anuncio,
+.grupo__fora {
+  position: absolute;
+  inset: 0 auto auto 0;
 }
 
 .grupo__balao {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
   max-width: 88%;
-  padding: 8px 12px 10px;
+  height: 100%;
+  padding: 8px 14px;
   border-radius: 4px 18px 18px 18px;
   background: var(--cor-fundo-pagina);
   color: var(--cor-texto-principal);
+  transition: opacity 0.25s ease, transform 0.3s ease, background-color 0.4s ease;
+  transition-delay: calc(var(--ordem) * 90ms);
 }
 
 .grupo__autor {
@@ -95,32 +130,42 @@
   font-weight: 700;
 }
 
+/* No máximo duas linhas: a vaga nunca precisa crescer. */
 .grupo__texto {
+  display: -webkit-box;
+  overflow: hidden;
   font-size: 0.9375rem;
   line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .grupo__anuncio {
+  right: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  padding: 8px 14px;
   border-left: 6px solid var(--cor-selo-ativo-faixa);
   border-radius: 16px;
   background: var(--cor-fundo-superficie);
   color: var(--cor-texto-principal);
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
   opacity: 0;
   transform: translateX(24px) scale(0.96);
   pointer-events: none;
+  /* Entra só depois que o balão saiu (0,3 s), um anúncio depois do outro. */
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--ordem) * 90ms + 300ms);
 }
 
 .grupo__anuncio strong {
+  overflow: hidden;
   font-size: 1rem;
   line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .grupo__selo {
@@ -135,10 +180,11 @@
 
 .grupo__linha {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 12px;
+  overflow: hidden;
   color: var(--cor-texto-secundario);
   font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
 .grupo__preco {
@@ -159,16 +205,42 @@
 .grupo__item--alerta .grupo__selo { background: var(--cor-selo-recusado-fundo); }
 .grupo__item--alerta .grupo__preco { color: var(--cor-status-recusado-texto); }
 
-/* --- Fase 1: as mensagens chegam, uma a uma -------------------------------- */
-.grupo--chegando .grupo__item {
+/* Aviso da conversa: ocupa a vaga inteira, com borda tracejada (não é um anúncio). */
+.grupo__fora {
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  padding: 8px 16px;
+  border: 1.5px dashed color-mix(in oklch, var(--cor-texto-inverso) 40%, transparent);
+  border-radius: 16px;
+  color: var(--cor-texto-inverso);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  transition-delay: calc(var(--ordem) * 90ms + 300ms);
+}
+
+.grupo__fora strong {
+  font-size: 0.9375rem;
+}
+
+.grupo__fora span {
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+
+/* --- Fase 1: as mensagens chegam, uma a uma (só opacidade: a vaga já existe) */
+.grupo--chegando .grupo__balao {
   animation: grupo-chegar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--ordem) * 480ms + 200ms);
+  animation-delay: calc(var(--ordem) * 520ms + 200ms);
 }
 
 @keyframes grupo-chegar {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.97);
+    transform: translateY(12px) scale(0.97);
   }
 
   to {
@@ -196,54 +268,43 @@
 }
 
 @keyframes grupo-ler {
-  0% { top: 60px; opacity: 0; }
+  0% { top: 70px; opacity: 0; }
   12% { opacity: 1; }
   88% { opacity: 1; }
-  100% { top: calc(100% - 40px); opacity: 0; }
+  100% { top: calc(100% - 60px); opacity: 0; }
 }
 
 .grupo--lendo .grupo__balao {
   background: var(--cor-fundo-superficie);
 }
 
-/* --- Fase 3: conversa some, venda vira anúncio ----------------------------- */
-.grupo__item--sumiu {
-  grid-template-rows: 0fr;
-  margin-bottom: 0;
-  opacity: 0;
-}
-
-.grupo__item--anuncio .grupo__balao {
-  position: absolute;
-  top: 0;
-  left: 0;
+/* --- Fase 3: o balão sai e o anúncio (ou o aviso da conversa) entra no mesmo lugar */
+.grupo--organizado .grupo__balao {
   opacity: 0;
   transform: translateX(-24px) scale(0.96);
 }
 
-.grupo__item--anuncio .grupo__anuncio {
-  position: relative;
+.grupo--organizado .grupo__anuncio {
   opacity: 1;
   transform: none;
   pointer-events: auto;
 }
 
-/* Os anúncios aparecem um depois do outro, não todos juntos. */
-.grupo__item--anuncio .grupo__anuncio,
-.grupo__item--anuncio .grupo__balao {
-  transition-delay: calc(var(--ordem) * 90ms);
+.grupo--organizado .grupo__fora {
+  opacity: 1;
 }
 
+/* O resumo sempre ocupa o seu espaço (só fica invisível), para o painel não mudar de altura. */
 .grupo__resumo {
-  margin-top: auto;
   padding: 10px 12px;
   border-radius: 14px;
   background: color-mix(in oklch, var(--cor-texto-inverso) 12%, transparent);
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.35;
   opacity: 0;
   transform: translateY(8px);
-  transition: opacity 0.4s ease 0.6s, transform 0.4s ease 0.6s;
+  transition: opacity 0.4s ease 0.8s, transform 0.4s ease 0.8s;
 }
 
 .grupo--organizado .grupo__resumo {
@@ -255,38 +316,26 @@
 .grupo--saindo .grupo__lista,
 .grupo--saindo .grupo__resumo {
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.45s ease;
 }
 
 /* --- Pausar ---------------------------------------------------------------- */
-.grupo--pausado .grupo__item,
+.grupo--pausado .grupo__balao,
 .grupo--pausado .grupo__leitura {
   animation-play-state: paused;
 }
 
-.grupo__pausar {
-  align-self: flex-end;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid color-mix(in oklch, var(--cor-texto-inverso) 40%, transparent);
-  border-radius: var(--raio-pilula);
-  background: transparent;
-  color: var(--cor-texto-inverso);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.grupo__pausar:focus-visible {
-  outline: 3px solid var(--cor-destaque-selo);
-  outline-offset: 2px;
+/* Telas estreitas: o texto do balão fica um pouco menor para caber nas duas linhas. */
+@media (max-width: 380px) {
+  .grupo__texto {
+    font-size: 0.875rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grupo__item,
   .grupo__balao,
   .grupo__anuncio,
+  .grupo__fora,
   .grupo__resumo {
     transition: none;
     animation: none;
