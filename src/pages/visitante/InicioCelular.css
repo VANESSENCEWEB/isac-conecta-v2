@@ -1,0 +1,81 @@
+/* =============================================================================
+   PRIMEIRA TELA DA PÁGINA INICIAL (celular)
+   Os itens seguem um embaixo do outro, com espaços que encolhem em telas baixas
+   (svh = altura menor da tela). Nada é "empurrado" para o fundo: assim não sobra
+   buraco entre as categorias e os botões, e os botões não ficam atrás da barra de baixo.
+   Conferido em 360 × 640, 390 × 664, 402 × 703 e 430 × 739.
+   ============================================================================= */
+
+.inicio-cel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.7svh, 18px);
+}
+
+.inicio-cel__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inicio-cel__texto h1 {
+  margin: 0;
+  color: var(--cor-texto-principal);
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.5rem, 7vw, 2.125rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.inicio-cel__texto h1 span {
+  color: var(--cor-texto-link);
+}
+
+.inicio-cel__texto p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.inicio-cel__acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px; /* respiro extra entre as categorias e os botões */
+}
+
+.inicio-cel__acoes .botao {
+  width: 100%;
+  max-width: none; /* o .botao tem largura máxima; aqui ele vai de margem a margem */
+  min-height: 48px;
+  text-decoration: none;
+}
+
+.inicio-cel__descer {
+  align-self: center;
+  margin-top: -4px;
+}
+
+/* Telas baixas: o subtítulo sai (as categorias logo abaixo já dizem o mesmo)
+   e o "Como funciona ↓" também (a seção vem logo depois, e o menu ☰ leva até ela). */
+@media (max-height: 720px) {
+  .inicio-cel__texto p {
+    display: none;
+  }
+}
+
+@media (max-height: 780px) {
+  /* ".inicio-cel" na frente: vence a regra de .inicio__descer (Inicio.css), que carrega depois. */
+  .inicio-cel .inicio-cel__descer {
+    display: none;
+  }
+}
+
+/* No computador esta seção some (o topo do computador fica em Inicio.css). */
+@media (min-width: 900px) {
+  .inicio-cel {
+    display: none;
+  }
+}

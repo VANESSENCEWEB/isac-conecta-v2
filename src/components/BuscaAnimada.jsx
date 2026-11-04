@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import usePrefereMenosMovimento from './motion/usePrefereMenosMovimento.js'
+import { IconeBusca, IconeFiltro } from './Icones.jsx'
+import { listarBairros } from '../services/anuncios.js'
+import { linkDaVitrine } from '../utils/topoDoInicio.js'
+import FolhaFiltros from './FolhaFiltros.jsx'
+import { PALAVRAS_DA_BUSCA, PASSO_INICIAL, proximoPasso, textoDoPasso } from '../utils/digitacao.js'
+import './BuscaAnimada.css'
+
+// Faz a palavra "digitar e apagar" sozinha, num relógio.
+// Recebe se a animação está ligada.
+// Devolve o pedaço da palavra que aparece agora (ex.: "serv").
+function useDigitacao(ligada) {
+  const [passo, setPasso] = useState(PASSO_INICIAL)
+
+  // A cada passo, agenda o seguinte. Desligada, não agenda nada.
+  // As dependências são o passo e se está ligada.
+  useEffect(() => {
+    if (!ligada) {
+      return undefined
+    }
+
+    const { passo: seguinte, espera } = proximoPasso(passo)
+    const relogio = window.setTimeout(() => setPasso(seguinte), espera)
+    return () => window.clearTimeout(relogio)
+  }, [passo, ligada])
+
+  return textoDoPasso(passo)
+}
+
+// Busca da página inicial no celular, como no Figma ("Campo de busca · animado").
+// Fica dentro do cabeçalho fixo (Cabecalho, variante "inicio"), então não sai da tela ao rolar.
+//   • enquanto está vazia, mostra "Buscar produtos", "Buscar imóveis"… sendo digitado;
+//   • a borda é dourada e fica mais forte (com brilho) ao passar o mouse ou focar;
+//   • o botão verde de Filtros fica dentro da pílula e abre a folha de Filtros (FolhaFiltros).
+// Enviar leva para a vitrine com a busca (/vitrine?q=...); a folha leva com os filtros também.
+// Para quem pediu menos movimento, a dica fica parada: "Buscar produtos, serviços, imóveis…".
+// Não recebe propriedades.
+// Devolve o formulário.
+export default function BuscaAnimada() {
+  const navigate = useNavigate()
+  const parado = usePrefereMenosMovimento()
+  const [texto, setTexto] = useState('')
+  const [focado, setFocado] = useState(false)
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false)
+  const [bairros, setBairros] = useState([])
+  const mostrarDica = !texto && !focado
+  const palavra = useDigitacao(mostrarDica && !parado)
+
+  // Quando a folha de Filtros abre, busca os bairros que têm anúncio (uma vez só).
+  useEffect(() => {
+    if (!filtrosAbertos || bairros.length) {
+      return undefined
+    }
+
+    let viva = true
+    listarBairros().then((resultado) => {
+      if (viva) {
+        setBairros(resultado.bairros || [])
+      }
+    })
+
+    return () => {
+      viva = false
+    }
+  }, [filtrosAbertos, bairros.length])
+
+  // Fecha a folha sem mudar nada. (useCallback: a função é a mesma a cada desenho.)
+  const fecharFiltros = useCallback(() => setFiltrosAbertos(false), [])
+
+  // Vai para a vitrine com o que a pessoa escreveu.
+  // Recebe o evento de envio.
+  // Não devolve valor.
+  function buscar(evento) {
+    evento.preventDefault()
+    navigate(linkDaVitrine({ texto }))
+  }
+
+  // Vai para a vitrine com a busca e os filtros escolhidos na folha.
+  // Recebe { categoria, bairro, ordem }.
+  // Não devolve valor.
+  function aplicarFiltros(filtros) {
+    setFiltrosAbertos(false)
+    navigate(linkDaVitrine({ texto, ...filtros }))
+  }
+
+  return (
+    <form className="busca-animada" role="search" onSubmit={buscar}>
+      <label className="busca-animada__campo">
+        <span className="busca-animada__icone" aria-hidden="true">
+          <IconeBusca />
+        </span>
+        <span className="busca-animada__rotulo">Buscar no bairro</span>
+        <input
+          type="search"
+          value={texto}
+          maxLength={80}
+          enterKeyHint="search"
+          autoComplete="off"
+          onChange={(evento) => setTexto(evento.target.value)}
+          onFocus={() => setFocado(true)}
+          onBlur={() => setFocado(false)}
+        />
+        {mostrarDica ? (
+          <span className="busca-animada__dica" aria-hidden="true">
+            Buscar{' '}
+            {parado ? (
+              <strong>{PALAVRAS_DA_BUSCA.slice(0, 3).join(', ')}…</strong>
+            ) : (
+              <>
+                <strong>{palavra}</strong>
+                <span className="busca-animada__cursor" />
+              </>
+            )}
+          </span>
+        ) : null}
+      </label>
+      <button
+        className="busca-animada__filtros"
+        type="button"
+        aria-label="Abrir filtros"
+        aria-haspopup="dialog"
+        onClick={() => setFiltrosAbertos(true)}
+      >
+        <IconeFiltro />
+      </button>
+
+      <FolhaFiltros aberto={filtrosAbertos} bairros={bairros} onAplicar={aplicarFiltros} onFechar={fecharFiltros} />
+    </form>
+  )
+}

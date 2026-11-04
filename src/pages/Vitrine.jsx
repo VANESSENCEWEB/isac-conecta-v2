@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
 import CardAnuncio from '../components/CardAnuncio.jsx'
 import CarrosselDestaque from '../components/CarrosselDestaque.jsx'
+import FolhaFiltros from '../components/FolhaFiltros.jsx'
 import Categoria from '../components/Categoria.jsx'
 import ChipFiltro from '../components/ChipFiltro.jsx'
 import { IconeBusca, IconeEstrela, IconePino, IconeSeta } from '../components/Icones.jsx'
@@ -125,7 +126,8 @@ export default function Vitrine() {
   })
   // O topo da página inicial manda /vitrine?bairro=Gaibu: a vitrine já abre no bairro escolhido.
   const [bairro, setBairro] = useState(() => bairroLimpo(params.get('bairro')))
-  const [ordem, setOrdem] = useState('recentes')
+  // A folha de Filtros da página inicial pode mandar ?ordem=preco.
+  const [ordem, setOrdem] = useState(() => (ORDENS.some((item) => item.id === params.get('ordem')) ? params.get('ordem') : 'recentes'))
 
   // O que veio do banco. "chave" diz de quais filtros é esta resposta:
   // se a chave for diferente dos filtros da tela, a resposta nova ainda não chegou.
@@ -275,12 +277,23 @@ export default function Vitrine() {
   // Fecha o painel. Em /buscar, volta para a vitrine.
   // Não recebe argumentos.
   // Não devolve valor.
-  function fecharPainel() {
+  // (useCallback: a folha de Filtros recebe sempre a mesma função.)
+  const fecharPainel = useCallback(() => {
     setPainelLocal(false)
 
     if (pathname === '/buscar') {
       navigate('/vitrine')
     }
+  }, [pathname, navigate])
+
+  // Aplica o que a pessoa escolheu na folha de Filtros e fecha.
+  // Recebe { categoria, bairro, ordem }.
+  // Não devolve valor.
+  function aplicarFiltros(filtros) {
+    setCategoria(filtros.categoria)
+    setBairro(filtros.bairro)
+    setOrdem(filtros.ordem)
+    fecharPainel()
   }
 
   // Abre ou fecha os filtros. Fora da vitrine, o cabeçalho manda para /buscar.
@@ -339,7 +352,6 @@ export default function Vitrine() {
           onBusca={setBusca}
           onFiltros={alternarFiltros}
           onAnunciar={() => navigate('/publicar')}
-          onMenu={avisarProximaEtapa}
         />
         <NavegacaoInferior />
       </div>
@@ -352,14 +364,13 @@ export default function Vitrine() {
         </div>
       ) : null}
 
-      {painelAberto ? (
-        <PainelFiltros
-          bairro={bairro}
-          bairros={bairros}
-          onBairro={setBairro}
-          onFechar={fecharPainel}
-        />
-      ) : null}
+      <FolhaFiltros
+        aberto={painelAberto}
+        valores={{ categoria, bairro, ordem }}
+        bairros={bairros}
+        onAplicar={aplicarFiltros}
+        onFechar={fecharPainel}
+      />
 
       <main className="vitrine" aria-busy={situacao === 'carregando'}>
         {situacao === 'pronto' && !vazio ? (
@@ -397,38 +408,6 @@ export default function Vitrine() {
         )}
       </main>
     </div>
-  )
-}
-
-// Painel simples de bairro. A folha completa do Figma (com distância) entra
-// junto com o "Perto de mim".
-// Recebe o bairro escolhido, a lista de bairros e as funções de mudar e fechar.
-// Devolve o painel.
-function PainelFiltros({ bairro, bairros, onBairro, onFechar }) {
-  return (
-    <section className="painel-filtro" aria-label="Filtros de lugar">
-      <div className="painel-filtro__topo">
-        <h2>Onde buscar</h2>
-        <button type="button" onClick={onFechar}>Fechar</button>
-      </div>
-      <p>Bairro</p>
-      <div className="painel-filtro__opcoes">
-        <button type="button" aria-pressed={bairro === ''} className={bairro === '' ? 'painel-filtro__opcao painel-filtro__opcao--ativa' : 'painel-filtro__opcao'} onClick={() => onBairro('')}>
-          Todos
-        </button>
-        {bairros.map((nome) => (
-          <button
-            key={nome}
-            type="button"
-            aria-pressed={bairro === nome}
-            className={bairro === nome ? 'painel-filtro__opcao painel-filtro__opcao--ativa' : 'painel-filtro__opcao'}
-            onClick={() => onBairro(nome)}
-          >
-            {nome}
-          </button>
-        ))}
-      </div>
-    </section>
   )
 }
 

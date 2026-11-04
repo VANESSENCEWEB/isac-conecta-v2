@@ -1,0 +1,321 @@
+/* =============================================================================
+   MENU LATERAL (gaveta do botão ☰), como no Figma "Menu · Visitante · v2"
+   Entra pela direita, por cima de tudo. Topo verde com a marca; o resto no creme.
+   Só cores dos tokens. Toques com pelo menos 44 px.
+   ============================================================================= */
+
+.menu-lateral {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+}
+
+/* O fundo escuro atrás da gaveta (tocar nele fecha o menu). */
+.menu-lateral__fundo {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--cor-texto-principal) 55%, transparent);
+  animation: menu-lateral-escurecer 0.25s ease both;
+}
+
+.menu-lateral__painel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(340px, 88vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 24px 0 0 24px;
+  background: var(--cor-fundo-pagina);
+  box-shadow: -12px 0 40px rgb(0 0 0 / 20%);
+  animation: menu-lateral-entrar 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* --- Topo verde -------------------------------------------------------------- */
+.menu-lateral__topo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: max(20px, env(safe-area-inset-top)) 16px 20px 20px;
+  background: linear-gradient(135deg, var(--cor-acao-principal), var(--cor-acao-principal-pressionado));
+  color: var(--cor-texto-inverso);
+}
+
+.menu-lateral__marca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.menu-lateral__marca h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* "Conecta" no amarelo do selo de destaque, como no Figma. */
+.menu-lateral__marca h2 span {
+  color: var(--cor-destaque-selo);
+}
+
+.menu-lateral__topo p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  opacity: 0.88;
+}
+
+.menu-lateral__fechar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: color-mix(in oklch, var(--cor-texto-inverso) 14%, transparent);
+  color: var(--cor-texto-inverso);
+  cursor: pointer;
+  transition: background-color var(--transicao-botao);
+}
+
+.menu-lateral__fechar:hover {
+  background: color-mix(in oklch, var(--cor-texto-inverso) 26%, transparent);
+}
+
+.menu-lateral__fechar svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* --- Corpo ------------------------------------------------------------------- */
+.menu-lateral__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+/* Entrar e Criar conta ficam no fim do corpo, logo acima do rodapé (as páginas vêm antes). */
+.menu-lateral__acesso {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.menu-lateral__acesso .botao {
+  flex: 1;
+  min-height: 48px;
+  text-decoration: none;
+}
+
+.menu-lateral__icone-botao {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+}
+
+.menu-lateral__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-lateral__titulo-grupo {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.menu-lateral__lista {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: 16px;
+  background: var(--cor-fundo-superficie);
+  list-style: none;
+}
+
+.menu-lateral__lista li + li {
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+.menu-lateral__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 10px 0 14px;
+  color: var(--cor-texto-principal);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.menu-lateral__item:hover {
+  background: color-mix(in oklch, var(--cor-acao-principal) 6%, var(--cor-fundo-superficie));
+}
+
+.menu-lateral__item-nome {
+  flex: 1;
+}
+
+.menu-lateral__icone {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--cor-acao-principal);
+}
+
+.menu-lateral__icone svg,
+.menu-lateral__seta svg,
+.menu-lateral__rede svg,
+.menu-lateral__icone-botao svg {
+  width: 100%;
+  height: 100%;
+}
+
+.menu-lateral__seta {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-secundario);
+  transition: transform 0.15s ease;
+}
+
+.menu-lateral__item:hover .menu-lateral__seta {
+  transform: translateX(2px);
+}
+
+/* Acessibilidade: pílulas que ligam e desligam (aria-pressed). Ligada = verde cheio. */
+.menu-lateral__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.menu-lateral__opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.menu-lateral__opcao:hover {
+  border-color: var(--cor-acao-principal);
+}
+
+.menu-lateral__opcao[aria-pressed='true'] {
+  border-color: var(--cor-acao-principal);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.menu-lateral__opcao[aria-pressed='true'] .menu-lateral__icone {
+  color: var(--cor-texto-inverso);
+}
+
+/* --- Rodapé ------------------------------------------------------------------ */
+.menu-lateral__rodape {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px max(24px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+.menu-lateral__redes {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-lateral__rede {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  border-radius: var(--raio-pilula);
+  background: color-mix(in oklch, var(--cor-acao-principal) 10%, transparent);
+  color: var(--cor-acao-principal);
+}
+
+.menu-lateral__equipe {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.menu-lateral__equipe .menu-lateral__icone {
+  width: 16px;
+  height: 16px;
+  color: var(--cor-texto-secundario);
+}
+
+.menu-lateral__equipe:hover {
+  color: var(--cor-acao-principal);
+}
+
+.menu-lateral__assinatura {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.menu-lateral a:focus-visible,
+.menu-lateral button:focus-visible {
+  outline: 3px solid var(--cor-destaque-selo);
+  outline-offset: 2px;
+}
+
+@keyframes menu-lateral-entrar {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes menu-lateral-escurecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-lateral__painel,
+  .menu-lateral__fundo {
+    animation: none;
+  }
+}

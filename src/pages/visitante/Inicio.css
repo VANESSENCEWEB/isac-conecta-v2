@@ -29,8 +29,9 @@
 }
 
 /* --- Topo (hero), como no mockup ------------------------------------------- */
+/* No celular o topo é a InicioCelular (InicioCelular.css); este hero aparece só no computador. */
 .inicio__hero {
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: var(--espaco-6);
 }
@@ -390,10 +391,27 @@
   }
 }
 
+@media (max-width: 899px) {
+  /* Celular: a primeira tela começa logo abaixo do cabeçalho. */
+  .inicio {
+    gap: 64px;
+    padding-top: var(--espaco-2);
+  }
+
+  /* O cabeçalho fixo do celular é mais alto (tem a busca): o título não fica escondido atrás dele. */
+  .inicio__bloco {
+    scroll-margin-top: 148px;
+  }
+}
+
 @media (min-width: 900px) {
   .inicio {
     gap: 112px;
     padding-top: var(--espaco-8);
+  }
+
+  .inicio__hero {
+    display: flex;
   }
 
   .inicio__hero {

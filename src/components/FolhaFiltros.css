@@ -1,0 +1,240 @@
+/* =============================================================================
+   FOLHA DE FILTROS (sobe de baixo no celular; caixa no meio no computador)
+   Categoria e Bairro em pílulas; Ordenar em dois botões lado a lado.
+   O rodapé (Limpar + Ver anúncios) fica sempre à vista, mesmo rolando a folha.
+   ============================================================================= */
+
+.folha-filtros {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.folha-filtros__fundo {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--cor-texto-principal) 55%, transparent);
+  animation: folha-escurecer 0.25s ease both;
+}
+
+.folha-filtros__painel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 520px);
+  max-height: 86svh;
+  border-radius: 24px 24px 0 0;
+  background: var(--cor-fundo-pagina);
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 20%);
+  animation: folha-subir 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* A "alça" em cima: mostra que é uma folha que sobe. */
+.folha-filtros__alca {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-borda-padrao);
+}
+
+.folha-filtros__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px var(--espaco-4) 6px var(--espaco-5);
+}
+
+.folha-filtros__topo h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.folha-filtros__fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  cursor: pointer;
+}
+
+.folha-filtros__fechar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.folha-filtros__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+  padding: var(--espaco-2) var(--espaco-5) var(--espaco-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.folha-filtros__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.folha-filtros__grupo h3 {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.folha-filtros__pilulas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.folha-filtros__pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.folha-filtros__pilula:has(img) {
+  padding-left: 8px;
+}
+
+.folha-filtros__pilula img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.folha-filtros__pilula:hover {
+  border-color: var(--cor-acao-principal);
+}
+
+.folha-filtros__pilula[aria-pressed='true'] {
+  border-color: var(--cor-acao-principal);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+/* Ordenar: dois botões colados, como um interruptor. */
+.folha-filtros__segmento {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+}
+
+.folha-filtros__segmento button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.folha-filtros__segmento button[aria-pressed='true'] {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.folha-filtros__rodape {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--espaco-5) max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--cor-borda-padrao);
+  background: var(--cor-fundo-pagina);
+}
+
+.folha-filtros__limpar {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--cor-acao-principal);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.folha-filtros__aplicar {
+  flex: 1;
+  min-height: 48px;
+}
+
+.folha-filtros button:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+/* Computador: a folha vira uma caixa no meio da tela. */
+@media (min-width: 900px) {
+  .folha-filtros {
+    align-items: center;
+  }
+
+  .folha-filtros__painel {
+    border-radius: 24px;
+    animation-name: folha-aparecer;
+  }
+
+  .folha-filtros__alca {
+    display: none;
+  }
+}
+
+@keyframes folha-subir {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes folha-aparecer {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes folha-escurecer {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folha-filtros__painel,
+  .folha-filtros__fundo {
+    animation: none;
+  }
+}

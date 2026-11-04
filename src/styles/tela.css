@@ -8,18 +8,21 @@
   padding-bottom: 120px;
 }
 
+/* O topo (logo, busca e menu) fica preso em cima em todas as telas e tamanhos:
+   rolando a página, ele continua visível. A sombrinha embaixo separa do conteúdo. */
+.topo-pagina {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--cor-fundo-pagina);
+  box-shadow: 0 6px 12px -10px rgb(15 77 58 / 35%);
+}
+
 /* Tablet: a página cresce, mas a barra de baixo ainda fica presa. */
 @media (min-width: 768px) {
   .tela {
     --lado: 32px;
     width: min(calc(100% - 48px), 1120px);
-  }
-
-  .topo-pagina {
-    position: sticky;
-    top: 0;
-    z-index: 6;
-    background: var(--cor-fundo-pagina);
   }
 }
 

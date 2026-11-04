@@ -83,10 +83,6 @@ export default function Detalhe() {
     return () => window.clearTimeout(relogio)
   }, [busca, navigate])
 
-  function avisarProximaEtapa() {
-    setAviso('O menu entra numa etapa seguinte.')
-  }
-
 
   // Salva o anúncio, ou pede login quando a pessoa ainda é visitante.
   // Não recebe argumentos.
@@ -147,7 +143,6 @@ export default function Detalhe() {
           onBusca={setBusca}
           onFiltros={() => navigate('/buscar')}
           onAnunciar={() => navigate('/publicar')}
-          onMenu={avisarProximaEtapa}
         />
         <NavegacaoInferior />
       </div>

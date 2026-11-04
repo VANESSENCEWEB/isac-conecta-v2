@@ -5,6 +5,7 @@ import { categorias } from '../../dados/categorias.js'
 import { prefereMenosMovimento } from '../../utils/topoDoInicio.js'
 import BuscaDoTopo from './BuscaDoTopo.jsx'
 import GrupoAoVivo from './GrupoAoVivo.jsx'
+import InicioCelular from './InicioCelular.jsx'
 import VitrineFlutuante from './VitrineFlutuante.jsx'
 import './Inicio.css'
 
@@ -28,7 +29,8 @@ const PARA_QUEM = [
 ]
 
 // Página inicial de quem chega sem conta (/).
-// O topo tem a busca (o que + bairro) e os anúncios de verdade flutuando ao lado.
+// No celular, a primeira tela é a InicioCelular (busca animada, foto, categorias e botões, sem rolar).
+// No computador, o topo tem a busca (o que + bairro) e os anúncios de verdade flutuando ao lado.
 // O "grupo ao vivo" (mensagens virando anúncios) fica em "Como funciona".
 // Quem já entrou vai direto para a vitrine (PaginaRaiz).
 // Não recebe propriedades.
@@ -62,6 +64,8 @@ export default function Inicio() {
   return (
     <CascaPagina variante="inicio">
       <main className="inicio">
+        <InicioCelular />
+
         <section className="inicio__hero" aria-labelledby="titulo-inicio">
           <div className="inicio__hero-grade">
             <div className="inicio__hero-texto">

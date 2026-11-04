@@ -1,8 +1,32 @@
+import { useCallback, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useSessao } from '../hooks/useSessao.js'
 import { IconeBusca, IconeEntrar, IconeFiltro, IconeMais, IconeMenu } from './Icones.jsx'
 import { LINKS_DO_INICIO, itemAtivoDaRota, itensDoCabecalho } from './itensNavegacao.js'
+import BuscaAnimada from './BuscaAnimada.jsx'
+import MenuLateral from './MenuLateral.jsx'
 import './Cabecalho.css'
+
+// Selo "Perto de você · até 10 km" com o pin 3D pulando (só na página inicial, no celular).
+// Leva para a vitrine. O pulo para quando a pessoa pede menos movimento.
+// Não recebe propriedades.
+// Devolve o link.
+function SeloPertoDeVoce() {
+  return (
+    <Link className="cabecalho__perto" to="/vitrine" aria-label="Ver anúncios perto de você, até 10 km">
+      <span className="cabecalho__pino" aria-hidden="true">
+        <picture>
+          <source srcSet="/icones/pino-3d.webp" type="image/webp" />
+          <img src="/icones/pino-3d.png" alt="" width="18" height="30" />
+        </picture>
+      </span>
+      <span className="cabecalho__perto-texto" aria-hidden="true">
+        <strong>Perto de você</strong>
+        <span>até 10 km</span>
+      </span>
+    </Link>
+  )
+}
 
 // Um link do cabeçalho (verde quando é a tela aberta).
 // Recebe o item ({ id, rotulo, rotuloCabecalho, para }) e se ele está ligado.
@@ -48,13 +72,23 @@ function BuscaDoCabecalho({ busca, onBusca, onFiltros }) {
 
 // Faixa do topo. No computador ela vira uma pílula branca que flutua sobre a página.
 //   • variante "app" (padrão): logo, busca com Filtros, links do perfil, Entrar, Anunciar e menu.
-//   • variante "inicio" (página inicial): logo, Como funciona, Vitrine, Para o comércio,
-//     Entrar, Anunciar e menu. Sem busca.
+//   • variante "inicio" (página inicial): no celular, logo, "Perto de você", menu e a busca animada;
+//     no computador, logo, Como funciona, Vitrine, Para o comércio, Entrar, Anunciar e menu.
 // No celular a busca desce para a segunda linha e os links ficam na barra de baixo.
+// O botão ☰ abre o menu lateral (MenuLateral) em todas as telas.
 // Recebe a variante, o texto da busca e o que fazer em cada botão.
 // Devolve o cabeçalho.
-export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFiltros, onAnunciar, onMenu }) {
+export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFiltros, onAnunciar }) {
   const { papel, logado } = useSessao()
+  const [menuAberto, setMenuAberto] = useState(false)
+  const botaoMenuRef = useRef(null)
+
+  // Fecha o menu e devolve o foco para o botão ☰ (quem usa teclado não se perde).
+  // Não recebe argumentos. Não devolve valor.
+  const fecharMenu = useCallback(() => {
+    setMenuAberto(false)
+    botaoMenuRef.current?.focus()
+  }, [])
   const { pathname } = useLocation()
   const ativo = itemAtivoDaRota(pathname, papel)
   const noInicio = variante === 'inicio'
@@ -72,7 +106,17 @@ export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFil
         <img src="/logo/logo-colorida.png" alt="" width="109" height="44" />
       </Link>
 
-      {noInicio ? null : <BuscaDoCabecalho busca={busca} onBusca={onBusca} onFiltros={onFiltros} />}
+      {noInicio ? (
+        <>
+          <SeloPertoDeVoce />
+          {/* A busca animada fica no cabeçalho fixo: não sai da tela quando a pessoa rola. */}
+          <div className="cabecalho__busca-inicio">
+            <BuscaAnimada />
+          </div>
+        </>
+      ) : (
+        <BuscaDoCabecalho busca={busca} onBusca={onBusca} onFiltros={onFiltros} />
+      )}
 
       <nav className="cabecalho__links" aria-label="Navegação do site">
         {itens.map((item) => (
@@ -98,9 +142,19 @@ export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFil
         </button>
       )}
 
-      <button className="cabecalho__menu" type="button" aria-label="Abrir menu" onClick={onMenu}>
+      <button
+        ref={botaoMenuRef}
+        className="cabecalho__menu"
+        type="button"
+        aria-label="Abrir menu"
+        aria-haspopup="dialog"
+        aria-expanded={menuAberto}
+        onClick={() => setMenuAberto(true)}
+      >
         <IconeMenu />
       </button>
+
+      <MenuLateral aberto={menuAberto} onFechar={fecharMenu} />
     </header>
   )
 }

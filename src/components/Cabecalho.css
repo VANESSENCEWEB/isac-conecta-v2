@@ -10,9 +10,24 @@
   background: var(--cor-fundo-pagina);
 }
 
-/* Página inicial: sem busca, então só uma linha no celular. */
+/* Página inicial no celular: logo, selo "Perto de você" e menu na primeira linha,
+   a busca animada na segunda (o "+ Anunciar" já está no botão do meio da barra de baixo). */
 .cabecalho--inicio {
-  grid-template-areas: "logo anunciar menu";
+  grid-template-areas:
+    "logo perto menu"
+    "busca busca busca";
+  row-gap: 8px;
+  padding-top: var(--espaco-3);
+  padding-bottom: var(--espaco-3);
+}
+
+.cabecalho__busca-inicio {
+  grid-area: busca;
+  min-width: 0;
+}
+
+.cabecalho--inicio .cabecalho__anunciar {
+  display: none;
 }
 
 /* Moderador: sem Anunciar. */
@@ -40,6 +55,20 @@
   height: 44px;
   object-fit: contain;
   object-position: left center;
+  /* O arquivo do logo tem fundo branco: "multiply" deixa o branco da cor da página,
+     então o logo não aparece dentro de um quadrado branco sobre o creme. */
+  mix-blend-mode: multiply;
+  /* O desenho só começa no pixel 77 dos 430 do arquivo (151 de altura): 22,4 px vazios
+     na altura de 44 px. A margem negativa encosta o desenho na margem da página,
+     alinhado com a busca, o card e os botões. */
+  margin-left: calc(44px * -77 / 151);
+}
+
+/* No computador o logo fica dentro da pílula branca e já tem o respiro certo. */
+@media (min-width: 900px) {
+  .cabecalho__logo img {
+    margin-left: 0;
+  }
 }
 
 .cabecalho__anunciar {
@@ -261,7 +290,9 @@
 
   .cabecalho--inicio {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "logo anunciar menu";
+    grid-template-areas:
+      "logo perto menu"
+      "busca busca busca";
   }
 
   .cabecalho--sem-anunciar {
@@ -282,6 +313,7 @@
   .topo-pagina {
     padding: 12px var(--lado, 32px) 8px;
     background: linear-gradient(var(--cor-fundo-pagina) 60%, transparent);
+    box-shadow: none;
   }
 
   .cabecalho {
@@ -379,6 +411,16 @@
     padding-right: 10px;
   }
 
+  /* No computador volta o "+ Anunciar" e o selo "Perto de você" sai (os links ocupam o meio). */
+  .cabecalho--inicio .cabecalho__anunciar {
+    display: inline-flex;
+  }
+
+  .cabecalho--inicio .cabecalho__perto,
+  .cabecalho--inicio .cabecalho__busca-inicio {
+    display: none;
+  }
+
   .cabecalho--inicio .cabecalho__links {
     flex: 1;
     justify-content: flex-start;
@@ -428,8 +470,102 @@
   }
 }
 
+/* --- Selo "Perto de você · até 10 km" (página inicial, celular) ------------ */
+.cabecalho__perto {
+  display: inline-flex;
+  grid-area: perto;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 12px 4px 8px;
+  border: 1px solid color-mix(in oklch, var(--cor-pino) 45%, transparent);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  box-shadow: 0 4px 12px -4px rgb(15 77 58 / 16%);
+  text-decoration: none;
+  transition: box-shadow var(--transicao-botao), transform var(--transicao-botao);
+}
+
+.cabecalho__perto:hover {
+  box-shadow: 0 8px 18px -6px rgb(15 77 58 / 24%);
+  transform: translateY(-1px);
+}
+
+.cabecalho__perto:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 3px;
+}
+
+/* O pin pula de tempos em tempos; a sombra no chão encolhe quando ele sobe. */
+.cabecalho__pino {
+  position: relative;
+  display: inline-flex;
+  width: 18px;
+  height: 34px;
+  padding-bottom: 4px;
+}
+
+.cabecalho__pino img {
+  display: block;
+  width: 18px;
+  height: 30px;
+  animation: cabecalho-pino-pula 2.4s ease-in-out infinite;
+}
+
+.cabecalho__pino::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 12px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 25%);
+  transform: translateX(-50%);
+  animation: cabecalho-pino-sombra 2.4s ease-in-out infinite;
+}
+
+.cabecalho__perto-texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.cabecalho__perto-texto strong {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cabecalho__perto-texto span {
+  color: var(--cor-acao-principal);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@keyframes cabecalho-pino-pula {
+  0%, 55%, 100% { transform: translateY(0); }
+  65% { transform: translateY(-7px); }
+  75% { transform: translateY(0); }
+  82% { transform: translateY(-2px); }
+  88% { transform: translateY(0); }
+}
+
+@keyframes cabecalho-pino-sombra {
+  0%, 55%, 100% { opacity: 1; transform: translateX(-50%) scaleX(1); }
+  65% { opacity: 0.45; transform: translateX(-50%) scaleX(0.55); }
+  75% { opacity: 1; transform: translateX(-50%) scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cabecalho__entrar {
+  .cabecalho__entrar,
+  .cabecalho__perto {
     transition: none;
+  }
+
+  .cabecalho__pino img,
+  .cabecalho__pino::after {
+    animation: none;
   }
 }

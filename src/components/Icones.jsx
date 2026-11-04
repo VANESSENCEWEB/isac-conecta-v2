@@ -49,16 +49,28 @@ export function IconeCasa() {
 }
 
 export function IconeEntrar() {
+  // Seta entrando pela porta (a porta fica à direita). Antes a seta saía da porta e parecia "Sair".
   return (
     <svg viewBox="0 0 22 22" aria-hidden="true">
       <path
-        d="M10 5H6.5A1.5 1.5 0 0 0 5 6.5v9A1.5 1.5 0 0 0 6.5 17H10"
+        d="M12 5h3.5A1.5 1.5 0 0 1 17 6.5v9a1.5 1.5 0 0 1-1.5 1.5H12"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.8"
         strokeLinecap="round"
       />
-      <path d="M10 11h8M15 8l3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 11h9M10 8l3 3-3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+// Pessoa dentro de um círculo: "minha conta". É o ícone do Entrar na barra de baixo do visitante.
+export function IconeConta() {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <circle cx="11" cy="11" r="8.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <circle cx="11" cy="9" r="2.7" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M6.3 16.6c1-1.9 2.7-2.9 4.7-2.9s3.7 1 4.7 2.9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   )
 }
