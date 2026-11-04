@@ -204,6 +204,7 @@
 - [x] Grupo ao vivo com tamanho fixo (4 mensagens, cada uma numa vaga de altura fixa; a conversa vira o aviso "Só conversa"), sem a página "pular"; primeira tela do celular ocupando a altura visível, sem a próxima seção aparecer cortada
 - [x] Requisito "pesquisa e filtros por categoria, localização e palavra-chave": a folha de Filtros ganhou o campo Palavra-chave (a mesma busca do topo, no título e na descrição), junto de Categoria, Bairro e Ordenar
 - [x] Categorias da página inicial com círculo de "vidro" claro tingido da cor da categoria (ícone 3D bem visível)
+- [x] Cabeçalho do celular igual em todas as telas (logo, "Perto de você", ☰ e a busca animada), preso ao rolar; conferido nas 13 telas do visitante, todas com a barra de baixo (Início, Buscar, Anunciar, Salvos, Entrar) e o rodapé
 - [ ] Busca sem diferenciar acento ("fogao" achar "fogão"): precisa de uma migration com a extensão unaccent
 - [ ] Preencher os contatos oficiais do ISAC (WhatsApp, Instagram, e-mail) em `src/dados/contatosIsac.js`: enquanto estiverem vazios, os ícones não aparecem no menu
 
