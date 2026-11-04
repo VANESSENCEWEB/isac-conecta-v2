@@ -20,12 +20,12 @@
   place-items: center;
 }
 
-.detalhe__sem-foto--produtos { background: var(--cor-categoria-produtos-clara); }
-.detalhe__sem-foto--servicos { background: var(--cor-categoria-servicos-clara); }
-.detalhe__sem-foto--imoveis { background: var(--cor-categoria-imoveis-clara); }
-.detalhe__sem-foto--vagas { background: var(--cor-categoria-vagas-clara); }
-.detalhe__sem-foto--eventos { background: var(--cor-categoria-eventos-clara); }
-.detalhe__sem-foto--comunitario { background: var(--cor-categoria-comunitario-clara); }
+.detalhe__sem-foto--produtos { --cat: var(--cor-categoria-produtos-clara); }
+.detalhe__sem-foto--servicos { --cat: var(--cor-categoria-servicos-clara); }
+.detalhe__sem-foto--imoveis { --cat: var(--cor-categoria-imoveis-clara); }
+.detalhe__sem-foto--vagas { --cat: var(--cor-categoria-vagas-clara); }
+.detalhe__sem-foto--eventos { --cat: var(--cor-categoria-eventos-clara); }
+.detalhe__sem-foto--comunitario { --cat: var(--cor-categoria-comunitario-clara); }
 
 .detalhe__acao {
   position: absolute;
@@ -266,18 +266,25 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px 3px 6px;
+  padding: 3px 10px 3px 4px;
   border-radius: var(--raio-pilula);
-  background: color-mix(in srgb, var(--cor-verificado) 12%, white);
-  color: var(--cor-verificado);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.66px;
+  /* Selo de verdade (04/nov): pílula verde cheia, texto branco, roseta dourada com ✓ verde. */
+  background: var(--cor-verificado);
+  color: var(--cor-texto-inverso);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 8px -2px color-mix(in oklch, var(--cor-verificado) 60%, transparent);
 }
 
 .detalhe__selo-verificado svg {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--cor-destaque-selo);
+}
+
+.detalhe__selo-verificado .icone-verificado__check {
+  stroke: var(--cor-verificado);
 }
 
 .detalhe__seguranca {

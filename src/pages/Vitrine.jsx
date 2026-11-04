@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
 import CardAnuncio from '../components/CardAnuncio.jsx'
+import CardSeuAnuncio from '../components/CardSeuAnuncio.jsx'
 import CarrosselDestaque from '../components/CarrosselDestaque.jsx'
 import FolhaFiltros from '../components/FolhaFiltros.jsx'
 import Categoria from '../components/Categoria.jsx'
 import ChipFiltro from '../components/ChipFiltro.jsx'
 import { IconeBusca, IconeEstrela, IconePino, IconeSeta } from '../components/Icones.jsx'
 import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
+import { LINK_DOS_SALVOS } from '../components/itensNavegacao.js'
 import Rodape from '../components/Rodape.jsx'
 import Botao from '../components/Botao.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
@@ -24,6 +26,9 @@ import './Vitrine.css'
 
 // "Mais perto" volta quando entrar o "Perto de mim" (localização da pessoa).
 // Hoje os anúncios ainda não guardam a distância.
+// Em que lugar da lista entra o card "O próximo pode ser o seu" (depois do 3º anúncio).
+const POSICAO_DO_CONVITE = 3
+
 const ORDENS = [
   { id: 'recentes', rotulo: 'Recentes' },
   { id: 'preco', rotulo: 'Menor preço' },
@@ -312,12 +317,12 @@ export default function Vitrine() {
     setPainelLocal((aberto) => !aberto)
   }
 
-  // Salva o anúncio, ou pede login quando a pessoa ainda é visitante.
+  // Salva o anúncio, ou mostra o convite "Entre para ver seus salvos" quando a pessoa ainda é visitante.
   // Recebe o id do anúncio.
   // Não devolve valor.
   function aoFavoritar(id) {
     if (!logado) {
-      navigate('/publicar')
+      navigate(LINK_DOS_SALVOS)
       return
     }
 
@@ -465,11 +470,12 @@ function VitrineCheia({
         <section className="vitrine__bloco vitrine__bloco--destaque" aria-label="Em destaque">
           <div className="vitrine__cabeca">
             <div className="vitrine__cabeca-texto">
-              <h2>
+              <h2 className="vitrine__titulo-destaque">
+                {/* Medalha dourada com brilho (só enfeite, o leitor de tela lê "Em destaque"). */}
                 <span className="vitrine__estrela" aria-hidden="true">
                   <IconeEstrela />
                 </span>
-                Em destaque
+                <span className="vitrine__marca-texto">Em destaque</span>
               </h2>
               <p>Escolhas populares da sua região</p>
             </div>
@@ -503,14 +509,15 @@ function VitrineCheia({
           </div>
         ) : null}
         <div className="vitrine__lista">
-          {visiveis.map((anuncio) => (
-            <CardAnuncio
-              key={anuncio.id}
-              anuncio={anuncio}
-              favorito={estaFavorito(anuncio.id)}
-              onFavoritar={onFavoritar}
-            />
+          {visiveis.map((anuncio, posicao) => (
+            <Fragment key={anuncio.id}>
+              <CardAnuncio anuncio={anuncio} favorito={estaFavorito(anuncio.id)} onFavoritar={onFavoritar} />
+              {/* Depois do 3º anúncio, o convite "O próximo pode ser o seu". */}
+              {posicao === POSICAO_DO_CONVITE - 1 ? <CardSeuAnuncio /> : null}
+            </Fragment>
           ))}
+          {/* Lista curta (menos de 3): o convite vai no fim. */}
+          {visiveis.length > 0 && visiveis.length < POSICAO_DO_CONVITE ? <CardSeuAnuncio /> : null}
         </div>
         {temMais ? (
           <button className="vitrine__mais" type="button" onClick={onVerMais} disabled={carregandoMais}>

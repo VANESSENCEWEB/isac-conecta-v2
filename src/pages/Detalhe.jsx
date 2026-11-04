@@ -17,6 +17,7 @@ import {
   IconeVoltar,
 } from '../components/Icones.jsx'
 import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
+import { LINK_DOS_SALVOS } from '../components/itensNavegacao.js'
 import Rodape from '../components/Rodape.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
 import { useSessao } from '../hooks/useSessao.js'
@@ -44,7 +45,6 @@ export default function Detalhe() {
   const [carga, setCarga] = useState({ id: null, anuncio: null, erro: '' })
   const [tentativa, setTentativa] = useState(0)
   const [busca, setBusca] = useState('')
-  const [aviso, setAviso] = useState('')
   const [copia, setCopia] = useState('')
 
   // Busca o anúncio quando o id da rota muda (ou ao tentar de novo).
@@ -93,8 +93,9 @@ export default function Detalhe() {
       return
     }
 
+    // Visitante: mostra o convite "Entre para ver seus salvos" (e não o de publicar).
     if (!logado) {
-      navigate('/publicar')
+      navigate(LINK_DOS_SALVOS)
       return
     }
 
@@ -148,10 +149,11 @@ export default function Detalhe() {
         <NavegacaoInferior />
       </div>
 
-      {aviso || erroFavoritos ? (
+      {/* Aviso quando o banco não conseguiu salvar o coração. */}
+      {erroFavoritos ? (
         <div className="detalhe__aviso" role="status">
           <Alerta tipo="informacao" titulo="Aviso">
-            {aviso || erroFavoritos}
+            {erroFavoritos}
           </Alerta>
         </div>
       ) : null}
@@ -177,7 +179,6 @@ export default function Detalhe() {
           onVoltar={voltar}
           onCompartilhar={compartilhar}
           copia={copia}
-          onAviso={setAviso}
         />
       ) : (
         <main className="detalhe__vazio">
@@ -195,7 +196,7 @@ export default function Detalhe() {
 // Miolo do detalhe: foto, preço, quem anunciou, descrição e WhatsApp.
 // Recebe o anúncio e as ações da foto e do coração.
 // Devolve o conteúdo.
-function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, copia, onAviso }) {
+function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, copia }) {
   const categoria = buscarCategoria(anuncio.categoria)
   const preco = formatarPreco(anuncio)
   const foto = anuncio.fotos[0]
@@ -265,7 +266,7 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
           {anuncio.verificado ? (
             <CartaoVerificado anuncio={anuncio} />
           ) : anuncio.origem === 'importado' ? (
-            <CartaoGrupo anuncio={anuncio} onAviso={onAviso} />
+            <CartaoGrupo anuncio={anuncio} />
           ) : null}
         </section>
 
@@ -322,9 +323,13 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
 }
 
 // Cartão de quem veio do grupo e ainda não é verificado.
-// Recebe o anúncio e a função que mostra um aviso.
+// Pela regra dos convites (D15), o anúncio do grupo só vai ao ar depois que o dono
+// autoriza pelo link do ISAC. Por isso não existe mais o botão "Sou o autor, quero remover":
+// o dono já tem conta e encerra o anúncio em "Meus anúncios", como qualquer outro.
+// Quem não for o dono e achar algo errado usa o "Denunciar" desta mesma página.
+// Recebe o anúncio.
 // Devolve o cartão.
-function CartaoGrupo({ anuncio, onAviso }) {
+function CartaoGrupo({ anuncio }) {
   return (
     <article className="detalhe__cartao">
       <span className="detalhe__marca detalhe__marca--grupo" aria-hidden="true">
@@ -333,9 +338,6 @@ function CartaoGrupo({ anuncio, onAviso }) {
       <div>
         <h2>Do grupo do bairro</h2>
         <p>{anuncio.textoOrigem}</p>
-        <button type="button" onClick={() => onAviso('Remover um anúncio do grupo entra numa etapa seguinte.')}>
-          Sou o autor, quero remover
-        </button>
       </div>
     </article>
   )

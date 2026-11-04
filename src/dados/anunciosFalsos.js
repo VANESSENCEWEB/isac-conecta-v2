@@ -19,7 +19,7 @@ const anunciosFalsos = [
     nomeAnunciante: 'Maria',
     apelido: 'Maria (apelido no grupo)',
     origem: 'importado',
-    textoOrigem: 'Importado da conversa do grupo. A equipe do ISAC revisou o anúncio, mas o anunciante não é verificado.',
+    textoOrigem: 'Veio do grupo do bairro e só foi publicado depois que a própria pessoa autorizou, pelo convite do ISAC. A equipe revisou o anúncio, mas quem anuncia ainda não é verificado.',
     qtdAgrupados: 2,
     fotos: ['/fotos/fogao.jpg'],
     detalhes: [

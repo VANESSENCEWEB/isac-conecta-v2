@@ -145,11 +145,27 @@ export function IconeEscudo() {
   )
 }
 
+// Selo de verificado em forma de roseta (a "estrelinha recortada" dos selos oficiais),
+// cheia na cor do texto (currentColor), com o ✓ branco por cima.
+// O ✓ tem a classe "icone-verificado__check": quem quiser outra cor muda pelo CSS.
+// Não recebe argumentos. Devolve o desenho, escondido do leitor de tela.
 export function IconeVerificado() {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M5.2 8.2 7.1 10l3.7-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="icone-verificado">
+      <polygon
+        points="8.00,0.30 9.68,1.72 11.85,1.33 12.60,3.40 14.67,4.15 14.28,6.32 15.70,8.00 14.28,9.68 14.67,11.85 12.60,12.60 11.85,14.67 9.68,14.28 8.00,15.70 6.32,14.28 4.15,14.67 3.40,12.60 1.33,11.85 1.72,9.68 0.30,8.00 1.72,6.32 1.33,4.15 3.40,3.40 4.15,1.33 6.32,1.72"
+        fill="currentColor"
+        strokeLinejoin="round"
+      />
+      <path
+        className="icone-verificado__check"
+        d="M5.1 8.2 7.1 10.1l3.8-4.2"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 }

@@ -108,12 +108,12 @@
   background: var(--cor-fundo-pagina);
 }
 
-.meus__foto--produtos { background: var(--cor-categoria-produtos); }
-.meus__foto--servicos { background: var(--cor-categoria-servicos); }
-.meus__foto--imoveis { background: var(--cor-categoria-imoveis-clara); }
-.meus__foto--vagas { background: var(--cor-categoria-vagas); }
-.meus__foto--eventos { background: var(--cor-categoria-eventos); }
-.meus__foto--comunitario { background: var(--cor-categoria-comunitario); }
+.meus__foto--produtos { --cat: var(--cor-categoria-produtos); }
+.meus__foto--servicos { --cat: var(--cor-categoria-servicos); }
+.meus__foto--imoveis { --cat: var(--cor-categoria-imoveis-clara); }
+.meus__foto--vagas { --cat: var(--cor-categoria-vagas); }
+.meus__foto--eventos { --cat: var(--cor-categoria-eventos); }
+.meus__foto--comunitario { --cat: var(--cor-categoria-comunitario); }
 
 .meus__info {
   display: flex;

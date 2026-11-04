@@ -359,12 +359,12 @@
   object-fit: contain;
 }
 
-.convite-aberto__foto--produtos { background: var(--cor-categoria-produtos-clara); }
-.convite-aberto__foto--servicos { background: var(--cor-categoria-servicos-clara); }
-.convite-aberto__foto--imoveis { background: var(--cor-categoria-imoveis-clara); }
-.convite-aberto__foto--vagas { background: var(--cor-categoria-vagas-clara); }
-.convite-aberto__foto--eventos { background: var(--cor-categoria-eventos-clara); }
-.convite-aberto__foto--comunitario { background: var(--cor-categoria-comunitario-clara); }
+.convite-aberto__foto--produtos { --cat: var(--cor-categoria-produtos-clara); }
+.convite-aberto__foto--servicos { --cat: var(--cor-categoria-servicos-clara); }
+.convite-aberto__foto--imoveis { --cat: var(--cor-categoria-imoveis-clara); }
+.convite-aberto__foto--vagas { --cat: var(--cor-categoria-vagas-clara); }
+.convite-aberto__foto--eventos { --cat: var(--cor-categoria-eventos-clara); }
+.convite-aberto__foto--comunitario { --cat: var(--cor-categoria-comunitario-clara); }
 
 .convite-aberto__info {
   display: flex;

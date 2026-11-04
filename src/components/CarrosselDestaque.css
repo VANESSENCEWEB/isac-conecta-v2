@@ -39,14 +39,17 @@
   padding: 19px 8px;
   border: 0;
   border-radius: var(--raio-pilula);
-  background: color-mix(in srgb, var(--cor-acao-principal) 20%, transparent) content-box;
+  background: color-mix(in srgb, var(--cor-acao-publicar) 25%, transparent) content-box;
   background-clip: content-box;
   cursor: pointer;
 }
 
+/* Ponto ativo: um tracinho de 20 px.
+   Antes era "background: ...", que desfazia o "content-box" e pintava a área de toque
+   inteira (aquela mancha verde grande). Agora só a cor muda; a área de toque continua invisível. */
 .carrossel-destaque__ponto--ativo {
   width: 20px;
-  background: var(--cor-acao-principal);
+  background-color: var(--cor-acao-publicar);
 }
 
 .carrossel-destaque__ponto:focus-visible {

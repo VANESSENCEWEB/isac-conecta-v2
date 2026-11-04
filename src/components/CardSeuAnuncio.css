@@ -1,0 +1,92 @@
+/* =============================================================================
+   CARD "O PRÓXIMO PODE SER O SEU" (no meio da lista da Vitrine)
+   Contorno tracejado terracota, como um espaço vazio esperando um anúncio.
+   Só cores dos tokens. O card inteiro é o link (alvo de toque grande).
+   ============================================================================= */
+
+.card-seu-anuncio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 88px;
+  padding: 14px;
+  border: 2px dashed color-mix(in oklch, var(--cor-acao-publicar) 55%, transparent);
+  border-radius: 22px;
+  background: color-mix(in oklch, var(--cor-acao-publicar) 6%, var(--cor-fundo-superficie));
+  color: var(--cor-texto-principal);
+  text-decoration: none;
+  transition: border-color var(--transicao-botao), transform var(--transicao-botao);
+}
+
+.card-seu-anuncio:hover {
+  border-color: var(--cor-acao-publicar);
+  transform: translateY(-2px);
+}
+
+.card-seu-anuncio:focus-visible {
+  outline: 3px solid var(--cor-acao-publicar);
+  outline-offset: 3px;
+}
+
+.card-seu-anuncio__icone {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 12px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-acao-publicar);
+  color: var(--cor-texto-sobre-publicar);
+}
+
+.card-seu-anuncio__icone svg {
+  width: 100%;
+  height: 100%;
+}
+
+.card-seu-anuncio__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.card-seu-anuncio__texto strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.card-seu-anuncio__texto span {
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.card-seu-anuncio__acao {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  color: var(--cor-texto-link);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.card-seu-anuncio__acao svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-seu-anuncio {
+    transition: none;
+  }
+
+  .card-seu-anuncio:hover {
+    transform: none;
+  }
+}

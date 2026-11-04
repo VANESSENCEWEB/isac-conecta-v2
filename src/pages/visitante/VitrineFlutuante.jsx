@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IconeCoracao, IconePino } from '../../components/Icones.jsx'
 import { useFavoritos } from '../../contexto/favoritos.js'
+import useSalvarOuConvidar from '../../hooks/useSalvarOuConvidar.js'
 import { buscarCategoria } from '../../dados/categorias.js'
 import { buscarAnuncios, buscarDestaques } from '../../services/anuncios.js'
 import { formatarPreco } from '../../utils/formatarPreco.js'
@@ -91,7 +92,9 @@ function CardsCarregando() {
 // Recebe "pausado" (o botão Pausar animação da página).
 // Devolve o bloco.
 export default function VitrineFlutuante({ pausado = false }) {
-  const { alternarFavorito, estaFavorito } = useFavoritos()
+  const { estaFavorito } = useFavoritos()
+  // Coração: salva, ou leva o visitante ao convite "Entre para ver seus salvos".
+  const aoTocarNoCoracao = useSalvarOuConvidar()
   const [parado] = useState(prefereMenosMovimento)
   const [emCima, setEmCima] = useState(false) // mouse ou foco dentro do palco
   const [giro, setGiro] = useState(0)
@@ -164,7 +167,7 @@ export default function VitrineFlutuante({ pausado = false }) {
               anuncio={anuncio}
               lugar={(posicao + giro) % total}
               salvo={estaFavorito(anuncio.id)}
-              onSalvar={alternarFavorito}
+              onSalvar={aoTocarNoCoracao}
             />
           ))}
         </ul>
