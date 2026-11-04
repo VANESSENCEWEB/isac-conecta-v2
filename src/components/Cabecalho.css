@@ -1,24 +1,16 @@
 .cabecalho {
   display: grid;
+  /* CELULAR (todas as telas, igual à página inicial):
+     logo, selo "Perto de você" e menu na primeira linha; a busca animada na segunda.
+     O "+ Anunciar" e os links ficam na barra de baixo. */
   grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas:
-    "logo anunciar menu"
-    "busca busca busca";
-  align-items: center;
-  gap: 14px var(--espaco-2);
-  padding: var(--espaco-4) var(--lado, var(--espaco-5)) var(--espaco-3);
-  background: var(--cor-fundo-pagina);
-}
-
-/* Página inicial no celular: logo, selo "Perto de você" e menu na primeira linha,
-   a busca animada na segunda (o "+ Anunciar" já está no botão do meio da barra de baixo). */
-.cabecalho--inicio {
   grid-template-areas:
     "logo perto menu"
     "busca busca busca";
-  row-gap: 8px;
-  padding-top: var(--espaco-3);
-  padding-bottom: var(--espaco-3);
+  align-items: center;
+  gap: 8px var(--espaco-2);
+  padding: var(--espaco-3) var(--lado, var(--espaco-5));
+  background: var(--cor-fundo-pagina);
 }
 
 .cabecalho__busca-inicio {
@@ -26,16 +18,12 @@
   min-width: 0;
 }
 
-.cabecalho--inicio .cabecalho__anunciar {
-  display: none;
-}
-
-/* Moderador: sem Anunciar. */
-.cabecalho--sem-anunciar {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "logo menu"
-    "busca busca";
+/* No celular a busca em pílula do computador e o "+ Anunciar" do topo não aparecem. */
+@media (max-width: 899px) {
+  .cabecalho .cabecalho__busca,
+  .cabecalho .cabecalho__anunciar {
+    display: none;
+  }
 }
 
 .cabecalho__logo {
@@ -280,29 +268,9 @@
   font-weight: 800;
 }
 
-/* A partir do tablet, logo, busca, Anunciar e menu ficam na mesma linha. */
-@media (min-width: 768px) {
-  .cabecalho {
-    grid-template-columns: auto minmax(180px, 1fr) auto auto;
-    grid-template-areas: "logo busca anunciar menu";
-    column-gap: 16px;
-  }
-
-  .cabecalho--inicio {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "logo perto menu"
-      "busca busca busca";
-  }
-
-  .cabecalho--sem-anunciar {
-    grid-template-columns: auto minmax(180px, 1fr) auto;
-    grid-template-areas: "logo busca menu";
-  }
-
-  .cabecalho__anunciar {
-    white-space: nowrap;
-  }
+/* Tablet (768 a 899 px): continua o cabeçalho do celular, só com mais espaço nas laterais. */
+.cabecalho__anunciar {
+  white-space: nowrap;
 }
 
 /* Computador: o cabeçalho vira uma pílula branca que flutua sobre a página,
@@ -411,13 +379,9 @@
     padding-right: 10px;
   }
 
-  /* No computador volta o "+ Anunciar" e o selo "Perto de você" sai (os links ocupam o meio). */
-  .cabecalho--inicio .cabecalho__anunciar {
-    display: inline-flex;
-  }
-
-  .cabecalho--inicio .cabecalho__perto,
-  .cabecalho--inicio .cabecalho__busca-inicio {
+  /* No computador o selo "Perto de você" e a busca animada saem (os links e a busca em pílula ocupam o meio). */
+  .cabecalho .cabecalho__perto,
+  .cabecalho .cabecalho__busca-inicio {
     display: none;
   }
 

@@ -71,10 +71,12 @@ function BuscaDoCabecalho({ busca, onBusca, onFiltros }) {
 }
 
 // Faixa do topo. No computador ela vira uma pílula branca que flutua sobre a página.
+// NO CELULAR (até 899 px) o cabeçalho é IGUAL em todas as telas, como na página inicial:
+//   logo, "Perto de você" e menu na primeira linha; a busca animada na segunda.
+//   O "+ Anunciar" e os links ficam na barra de baixo.
+// NO COMPUTADOR:
 //   • variante "app" (padrão): logo, busca com Filtros, links do perfil, Entrar, Anunciar e menu.
-//   • variante "inicio" (página inicial): no celular, logo, "Perto de você", menu e a busca animada;
-//     no computador, logo, Como funciona, Vitrine, Para o comércio, Entrar, Anunciar e menu.
-// No celular a busca desce para a segunda linha e os links ficam na barra de baixo.
+//   • variante "inicio" (página inicial): logo, Como funciona, Vitrine, Para o comércio, Entrar, Anunciar e menu.
 // O botão ☰ abre o menu lateral (MenuLateral) em todas as telas.
 // Recebe a variante, o texto da busca e o que fazer em cada botão.
 // Devolve o cabeçalho.
@@ -106,17 +108,15 @@ export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFil
         <img src="/logo/logo-colorida.png" alt="" width="109" height="44" />
       </Link>
 
-      {noInicio ? (
-        <>
-          <SeloPertoDeVoce />
-          {/* A busca animada fica no cabeçalho fixo: não sai da tela quando a pessoa rola. */}
-          <div className="cabecalho__busca-inicio">
-            <BuscaAnimada />
-          </div>
-        </>
-      ) : (
-        <BuscaDoCabecalho busca={busca} onBusca={onBusca} onFiltros={onFiltros} />
-      )}
+      {/* Celular (todas as telas): selo "Perto de você" e a busca animada, iguais à página inicial.
+          Na página inicial a busca cuida de si; nas outras telas ela fica ligada à busca da página. */}
+      <SeloPertoDeVoce />
+      <div className="cabecalho__busca-inicio">
+        {noInicio ? <BuscaAnimada /> : <BuscaAnimada valor={busca} onMudar={onBusca} onFiltros={onFiltros} />}
+      </div>
+
+      {/* Computador: a busca em pílula dentro do cabeçalho (fora da página inicial). */}
+      {noInicio ? null : <BuscaDoCabecalho busca={busca} onBusca={onBusca} onFiltros={onFiltros} />}
 
       <nav className="cabecalho__links" aria-label="Navegação do site">
         {itens.map((item) => (
