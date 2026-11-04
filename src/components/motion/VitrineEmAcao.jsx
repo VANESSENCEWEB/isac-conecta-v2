@@ -11,12 +11,12 @@ import {
 import usePrefereMenosMovimento from './usePrefereMenosMovimento.js'
 import './VitrineEmAcao.css'
 
-// As três etapas do topo do card (acendem conforme a fase).
-const ETAPAS = [
-  { rotulo: 'Grupo', ate: 'digitando' },
-  { rotulo: 'IA lê', ate: 'lendo' },
-  { rotulo: 'Vitrine', ate: 'card' },
-]
+// As três etapas do topo do card. Acende só a etapa da fase de agora:
+// mensagem chegando → Grupo; IA lendo → IA lê; anúncio pronto e no ar → Vitrine.
+const ETAPAS = ['Grupo', 'IA lê', 'Vitrine']
+
+// Qual etapa acende em cada fase (posição na lista ETAPAS).
+const ETAPA_DA_FASE = { digitando: 0, lendo: 1, card: 2, vitrine: 2 }
 
 // Diz se o card está aparecendo na tela (para não gastar bateria animando fora da vista).
 // Recebe a referência do elemento.
@@ -83,7 +83,8 @@ function TextoDaMensagem({ exemplo, letras, lida }) {
 
 // Card verde da página inicial: mostra, em movimento, a ideia do ISAC Conecta.
 // Uma mensagem chega no grupo → a IA lê e acha categoria, preço e bairro →
-// vira um anúncio arrumado → entra na vitrine ("No ar"). São 3 exemplos em loop.
+// a mensagem sai e o anúncio arrumado entra no mesmo lugar → ganha o selo "No ar".
+// Nada fica por cima de nada. São 3 exemplos em loop.
 // Para quem pediu menos movimento, fica parado no resultado final (o anúncio pronto).
 // Pausa sozinho quando sai da tela ou a aba fica escondida.
 // Não recebe propriedades.
@@ -97,8 +98,8 @@ export default function VitrineEmAcao() {
 
   const exemplo = EXEMPLOS_DA_VITRINE[estado.exemplo]
   const categoria = categorias.find((item) => item.id === exemplo.categoria)
-  const degrau = FASES.indexOf(estado.fase)
-  const lida = degrau >= 1
+  const lida = FASES.indexOf(estado.fase) >= 1
+  const etapaAcesa = ETAPA_DA_FASE[estado.fase]
 
   return (
     <figure
@@ -112,9 +113,9 @@ export default function VitrineEmAcao() {
         <span className="vitrine-acao__aurora vitrine-acao__aurora--2" />
 
         <ol className="vitrine-acao__etapas">
-          {ETAPAS.map((etapa, posicao) => (
-            <li key={etapa.rotulo} className={posicao <= degrau ? 'vitrine-acao__etapa--acesa' : undefined}>
-              {etapa.rotulo}
+          {ETAPAS.map((rotulo, posicao) => (
+            <li key={rotulo} className={posicao === etapaAcesa ? 'vitrine-acao__etapa--acesa' : undefined}>
+              {rotulo}
             </li>
           ))}
         </ol>

@@ -16,7 +16,7 @@
   grid-template-areas:
     "logo perto menu"
     "busca busca busca";
-  row-gap: 10px;
+  row-gap: 8px;
   padding-top: var(--espaco-3);
   padding-bottom: var(--espaco-3);
 }
@@ -58,6 +58,17 @@
   /* O arquivo do logo tem fundo branco: "multiply" deixa o branco da cor da página,
      então o logo não aparece dentro de um quadrado branco sobre o creme. */
   mix-blend-mode: multiply;
+  /* O desenho só começa no pixel 77 dos 430 do arquivo (151 de altura): 22,4 px vazios
+     na altura de 44 px. A margem negativa encosta o desenho na margem da página,
+     alinhado com a busca, o card e os botões. */
+  margin-left: calc(44px * -77 / 151);
+}
+
+/* No computador o logo fica dentro da pílula branca e já tem o respiro certo. */
+@media (min-width: 900px) {
+  .cabecalho__logo img {
+    margin-left: 0;
+  }
 }
 
 .cabecalho__anunciar {

@@ -43,10 +43,12 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-top: 8px; /* respiro extra entre as categorias e os botões */
 }
 
 .inicio-cel__acoes .botao {
   width: 100%;
+  max-width: none; /* o .botao tem largura máxima; aqui ele vai de margem a margem */
   min-height: 48px;
   text-decoration: none;
 }

@@ -77,11 +77,12 @@
 }
 
 .vitrine-acao__etapas li {
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: var(--raio-pilula);
   background: color-mix(in oklch, var(--cor-texto-inverso) 12%, transparent);
-  color: color-mix(in oklch, var(--cor-texto-inverso) 70%, transparent);
-  font-size: 10px;
+  color: color-mix(in oklch, var(--cor-texto-inverso) 72%, transparent);
+  font-size: 9.5px;
+  line-height: 14px;
   font-weight: 800;
   letter-spacing: 0.02em;
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -95,7 +96,7 @@
 /* --- Bolha do grupo ---------------------------------------------------------- */
 .vitrine-acao__bolha {
   position: absolute;
-  top: 36px;
+  top: 34px;
   left: 12px;
   width: 57%;
   padding: 7px 10px 8px;
@@ -106,7 +107,6 @@
   box-shadow: 0 6px 14px -8px rgb(0 0 0 / 45%);
   transform-origin: top left;
   animation: vitrine-chegar 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-  transition: opacity 0.5s ease, transform 0.5s ease, filter 0.5s ease;
 }
 
 .vitrine-acao__nome {
@@ -161,18 +161,18 @@
   animation: vitrine-scanner 1.1s ease-in-out 2;
 }
 
-/* Quando o anúncio aparece, a mensagem do grupo fica para trás. */
+/* Quando o anúncio aparece, a mensagem do grupo sai pela esquerda (o anúncio entra no lugar dela).
+   É uma animação (e não transição) porque a animação de entrada "segura" a opacidade em 1. */
 .vitrine-acao--card .vitrine-acao__bolha,
 .vitrine-acao--vitrine .vitrine-acao__bolha {
-  opacity: 0.45;
-  filter: saturate(0.6);
-  transform: scale(0.94);
+  opacity: 0; /* também vale no modo parado (menos animação), em que não há animação */
+  animation: vitrine-sair 0.28s ease-in forwards;
 }
 
 /* --- O que a IA achou (pílulas que saltam da mensagem) ----------------------- */
 .vitrine-acao__chips {
   position: absolute;
-  top: 38px;
+  top: 34px;
   right: 12px;
   display: flex;
   flex-direction: column;
@@ -202,27 +202,28 @@
 
 /* Quando o anúncio aparece, as pílulas "caem" dentro dele. */
 .vitrine-acao--card .vitrine-acao__chips li {
-  animation: vitrine-chip-entrar-no-card 0.4s ease-in both;
-  animation-delay: calc(var(--ordem) * 0.06s);
+  animation: vitrine-chip-entrar-no-card 0.28s ease-in both;
+  animation-delay: calc(var(--ordem) * 0.04s);
 }
 
 /* --- O anúncio arrumado ------------------------------------------------------ */
 .vitrine-acao__card {
   position: absolute;
+  top: 40px;
   right: 12px;
-  bottom: 12px;
+  left: 12px;
   display: flex;
   align-items: center;
-  gap: 9px;
-  width: 66%;
-  padding: 8px 10px;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: 16px;
   background: var(--cor-fundo-superficie);
   color: var(--cor-texto-principal);
   box-shadow: 0 14px 26px -12px rgb(0 0 0 / 55%);
   opacity: 0;
-  transform: translateY(16px) scale(0.85);
-  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+  transform: translateX(28px) scale(0.9);
+  /* Só entra depois que a mensagem saiu (0,3 s): as duas nunca aparecem uma em cima da outra. */
+  transition: opacity 0.35s ease 0.3s, transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.3s;
 }
 
 .vitrine-acao--card .vitrine-acao__card,
@@ -236,9 +237,9 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
 }
 
 .vitrine-acao__circulo img {
@@ -270,7 +271,7 @@
 .vitrine-acao__info strong {
   overflow: hidden;
   font-family: var(--fonte-titulo);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -279,7 +280,7 @@
 .vitrine-acao__info span {
   overflow: hidden;
   color: var(--cor-texto-secundario);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -313,30 +314,36 @@
 /* Cartas "fantasma" atrás do anúncio: a vitrine enchendo. */
 .vitrine-acao__pilha span {
   position: absolute;
+  top: 40px;
   right: 12px;
-  bottom: 12px;
-  width: 66%;
-  height: 54px;
+  left: 12px;
+  height: 64px;
   border-radius: 16px;
   background: color-mix(in oklch, var(--cor-fundo-superficie) 35%, transparent);
   opacity: 0;
   transition: opacity 0.4s ease, transform 0.5s ease;
 }
 
+/* As cartas da vitrine aparecem embaixo do anúncio, como uma pilha. */
 .vitrine-acao--vitrine .vitrine-acao__pilha span:first-child {
   opacity: 1;
-  transform: translate(-8px, -10px) rotate(-4deg);
+  transform: translateY(10px) scale(0.94);
 }
 
 .vitrine-acao--vitrine .vitrine-acao__pilha span:last-child {
-  opacity: 0.7;
-  transform: translate(-16px, -20px) rotate(-8deg);
+  opacity: 0.6;
+  transform: translateY(20px) scale(0.88);
 }
 
 /* --- Animações --------------------------------------------------------------- */
 @keyframes vitrine-chegar {
   from { opacity: 0; transform: translateY(10px) scale(0.92); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes vitrine-sair {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(-24px) scale(0.92); }
 }
 
 @keyframes vitrine-piscar {
@@ -367,6 +374,13 @@
 
 @keyframes vitrine-aurora-2 {
   to { transform: translate(35%, -20%) scale(1.2); }
+}
+
+/* Celular bem baixo (ex.: 360 × 640): o card fica um pouco menor para os botões caberem. */
+@media (max-height: 660px) {
+  .vitrine-acao {
+    --vitrine-altura: 128px;
+  }
 }
 
 /* Telas maiores (tablet): um pouco mais de espaço para as letras. */
