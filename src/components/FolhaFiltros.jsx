@@ -11,7 +11,17 @@ const ORDENS = [
 ]
 
 // O que a folha guarda quando a pessoa ainda não escolheu nada.
-const PADRAO = { categoria: 'todos', bairro: '', ordem: 'recentes' }
+const PADRAO = { busca: '', categoria: 'todos', bairro: '', ordem: 'recentes' }
+
+// Ícone de lupa do campo Palavra-chave.
+function IconeLupa() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
 
 // Ícone de fechar (X). Escondido do leitor de tela: o botão tem aria-label.
 function IconeFechar() {
@@ -66,6 +76,27 @@ function PainelDaFolha({ valores, bairros, onAplicar, onFechar }) {
         </header>
 
         <div className="folha-filtros__corpo">
+          {/* Palavra-chave: a mesma busca do topo (procura no título e na descrição do anúncio). */}
+          <section className="folha-filtros__grupo">
+            <label className="folha-filtros__rotulo" htmlFor="filtro-palavra">Palavra-chave</label>
+            <div className="folha-filtros__campo">
+              <IconeLupa />
+              <input
+                id="filtro-palavra"
+                type="search"
+                value={rascunho.busca}
+                maxLength={80}
+                placeholder="Ex.: fogão, diarista, casa em Gaibu"
+                autoComplete="off"
+                enterKeyHint="search"
+                onChange={(evento) => escolher('busca', evento.target.value)}
+                onKeyDown={(evento) => {
+                  if (evento.key === 'Enter') onAplicar(rascunho)
+                }}
+              />
+            </div>
+          </section>
+
           <section className="folha-filtros__grupo" aria-labelledby="filtro-categoria">
             <h3 id="filtro-categoria">Categoria</h3>
             <div className="folha-filtros__pilulas">
@@ -128,14 +159,14 @@ function PainelDaFolha({ valores, bairros, onAplicar, onFechar }) {
 }
 
 // Folha de Filtros que sobe de baixo (padrão de filtro no celular).
-// Mostra Categoria, Bairro e Ordenar por; embaixo, "Limpar" e "Ver anúncios".
+// Mostra Palavra-chave, Categoria, Bairro (localização) e Ordenar por; embaixo, "Limpar" e "Ver anúncios".
 // A escolha só vale ao tocar em "Ver anúncios" (até lá é um rascunho, dá para desistir).
 // Fecha com X, Esc ou tocando fora. No computador vira uma caixa no meio da tela.
 // Recebe:
 //   aberto     → true mostra a folha
-//   valores    → { categoria, bairro, ordem } de agora
+//   valores    → { busca, categoria, bairro, ordem } de agora
 //   bairros    → lista de nomes de bairro com anúncio
-//   onAplicar  → função que recebe { categoria, bairro, ordem } escolhidos
+//   onAplicar  → função que recebe { busca, categoria, bairro, ordem } escolhidos
 //   onFechar   → função que fecha sem mudar nada
 // Devolve a folha, ou nada quando está fechada.
 export default function FolhaFiltros({ aberto, valores = PADRAO, bairros = [], onAplicar, onFechar }) {

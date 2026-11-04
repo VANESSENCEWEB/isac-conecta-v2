@@ -288,9 +288,12 @@ export default function Vitrine() {
   }, [pathname, navigate])
 
   // Aplica o que a pessoa escolheu na folha de Filtros e fecha.
-  // Recebe { categoria, bairro, ordem }.
+  // Recebe { busca, categoria, bairro, ordem }.
   // Não devolve valor.
   function aplicarFiltros(filtros) {
+    // A palavra-chave vale na hora (sem esperar os 0,4 s da digitação no topo).
+    setBusca(filtros.busca)
+    setBuscaAplicada(filtros.busca.trim())
     setCategoria(filtros.categoria)
     setBairro(filtros.bairro)
     setOrdem(filtros.ordem)
@@ -363,7 +366,7 @@ export default function Vitrine() {
 
       <FolhaFiltros
         aberto={painelAberto}
-        valores={{ categoria, bairro, ordem }}
+        valores={{ busca, categoria, bairro, ordem }}
         bairros={bairros}
         onAplicar={aplicarFiltros}
         onFechar={fecharPainel}
