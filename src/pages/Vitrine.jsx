@@ -339,7 +339,6 @@ export default function Vitrine() {
           onBusca={setBusca}
           onFiltros={alternarFiltros}
           onAnunciar={() => navigate('/publicar')}
-          onMenu={avisarProximaEtapa}
         />
         <NavegacaoInferior />
       </div>
