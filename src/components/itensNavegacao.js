@@ -71,6 +71,109 @@ export function itensDaBarra(papel) {
 // Links do cabeçalho do visitante, no desktop (Entrar vira um botão à parte).
 const CABECALHO_DO_VISITANTE = [{ id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine', Icone: IconeCasa }]
 
+// Links do cabeçalho no COMPUTADOR, para quem entrou (no computador não existe a barra de baixo).
+// Ficam só as páginas do dia a dia; o resto vai para o menu da conta (MenuDaConta), o ☰ e o rodapé.
+// "Perfil" não entra aqui: ele é o botão da conta, com o nome da pessoa.
+const CABECALHO_POR_PERFIL = {
+  morador: [
+    { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine' },
+    { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
+    { id: 'salvos', rotulo: 'Salvos', para: LINK_DOS_SALVOS },
+  ],
+  comercio: [
+    { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine' },
+    { id: 'negocio', rotulo: 'Meu negócio', para: '/negocio' },
+    { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
+  ],
+  moderador: [
+    { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine' },
+    { id: 'fila', rotulo: 'Fila', para: '/equipe/fila' },
+    { id: 'denuncias', rotulo: 'Denúncias', para: '/equipe/denuncias' },
+    { id: 'painel', rotulo: 'Painel', para: '/equipe/painel' },
+  ],
+}
+
+// Atalhos de cada perfil, em grupos. É a lista do menu da conta (cabeçalho, no computador),
+// do grupo "Sua área" no menu ☰ e da coluna da conta no rodapé. Uma lista só = os três iguais.
+// Cada grupo: { titulo, itens: [{ id, rotulo, para }] }.
+const ATALHOS_POR_PERFIL = {
+  morador: [
+    {
+      titulo: 'Minha conta',
+      itens: [
+        { id: 'perfil', rotulo: 'Meu perfil', para: '/perfil' },
+        { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
+        { id: 'salvos', rotulo: 'Salvos', para: LINK_DOS_SALVOS },
+        { id: 'historico', rotulo: 'Vistos e contatos', para: '/perfil?aba=historico' },
+        { id: 'dados', rotulo: 'Meus dados', para: '/perfil?aba=dados' },
+      ],
+    },
+    {
+      titulo: 'Tem um negócio?',
+      itens: [{ id: 'selo', rotulo: 'Pedir o selo de comércio', para: '/negocio/selo' }],
+    },
+  ],
+  comercio: [
+    {
+      titulo: 'Meu negócio',
+      itens: [
+        { id: 'negocio', rotulo: 'Área do comércio', para: '/negocio' },
+        { id: 'destaque', rotulo: 'Contratar destaque', para: '/negocio/destaque' },
+        { id: 'selo', rotulo: 'Selo de verificado', para: '/negocio/selo' },
+      ],
+    },
+    {
+      titulo: 'Minha conta',
+      itens: [
+        { id: 'perfil', rotulo: 'Meu perfil', para: '/perfil' },
+        { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
+        { id: 'salvos', rotulo: 'Salvos', para: LINK_DOS_SALVOS },
+        { id: 'dados', rotulo: 'Meus dados', para: '/perfil?aba=dados' },
+      ],
+    },
+  ],
+  moderador: [
+    {
+      titulo: 'Moderação',
+      itens: [
+        { id: 'fila', rotulo: 'Fila de moderação', para: '/equipe/fila' },
+        { id: 'denuncias', rotulo: 'Denúncias', para: '/equipe/denuncias' },
+        { id: 'selos', rotulo: 'Selos e destaques', para: '/equipe/selos' },
+      ],
+    },
+    {
+      titulo: 'Grupo do bairro',
+      itens: [
+        { id: 'importar', rotulo: 'Importar o grupo', para: '/equipe/convites/importar' },
+        { id: 'convites', rotulo: 'Convites do grupo', para: '/equipe/convites' },
+      ],
+    },
+    {
+      titulo: 'Gestão',
+      itens: [
+        { id: 'painel', rotulo: 'Painel de impacto', para: '/equipe/painel' },
+        { id: 'usuarios', rotulo: 'Usuários', para: '/equipe/usuarios' },
+        { id: 'categorias', rotulo: 'Categorias', para: '/equipe/categorias' },
+        { id: 'perfil', rotulo: 'Meu perfil', para: '/perfil' },
+      ],
+    },
+  ],
+}
+
+// Atalhos do perfil, em grupos.
+// Recebe o papel.
+// Devolve os grupos, ou uma lista vazia para o visitante (ele ainda não tem conta).
+export function atalhosDaConta(papel) {
+  return ATALHOS_POR_PERFIL[papel] || []
+}
+
+// Nome curto do perfil, para mostrar no menu da conta e no rodapé.
+// Recebe o papel. Devolve o texto.
+export function nomeDoPerfil(papel) {
+  const NOMES = { morador: 'Morador', comercio: 'Comércio', moderador: 'Equipe ISAC' }
+  return NOMES[papel] || 'Visitante'
+}
+
 // Links do topo da página inicial (âncoras para as partes da própria página).
 export const LINKS_DO_INICIO = [
   { id: 'como-funciona', rotulo: 'Como funciona', para: '/#como-funciona' },
@@ -80,14 +183,22 @@ export const LINKS_DO_INICIO = [
 
 // Itens que viram links no cabeçalho, no desktop.
 // Recebe o papel.
-// Devolve a lista sem Buscar (a busca já é o campo) e sem o botão do meio.
+// Devolve os links daquele perfil (sem Buscar, que já é o campo, e sem Perfil, que é o botão da conta).
 // O visitante vê só "Vitrine": Entrar e Anunciar já são botões do cabeçalho.
 export function itensDoCabecalho(papel) {
-  if (!ITENS_POR_PERFIL[papel] || papel === 'visitante') {
-    return CABECALHO_DO_VISITANTE
+  return CABECALHO_POR_PERFIL[papel] || CABECALHO_DO_VISITANTE
+}
+
+// O botão de ação do cabeçalho no computador (o mesmo botão do meio da barra do celular).
+// Recebe o papel.
+// Devolve { rotulo, para }: "Anunciar" para todos; "Importar grupo" para a equipe,
+// que não publica anúncio próprio.
+export function acaoDoCabecalho(papel) {
+  if (papel === 'moderador') {
+    return { rotulo: 'Importar grupo', para: '/equipe/convites/importar' }
   }
 
-  return itensDaBarra(papel).filter((item) => item.id !== 'buscar' && !item.publicar)
+  return { rotulo: 'Anunciar', para: '/publicar' }
 }
 
 // Descobre qual item combina com o endereço, na barra e no cabeçalho.

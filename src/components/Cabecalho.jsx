@@ -1,14 +1,15 @@
 import { useCallback, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useSessao } from '../hooks/useSessao.js'
 import { IconeBusca, IconeEntrar, IconeFiltro, IconeMais, IconeMenu } from './Icones.jsx'
-import { LINKS_DO_INICIO, itemAtivoDaRota, itensDoCabecalho } from './itensNavegacao.js'
+import { LINKS_DO_INICIO, acaoDoCabecalho, itemAtivoDaRota, itensDoCabecalho } from './itensNavegacao.js'
 import BuscaAnimada from './BuscaAnimada.jsx'
+import MenuDaConta from './MenuDaConta.jsx'
 import MenuLateral from './MenuLateral.jsx'
 import './Cabecalho.css'
 
-// Selo "Perto de você · até 10 km" com o pin 3D pulando (só na página inicial, no celular).
-// Leva para a vitrine. O pulo para quando a pessoa pede menos movimento.
+// Selo "Perto de você · até 10 km" com o pin 3D pulando, em todas as telas (celular e computador).
+// No computador ele fica logo depois do logo, dentro da pílula. Leva para a vitrine. O pulo para quando a pessoa pede menos movimento.
 // Não recebe propriedades.
 // Devolve o link.
 function SeloPertoDeVoce() {
@@ -74,9 +75,12 @@ function BuscaDoCabecalho({ busca, onBusca, onFiltros }) {
 // NO CELULAR (até 899 px) o cabeçalho é IGUAL em todas as telas, como na página inicial:
 //   logo, "Perto de você" e menu na primeira linha; a busca animada na segunda.
 //   O "+ Anunciar" e os links ficam na barra de baixo.
-// NO COMPUTADOR:
-//   • variante "app" (padrão): logo, busca com Filtros, links do perfil, Entrar, Anunciar e menu.
-//   • variante "inicio" (página inicial): logo, Como funciona, Vitrine, Para o comércio, Entrar, Anunciar e menu.
+// NO COMPUTADOR (não existe a barra de baixo, então tudo fica aqui em cima):
+//   • variante "app" (padrão): logo, "Perto de você", busca com Filtros, links do perfil,
+//     Entrar (visitante) ou o menu da conta (quem entrou), o botão de ação e o ☰.
+//   • variante "inicio" (página inicial): logo, "Perto de você", Como funciona, Vitrine,
+//     Para o comércio, Entrar ou menu da conta, o botão de ação e o ☰.
+//   • o botão de ação é "Anunciar"; para a equipe é "Importar grupo" (a equipe não publica anúncio).
 // O botão ☰ abre o menu lateral (MenuLateral) em todas as telas.
 // Recebe a variante, o texto da busca e o que fazer em cada botão.
 // Devolve o cabeçalho.
@@ -92,14 +96,33 @@ export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFil
     botaoMenuRef.current?.focus()
   }, [])
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const ativo = itemAtivoDaRota(pathname, papel)
   const noInicio = variante === 'inicio'
   const itens = noInicio ? LINKS_DO_INICIO : itensDoCabecalho(papel)
-  const semAnunciar = papel === 'moderador'
+  const acao = acaoDoCabecalho(papel)
+  const ehEquipe = papel === 'moderador'
   const classes = ['cabecalho', `cabecalho--${variante}`]
 
-  if (semAnunciar) {
-    classes.push('cabecalho--sem-anunciar')
+  if (ehEquipe) {
+    classes.push('cabecalho--equipe')
+  }
+
+  // Quem entrou tem o menu da conta: em telas médias os links saem e a busca ganha espaço.
+  if (logado) {
+    classes.push('cabecalho--logado')
+  }
+
+  // O botão de ação: o "Anunciar" usa o que a página mandou (onAnunciar);
+  // o "Importar grupo" da equipe vai direto para a tela de importar.
+  // Não recebe argumentos. Não devolve valor.
+  function aoClicarNaAcao() {
+    if (ehEquipe || !onAnunciar) {
+      navigate(acao.para)
+      return
+    }
+
+    onAnunciar()
   }
 
   return (
@@ -133,14 +156,15 @@ export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFil
         </Link>
       )}
 
-      {semAnunciar ? null : (
-        <button className="cabecalho__anunciar" type="button" onClick={onAnunciar}>
-          <span className="cabecalho__mais" aria-hidden="true">
-            <IconeMais />
-          </span>
-          Anunciar
-        </button>
-      )}
+      {/* Computador: quem entrou ganha o botão da conta, com o submenu do perfil. */}
+      <MenuDaConta />
+
+      <button className="cabecalho__anunciar" type="button" onClick={aoClicarNaAcao}>
+        <span className="cabecalho__mais" aria-hidden="true">
+          <IconeMais />
+        </span>
+        {acao.rotulo}
+      </button>
 
       <button
         ref={botaoMenuRef}

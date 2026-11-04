@@ -148,6 +148,15 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* Quem entrou tem a coluna do perfil: quatro colunas, e a marca fica mais estreita. */
+  .rodape__miolo:has(.rodape__colunas--quatro) {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+  }
+
+  .rodape__colunas--quatro {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .rodape__base {
     grid-column: 1 / -1;
     flex-direction: row;

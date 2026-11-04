@@ -174,6 +174,16 @@
   color: var(--cor-acao-principal);
 }
 
+/* Atalho sem ícone próprio (grupo "Sua área"): um pontinho verde no lugar. */
+.menu-lateral__icone--ponto::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 .menu-lateral__icone svg,
 .menu-lateral__seta svg,
 .menu-lateral__rede svg,

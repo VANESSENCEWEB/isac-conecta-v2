@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { linksDeContato } from '../dados/contatosIsac.js'
 import { useSessao } from '../hooks/useSessao.js'
+import { atalhosDaConta, nomeDoPerfil } from './itensNavegacao.js'
 import './Rodape.css'
 
 // O ano do © é lido uma vez, quando o site carrega (não muda a cada desenho da tela).
@@ -36,17 +37,38 @@ function IconeDaRede({ id }) {
   )
 }
 
+// Quantos atalhos da conta cabem na coluna do rodapé (o resto está no menu da conta).
+const MAXIMO_DE_ATALHOS = 6
+
+// Coluna da conta, só para quem entrou: os atalhos do perfil (morador, comércio ou equipe).
+// No computador não existe a barra de baixo, então o rodapé também leva a essas páginas.
+// Recebe o papel.
+// Devolve a coluna { titulo, links }, ou null para o visitante.
+function colunaDaConta(papel) {
+  const itens = atalhosDaConta(papel).flatMap((grupo) => grupo.itens)
+
+  if (!itens.length) {
+    return null
+  }
+
+  return {
+    titulo: nomeDoPerfil(papel),
+    links: itens.slice(0, MAXIMO_DE_ATALHOS).map((item) => ({ rotulo: item.rotulo, para: item.para })),
+  }
+}
+
 // Monta as colunas do rodapé.
-// Recebe se a pessoa já entrou (quem entrou não precisa de "Entrar" nem de "Sou da equipe").
+// Recebe se a pessoa já entrou (quem entrou não precisa de "Entrar" nem de "Sou da equipe") e o papel.
 // Devolve [{ titulo, links: [{ rotulo, para }] }].
-function colunasDoRodape(logado) {
+function colunasDoRodape(logado, papel) {
   const ajuda = [{ rotulo: 'Perguntas frequentes', para: '/#perguntas' }]
 
   if (!logado) {
     ajuda.push({ rotulo: 'Entrar', para: '/entrar' }, { rotulo: 'Criar conta', para: '/cadastro' }, { rotulo: 'Sou da equipe ISAC', para: '/equipe/entrar' })
   }
 
-  return [
+  const conta = logado ? colunaDaConta(papel) : null
+  const colunas = [
     {
       titulo: 'Explorar',
       links: [
@@ -66,18 +88,21 @@ function colunasDoRodape(logado) {
       ],
     },
   ]
+
+  // A coluna da conta vem primeiro: é o que quem entrou mais procura.
+  return conta ? [conta, ...colunas] : colunas
 }
 
 // Rodapé de todas as páginas (fica no fim de cada página, não preso na tela).
 // Verde da marca, organizado por seção:
 //   • a marca ISAC Conecta, a frase e as redes (só as preenchidas em src/dados/contatosIsac.js);
-//   • colunas Explorar, Ajuda e Legal;
+//   • colunas Explorar, Ajuda e Legal (e, para quem entrou, a coluna do perfil antes delas);
 //   • embaixo, o aviso de responsabilidade e o nome do Instituto.
 // No celular as colunas ficam em duas por linha; no computador, tudo numa linha.
 // Não recebe propriedades.
 // Devolve o rodapé.
 export default function Rodape() {
-  const { logado } = useSessao()
+  const { logado, papel } = useSessao()
   const contatos = linksDeContato()
 
   return (
@@ -102,8 +127,8 @@ export default function Rodape() {
           ) : null}
         </div>
 
-        <nav className="rodape__colunas" aria-label="Links do rodapé">
-          {colunasDoRodape(logado).map((coluna, indice) => (
+        <nav className={logado ? 'rodape__colunas rodape__colunas--quatro' : 'rodape__colunas'} aria-label="Links do rodapé">
+          {colunasDoRodape(logado, papel).map((coluna, indice) => (
             <div key={coluna.titulo} className="rodape__coluna">
               {/* Título da coluna como texto (não h2): o rodapé não entra no índice de títulos da página. */}
               <p className="rodape__titulo" id={`rodape-coluna-${indice}`}>
