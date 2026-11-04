@@ -7,6 +7,8 @@
 // Testes: src/utils/topoDoInicio.test.js
 // =============================================================================
 
+import { menosAnimacaoLigada } from './acessibilidade.js'
+
 // Quantos cards flutuam no topo (mais que isso polui a tela do celular).
 export const CARDS_NO_TOPO = 4
 
@@ -70,9 +72,10 @@ export function linkDaBuscaDoTopo({ texto = '', bairro = '' } = {}) {
   return resto ? `/vitrine?${resto}` : '/vitrine'
 }
 
-// Diz se a pessoa pediu menos movimento (configuração de acessibilidade do aparelho).
+// Diz se a pessoa pediu menos movimento: no aparelho ("reduzir movimento")
+// ou no menu do site (Acessibilidade → Menos animação).
 // Não recebe argumentos.
 // Devolve true ou false (false fora do navegador, como nos testes).
 export function prefereMenosMovimento() {
-  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  return menosAnimacaoLigada()
 }

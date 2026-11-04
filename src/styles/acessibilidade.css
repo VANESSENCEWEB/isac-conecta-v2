@@ -1,0 +1,33 @@
+/* =============================================================================
+   ACESSIBILIDADE (opções do menu lateral)
+   Cada opção é uma classe no <html>, colocada por src/utils/acessibilidade.js.
+   ============================================================================= */
+
+/* Texto maior: aumenta o site inteiro em 12,5% (letras, botões e espaços juntos,
+   para nada ficar apertado). "zoom" funciona em todos os navegadores atuais. */
+html.a11y-texto-maior body {
+  zoom: 1.125;
+}
+
+/* Alto contraste: o texto cinza vira quase preto, as bordas escurecem
+   e todo link ganha sublinhado (não depende só da cor). */
+html.a11y-alto-contraste {
+  --cor-texto-secundario: #26322c;
+  --cor-borda-padrao: #6f7a74;
+  --cor-borda-busca: #8a5a00;
+}
+
+html.a11y-alto-contraste a:not(.botao, .nav-inferior__item, .nav-inferior__publicar) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Menos animação: para tudo que se mexe sozinho (o mesmo que o "reduzir movimento" do aparelho). */
+html.a11y-menos-animacao *,
+html.a11y-menos-animacao *::before,
+html.a11y-menos-animacao *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
