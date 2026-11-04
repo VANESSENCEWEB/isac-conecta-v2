@@ -48,14 +48,17 @@ function IconeSetinha() {
 // Perguntas frequentes em acordeão: a pessoa abre e fecha cada uma quando quiser.
 // Usa <details> e <summary> do próprio HTML: funciona com teclado e leitor de tela sem JavaScript.
 // O atributo "name" igual em todas faz abrir uma por vez (quando uma abre, a outra fecha).
+// No computador são duas colunas: o título à esquerda e as perguntas à direita, na mesma altura.
 // Não recebe propriedades.
 // Devolve a seção.
 export default function PerguntasFrequentes() {
   return (
     <section id="perguntas" className="inicio__bloco perguntas" aria-labelledby="titulo-perguntas">
+      {/* No computador: esta coluna fica à esquerda, com o título grande no meio da altura. */}
       <div className="perguntas__topo">
+        <span className="perguntas__selo" aria-hidden="true">?</span>
         <h2 id="titulo-perguntas">Perguntas frequentes</h2>
-        <p>Ficou alguma dúvida? Talvez ela esteja aqui.</p>
+        <p>Ficou alguma dúvida? Talvez ela esteja aqui. Toque numa pergunta para ver a resposta.</p>
       </div>
 
       <div className="perguntas__lista">

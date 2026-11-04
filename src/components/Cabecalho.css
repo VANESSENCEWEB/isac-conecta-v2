@@ -568,3 +568,11 @@
     display: none;
   }
 }
+
+/* Computador: o ☰ (menu do celular) não aparece. As páginas ficam nos links do topo,
+   no menu da conta e no rodapé; a acessibilidade ganha um botão próprio. */
+@media (min-width: 900px) {
+  .cabecalho .cabecalho__menu {
+    display: none;
+  }
+}

@@ -1,33 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
+import useDigitacao from '../hooks/useDigitacao.js'
 import { useNavigate } from 'react-router-dom'
 import usePrefereMenosMovimento from './motion/usePrefereMenosMovimento.js'
 import { IconeBusca, IconeFiltro } from './Icones.jsx'
 import { listarBairros } from '../services/anuncios.js'
 import { linkDaVitrine } from '../utils/topoDoInicio.js'
 import FolhaFiltros from './FolhaFiltros.jsx'
-import { PALAVRAS_DA_BUSCA, PASSO_INICIAL, proximoPasso, textoDoPasso } from '../utils/digitacao.js'
+import { PALAVRAS_DA_BUSCA } from '../utils/digitacao.js'
 import './BuscaAnimada.css'
-
-// Faz a palavra "digitar e apagar" sozinha, num relógio.
-// Recebe se a animação está ligada.
-// Devolve o pedaço da palavra que aparece agora (ex.: "serv").
-function useDigitacao(ligada) {
-  const [passo, setPasso] = useState(PASSO_INICIAL)
-
-  // A cada passo, agenda o seguinte. Desligada, não agenda nada.
-  // As dependências são o passo e se está ligada.
-  useEffect(() => {
-    if (!ligada) {
-      return undefined
-    }
-
-    const { passo: seguinte, espera } = proximoPasso(passo)
-    const relogio = window.setTimeout(() => setPasso(seguinte), espera)
-    return () => window.clearTimeout(relogio)
-  }, [passo, ligada])
-
-  return textoDoPasso(passo)
-}
 
 // Busca da página inicial no celular, como no Figma ("Campo de busca · animado").
 // Fica dentro do cabeçalho fixo (Cabecalho, variante "inicio"), então não sai da tela ao rolar.

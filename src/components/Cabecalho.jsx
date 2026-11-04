@@ -4,6 +4,7 @@ import { useSessao } from '../hooks/useSessao.js'
 import { IconeBusca, IconeEntrar, IconeFiltro, IconeMais, IconeMenu } from './Icones.jsx'
 import { LINKS_DO_INICIO, acaoDoCabecalho, itemAtivoDaRota, itensDoCabecalho } from './itensNavegacao.js'
 import BuscaAnimada from './BuscaAnimada.jsx'
+import MenuAcessibilidade from './MenuAcessibilidade.jsx'
 import MenuDaConta from './MenuDaConta.jsx'
 import MenuLateral from './MenuLateral.jsx'
 import './Cabecalho.css'
@@ -81,7 +82,8 @@ function BuscaDoCabecalho({ busca, onBusca, onFiltros }) {
 //   • variante "inicio" (página inicial): logo, "Perto de você", Como funciona, Vitrine,
 //     Para o comércio, Entrar ou menu da conta, o botão de ação e o ☰.
 //   • o botão de ação é "Anunciar"; para a equipe é "Importar grupo" (a equipe não publica anúncio).
-// O botão ☰ abre o menu lateral (MenuLateral) em todas as telas.
+// O botão ☰ abre o menu lateral (MenuLateral), só no celular. No computador ele dá lugar ao
+// botão de Acessibilidade; as outras páginas ficam nos links, no menu da conta e no rodapé.
 // Recebe a variante, o texto da busca e o que fazer em cada botão.
 // Devolve o cabeçalho.
 export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFiltros, onAnunciar }) {
@@ -146,6 +148,9 @@ export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFil
           <LinkDoCabecalho key={item.id} item={item} ligado={!noInicio && ativo === item.id} />
         ))}
       </nav>
+
+      {/* Computador: o botão de Acessibilidade (no celular as opções ficam no ☰). */}
+      <MenuAcessibilidade />
 
       {logado ? null : (
         <Link className="cabecalho__entrar" to="/entrar" aria-current={pathname === '/entrar' ? 'page' : undefined}>

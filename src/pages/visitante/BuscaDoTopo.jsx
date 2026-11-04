@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IconeBusca, IconePino } from '../../components/Icones.jsx'
+import usePrefereMenosMovimento from '../../components/motion/usePrefereMenosMovimento.js'
+import useDigitacao from '../../hooks/useDigitacao.js'
 import { listarBairros } from '../../services/anuncios.js'
+import { PALAVRAS_DA_BUSCA } from '../../utils/digitacao.js'
 import { linkDaBuscaDoTopo } from '../../utils/topoDoInicio.js'
 import './BuscaDoTopo.css'
 
-// Busca do topo da página inicial, como no mockup:
-//   • uma pílula com "o que você precisa encontrar hoje?" e o bairro;
+// Busca do topo da página inicial no computador:
+//   • uma pílula com o campo e o bairro. Enquanto o campo está vazio, aparece
+//     "Buscar produtos", "Buscar imóveis"… se digitando sozinho, igual à busca do celular
+//     (parado em "Buscar produtos, imóveis, serviços…" para quem pediu menos movimento);
 //   • embaixo, o botão "Ver anúncios do meu bairro →" e o link "Anunciar grátis".
 // O botão leva para a vitrine já filtrada (/vitrine?q=...&bairro=...).
 // Os dois campos são opcionais: sem nada, o botão abre a vitrine inteira.
@@ -17,6 +22,10 @@ export default function BuscaDoTopo() {
   const [texto, setTexto] = useState('')
   const [bairro, setBairro] = useState('')
   const [bairros, setBairros] = useState([])
+  const [focado, setFocado] = useState(false)
+  const parado = usePrefereMenosMovimento()
+  const mostrarDica = !texto && !focado
+  const palavra = useDigitacao(mostrarDica && !parado)
 
   // Carrega os bairros que têm anúncio no ar, uma vez só.
   useEffect(() => {
@@ -53,9 +62,24 @@ export default function BuscaDoTopo() {
             type="search"
             value={texto}
             maxLength={80}
-            placeholder="o que você precisa encontrar hoje?"
+            autoComplete="off"
             onChange={(evento) => setTexto(evento.target.value)}
+            onFocus={() => setFocado(true)}
+            onBlur={() => setFocado(false)}
           />
+          {mostrarDica ? (
+            <span className="busca-topo__dica" aria-hidden="true">
+              Buscar{' '}
+              {parado ? (
+                <strong>{PALAVRAS_DA_BUSCA.slice(0, 3).join(', ')}…</strong>
+              ) : (
+                <>
+                  <strong>{palavra}</strong>
+                  <span className="busca-topo__cursor" />
+                </>
+              )}
+            </span>
+          ) : null}
         </label>
 
         <label className="busca-topo__bairro">
