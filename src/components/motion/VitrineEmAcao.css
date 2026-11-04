@@ -8,6 +8,9 @@
 
 .vitrine-acao {
   --vitrine-altura: clamp(142px, 22svh, 220px);
+  /* Quando o card é mais alto que o mínimo (142 px), a mensagem e o anúncio descem
+     metade da sobra: ficam no meio do card, sem vazio embaixo. */
+  --desce: max(0px, calc((var(--vitrine-altura) - 142px) / 2));
   position: relative;
   height: var(--vitrine-altura);
   margin: 0;
@@ -97,7 +100,7 @@
 /* --- Bolha do grupo ---------------------------------------------------------- */
 .vitrine-acao__bolha {
   position: absolute;
-  top: 46px;
+  top: calc(46px + var(--desce));
   left: 12px;
   width: 57%;
   padding: 7px 10px 8px;
@@ -173,7 +176,7 @@
 /* --- O que a IA achou (pílulas que saltam da mensagem) ----------------------- */
 .vitrine-acao__chips {
   position: absolute;
-  top: 46px;
+  top: calc(46px + var(--desce));
   right: 12px;
   display: flex;
   flex-direction: column;
@@ -210,7 +213,7 @@
 /* --- O anúncio arrumado ------------------------------------------------------ */
 .vitrine-acao__card {
   position: absolute;
-  top: 46px;
+  top: calc(46px + var(--desce));
   right: 12px;
   left: 12px;
   display: flex;
@@ -315,7 +318,7 @@
 /* Cartas "fantasma" atrás do anúncio: a vitrine enchendo. */
 .vitrine-acao__pilha span {
   position: absolute;
-  top: 46px;
+  top: calc(46px + var(--desce));
   right: 12px;
   left: 12px;
   height: 64px;
@@ -375,6 +378,13 @@
 
 @keyframes vitrine-aurora-2 {
   to { transform: translate(35%, -20%) scale(1.2); }
+}
+
+/* Telas altas: o card verde ganha mais altura (o conteúdo continua no mesmo lugar, em cima). */
+@media (min-height: 780px) {
+  .vitrine-acao {
+    --vitrine-altura: clamp(170px, 24svh, 240px);
+  }
 }
 
 /* Celular bem baixo (ex.: 360 × 640): o card fica um pouco menor para os botões caberem. */

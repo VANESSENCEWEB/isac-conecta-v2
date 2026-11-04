@@ -7,9 +7,20 @@
    ============================================================================= */
 
 .inicio-cel {
+  /* Medidas da tela do celular:
+     --topo  = cabeçalho fixo (logo + busca) + o respiro de cima da página;
+     --barra = espaço da barra de baixo (68 px + 12 px da borda + 12 px de folga). */
+  --topo: 138px;
+  --barra: 92px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between; /* o espaço que sobrar fica entre os blocos */
   gap: clamp(10px, 1.7svh, 18px);
+  /* A primeira tela ocupa exatamente o que se vê: os botões ficam logo acima da barra
+     de baixo e a próxima seção ("Como funciona") só começa depois da dobra.
+     Assim nada aparece cortado embaixo, nem num print. */
+  min-height: calc(100svh - var(--topo));
+  padding-bottom: var(--barra);
 }
 
 .inicio-cel__texto {
@@ -43,7 +54,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 8px; /* respiro extra entre as categorias e os botões */
+  margin-top: 8px; /* respiro mínimo entre as categorias e os botões */
 }
 
 .inicio-cel__acoes .botao {
@@ -53,6 +64,18 @@
   text-decoration: none;
 }
 
+
+/* Telas altas (a maioria dos celulares novos): o título cresce um pouco
+   e ocupa melhor o espaço da primeira tela. */
+@media (min-height: 780px) {
+  .inicio-cel__texto h1 {
+    font-size: clamp(1.75rem, 8.2vw, 2.375rem);
+  }
+
+  .inicio-cel__texto p {
+    font-size: 0.9375rem;
+  }
+}
 
 /* Telas baixas: o subtítulo sai (as categorias logo abaixo já dizem o mesmo). */
 @media (max-height: 720px) {
