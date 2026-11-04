@@ -394,6 +394,9 @@
 
 .perfil-cards {
   display: grid;
+  /* minmax(0, 1fr): a coluna nunca fica mais larga que a tela.
+     Sem isso, o card dos Salvos esticava a página para 418 px no celular (04/nov). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--espaco-3);
 }
 
