@@ -1,31 +1,15 @@
 /* =============================================================================
    PRIMEIRA TELA DA PÁGINA INICIAL (celular)
-   Ocupa a altura da tela menos o cabeçalho (~72 px) e a barra de baixo (~96 px),
-   para tudo aparecer sem rolar. Conferido em 390 × 664 (área útil do Safari no iPhone).
-   Os espaços e a foto encolhem em telas baixas (svh = altura menor da tela).
+   Os itens seguem um embaixo do outro, com espaços que encolhem em telas baixas
+   (svh = altura menor da tela). Nada é "empurrado" para o fundo: assim não sobra
+   buraco entre as categorias e os botões, e os botões não ficam atrás da barra de baixo.
+   Conferido em 360 × 640, 390 × 664, 402 × 703 e 430 × 739.
    ============================================================================= */
 
 .inicio-cel {
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.6svh, 16px);
-  min-height: calc(100svh - 72px - 96px - 4px);
-  padding-bottom: 8px;
-}
-
-.inicio-cel__capa {
-  overflow: hidden;
-  height: clamp(92px, 16svh, 210px);
-  border-radius: var(--raio-card);
-  background: var(--cor-borda-padrao);
-}
-
-.inicio-cel__capa img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 40%;
+  gap: clamp(10px, 1.7svh, 18px);
 }
 
 .inicio-cel__texto {
@@ -59,7 +43,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: auto; /* gruda os botões embaixo quando sobra espaço */
 }
 
 .inicio-cel__acoes .botao {
@@ -73,11 +56,17 @@
   margin-top: -4px;
 }
 
-/* Telas baixas (a maioria dos celulares com a barra do navegador aberta):
-   o "Como funciona ↓" sai da primeira tela para os dois botões caberem.
-   Quem rola encontra a seção logo abaixo, e o menu ☰ também leva até ela. */
-@media (max-height: 700px) {
-  .inicio-cel__descer {
+/* Telas baixas: o subtítulo sai (as categorias logo abaixo já dizem o mesmo)
+   e o "Como funciona ↓" também (a seção vem logo depois, e o menu ☰ leva até ela). */
+@media (max-height: 720px) {
+  .inicio-cel__texto p {
+    display: none;
+  }
+}
+
+@media (max-height: 780px) {
+  /* ".inicio-cel" na frente: vence a regra de .inicio__descer (Inicio.css), que carrega depois. */
+  .inicio-cel .inicio-cel__descer {
     display: none;
   }
 }

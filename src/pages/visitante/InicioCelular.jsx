@@ -1,29 +1,21 @@
 import { Link } from 'react-router-dom'
-import BuscaAnimada from './BuscaAnimada.jsx'
+import VitrineEmAcao from '../../components/motion/VitrineEmAcao.jsx'
 import CarrosselCategorias from './CarrosselCategorias.jsx'
 import './InicioCelular.css'
 
 // A primeira tela da página inicial no CELULAR, como no Figma "▶ Início · Home completa".
-// Tudo cabe numa tela só, sem rolar: busca animada, foto, título, categorias passando
-// sozinhas e os dois botões. Embaixo, "Como funciona ↓" leva para o resto da página.
+// A busca animada fica no cabeçalho fixo (Cabecalho). Aqui embaixo, sem precisar rolar:
+//   • o card verde em movimento (VitrineEmAcao): mensagem do grupo → IA lê → anúncio na vitrine;
+//   • título e subtítulo;
+//   • categorias passando sozinhas;
+//   • os botões Explorar meu bairro e Já tenho conta.
 // No computador ela some (o topo do computador continua o mesmo de antes, em Inicio.jsx).
 // Não recebe propriedades.
 // Devolve a seção.
 export default function InicioCelular() {
   return (
     <section className="inicio-cel" aria-labelledby="titulo-inicio-celular">
-      <BuscaAnimada />
-
-      <div className="inicio-cel__capa">
-        <img
-          src="/video/capa.jpg"
-          alt="Mão segurando um celular com a mensagem “vendo fogão 4 bocas 250”, como as que chegam no grupo do bairro"
-          width="308"
-          height="448"
-          fetchPriority="high"
-          decoding="async"
-        />
-      </div>
+      <VitrineEmAcao />
 
       <div className="inicio-cel__texto">
         <h1 id="titulo-inicio-celular">
