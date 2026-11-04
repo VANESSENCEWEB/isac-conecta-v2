@@ -261,39 +261,6 @@
   justify-content: center;
 }
 
-/* Para quem: uma lista de definições, sem cards. */
-.inicio__para-quem {
-  display: grid;
-  gap: var(--espaco-5);
-}
-
-.inicio__para-quem div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: var(--espaco-4);
-  border-top: 2px solid var(--cor-acao-principal);
-}
-
-.inicio__para-quem dt {
-  font-family: var(--fonte-titulo);
-  font-size: 1.375rem;
-  font-weight: 800;
-}
-
-.inicio__para-quem dd {
-  max-width: 38ch;
-  color: var(--cor-texto-secundario);
-  line-height: 1.55;
-}
-
-.inicio__seguranca {
-  max-width: 60ch;
-  color: var(--cor-texto-principal);
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-
 /* --- Chamada final --------------------------------------------------------- */
 .inicio__final {
   display: flex;
@@ -382,6 +349,11 @@
   }
 }
 
+/* O enfeite do pin só aparece no computador. */
+.inicio__final-enfeite {
+  display: none;
+}
+
 @media (max-width: 899px) {
   /* Celular: a primeira tela começa logo abaixo do cabeçalho. */
   .inicio {
@@ -409,11 +381,6 @@
     gap: var(--espaco-5);
   }
 
-  /* No computador "ISAC Conecta" fica numa linha só, como no mockup. */
-  .inicio__hero h1 {
-    font-size: min(5.5rem, 6.3vw);
-    white-space: nowrap;
-  }
 
   .inicio__hero-grade {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -484,5 +451,370 @@
 
   .inicio__atalho:hover {
     transform: none;
+  }
+}
+
+/* =============================================================================
+   BOM PARA O BAIRRO INTEIRO (todas as larguras)
+   Três cartões com foto, ícone 3D da categoria, texto curto e um link.
+   ============================================================================= */
+.inicio__bairro-topo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inicio__bairro-topo p {
+  max-width: 48ch;
+  color: var(--cor-texto-secundario);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.inicio__para-quem {
+  display: grid;
+  gap: var(--espaco-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inicio__publico {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  box-shadow: var(--sombra-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inicio__publico:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-card-hover);
+}
+
+.inicio__publico-foto {
+  position: relative;
+  aspect-ratio: 5 / 3;
+}
+
+/* A foto preenche a moldura 5:3 (corta o que sobra), sem esticar o cartão. */
+.inicio__publico-foto > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--raio-card) var(--raio-card) 0 0;
+  object-fit: cover;
+}
+
+/* O ícone 3D num círculo "de vidro", metade sobre a foto e metade sobre o texto. */
+.inicio__publico-icone {
+  position: absolute;
+  left: 20px;
+  bottom: -28px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--cor-fundo-superficie);
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--cor-fundo-superficie), var(--cor-fundo-pagina));
+  box-shadow: 0 8px 18px -8px rgb(15 77 58 / 45%);
+}
+
+.inicio__publico-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 40px 20px 22px;
+}
+
+.inicio__publico-texto h3 {
+  color: var(--cor-texto-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+  font-weight: 800;
+}
+
+.inicio__publico-texto p {
+  flex: 1;
+  color: var(--cor-texto-secundario);
+  line-height: 1.55;
+}
+
+.inicio__publico-link {
+  align-self: flex-start;
+  margin-top: 6px;
+  color: var(--cor-texto-link);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.inicio__publico-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* A faixa da segurança: verde clarinho, com o escudo. */
+.inicio__seguranca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in oklch, var(--cor-acao-principal) 25%, transparent);
+  border-radius: var(--raio-card);
+  background: color-mix(in oklch, var(--cor-acao-principal) 8%, var(--cor-fundo-superficie));
+  color: var(--cor-texto-principal);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.inicio__seguranca-icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.inicio__seguranca-icone svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio__publico {
+    transition: none;
+  }
+
+  .inicio__publico:hover {
+    transform: none;
+  }
+}
+
+/* =============================================================================
+   COMPUTADOR (900 px ou mais): tudo numa largura só, centralizado, e mais próximo.
+   ============================================================================= */
+@media (min-width: 900px) {
+  /* Largura máxima da página: os blocos não se espalham em telas grandes. */
+  .inicio {
+    max-width: 1240px;
+    gap: 96px;
+    padding-top: var(--espaco-6);
+  }
+
+  /* --- Topo ---------------------------------------------------------------- */
+  .inicio__sobretitulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--cor-acao-principal);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .inicio__sobretitulo span {
+    width: 28px;
+    height: 2px;
+    background: var(--cor-acao-principal);
+  }
+
+  .inicio__hero h1 {
+    max-width: 14ch;
+    color: var(--cor-texto-principal);
+    font-size: clamp(2.75rem, 4.6vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .inicio__hero h1 .inicio__marca-conecta {
+    display: block;
+  }
+
+  .inicio__subtitulo {
+    max-width: 44ch;
+    font-size: 1.125rem;
+  }
+
+  .inicio__hero-grade {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 48px;
+    min-height: min(600px, calc(100vh - 220px));
+  }
+
+  /* --- Como funciona: duas colunas juntas, alinhadas pelo meio -------------- */
+  .inicio__como {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 56px;
+    padding: 48px;
+    border-radius: 32px;
+    background: var(--cor-fundo-superficie);
+    box-shadow: var(--sombra-card);
+  }
+
+  .inicio__como-palco {
+    justify-content: center;
+  }
+
+  /* --- Bom para o bairro --------------------------------------------------- */
+  .inicio__bairro-topo {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .inicio__bairro-topo p {
+    max-width: 38ch;
+    text-align: right;
+  }
+
+  .inicio__para-quem {
+    gap: 24px;
+  }
+
+  /* --- Chamada final: texto e botões à esquerda; à direita, o anúncio pronto -- */
+  .inicio__final {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-areas:
+      "texto enfeite"
+      "acoes enfeite";
+    gap: 28px 48px;
+    align-items: center;
+    padding: 56px;
+  }
+
+  .inicio__final-texto {
+    grid-area: texto;
+  }
+
+  .inicio__final h2 {
+    max-width: 18ch;
+  }
+
+  .inicio__acoes {
+    grid-area: acoes;
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .inicio__acoes .botao {
+    width: auto;
+    min-width: 0;
+    padding: 0 24px;
+  }
+
+  .inicio__final-enfeite {
+    position: relative;
+    display: grid;
+    grid-area: enfeite;
+    place-items: center;
+    min-height: 300px;
+  }
+
+  /* Círculo de luz atrás do cartão. */
+  .inicio__final-enfeite::before {
+    content: '';
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in oklch, var(--cor-destaque-selo) 35%, transparent), transparent 70%);
+  }
+}
+
+@keyframes inicio-pino-flutua {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(-3deg) translateY(-10px); }
+}
+
+/* O cartão "anúncio pronto" da chamada final (só no computador). */
+.inicio__pronto {
+  position: relative;
+  width: min(300px, 100%);
+  overflow: hidden;
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  box-shadow: 0 24px 48px -20px rgb(0 0 0 / 55%);
+  transform: rotate(-3deg);
+  animation: inicio-pino-flutua 4s ease-in-out infinite;
+}
+
+.inicio__pronto img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.inicio__pronto-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+}
+
+.inicio__pronto-cat {
+  color: var(--cor-categoria-produtos);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.inicio__pronto-corpo strong {
+  color: var(--cor-texto-principal);
+  font-size: 1rem;
+}
+
+.inicio__pronto-preco {
+  color: var(--cor-acao-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+/* A etiqueta "Pronto em 40 s" no canto da foto. */
+.inicio__pronto-selo {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-destaque-selo);
+  color: var(--cor-texto-principal);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* O pin 3D em cima do cartão. */
+.inicio__pronto-pino {
+  position: absolute;
+  top: -6px;
+  right: 18%;
+  z-index: 1;
+  width: 54px;
+  height: auto;
+  filter: drop-shadow(0 12px 12px rgb(0 0 0 / 35%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inicio__pronto {
+    animation: none;
   }
 }

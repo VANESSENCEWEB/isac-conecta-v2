@@ -5,9 +5,8 @@ import { linksDeContato } from '../dados/contatosIsac.js'
 import useAcessibilidade from '../hooks/useAcessibilidade.js'
 import useGavetaAberta from '../hooks/useGavetaAberta.js'
 import { useSessao } from '../hooks/useSessao.js'
-import { useTelaLarga } from '../hooks/useTelaLarga.js'
 import { IconeCasa, IconeEscudo, IconeLista, IconePessoa, IconeSeta } from './Icones.jsx'
-import { atalhosDaConta, nomeDoPerfil } from './itensNavegacao.js'
+import { OPCOES_ACESSIBILIDADE as OPCOES } from './OpcoesAcessibilidade.jsx'
 import './MenuLateral.css'
 
 // Os links de "Explorar" e "Ajuda". Tudo são páginas que já existem no site.
@@ -23,13 +22,6 @@ const EXPLORAR = [
 const AJUDA = [
   { rotulo: 'Perguntas frequentes', para: '/#perguntas', Icone: IconeAjuda },
   { rotulo: 'Termos e privacidade', para: '/termos', Icone: IconeDocumento },
-]
-
-// As três opções de acessibilidade, na ordem do Figma.
-const OPCOES = [
-  { id: 'textoMaior', rotulo: 'Texto maior', Icone: IconeTextoMaior },
-  { id: 'altoContraste', rotulo: 'Alto contraste', Icone: IconeContraste },
-  { id: 'menosAnimacao', rotulo: 'Menos animação', Icone: IconeOnda },
 ]
 
 // Ícones que só o menu usa (o resto vem de Icones.jsx). Escondidos do leitor de tela.
@@ -68,31 +60,6 @@ function IconeDocumento() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       <path d="M9 12h6M9 16h6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function IconeTextoMaior() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 18 7.5 6 12 18M4.6 14h5.8M14 18l3-8 3 8M15 15.5h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function IconeContraste() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
-    </svg>
-  )
-}
-
-function IconeOnda() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 12h3l2-5 3 10 2-5h6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -163,10 +130,11 @@ function GrupoDeLinks({ titulo, itens }) {
 }
 
 // Menu lateral (gaveta que abre pelo botão ☰ do cabeçalho), igual ao Figma "Menu · Visitante · v2".
+// É o menu do CELULAR. No computador o ☰ não aparece: o cabeçalho tem os links,
+// o menu da conta (MenuDaConta) e o botão de Acessibilidade (MenuAcessibilidade).
 // Pensado para caber inteiro numa tela de celular, sem rolar (ajuste de 04/nov):
 //   • topo verde, mais baixo, com o nome ISAC Conecta e o botão fechar;
 //   • logo abaixo, Entrar e Criar conta (ou "Meu perfil"): é o que mais importa;
-//   • no computador, quem entrou vê também "Sua área", com os atalhos do perfil;
 //   • depois as páginas (Explorar e Ajuda) e, por último, Acessibilidade em três blocos lado a lado;
 //   • redes do ISAC (só as preenchidas em src/dados/contatosIsac.js) e "Sou da equipe ISAC".
 // Fecha com o X, com Esc, tocando fora ou ao escolher um link.
@@ -174,17 +142,13 @@ function GrupoDeLinks({ titulo, itens }) {
 // Recebe: aberto (true/false) e onFechar (função que fecha).
 // Devolve o menu, ou nada quando está fechado.
 export default function MenuLateral({ aberto, onFechar }) {
-  const { logado, papel } = useSessao()
-  const telaLarga = useTelaLarga()
+  const { logado } = useSessao()
   const { preferencias, alternar } = useAcessibilidade()
   const { pathname } = useLocation()
   const painelRef = useRef(null)
   const contatos = linksDeContato()
   // Na página inicial não faz sentido "Voltar ao início": a pessoa já está nele.
   const explorar = pathname === '/' ? EXPLORAR.filter((item) => item.para !== '/') : EXPLORAR
-  // No computador não existe a barra de baixo: quem entrou vê aqui os atalhos do perfil.
-  // No celular eles ficam fora, para o menu continuar cabendo numa tela só (a barra de baixo já leva lá).
-  const suaArea = logado && telaLarga ? atalhosDaConta(papel).flatMap((grupo) => grupo.itens) : []
 
   // Esc fecha, o Tab não escapa e a página de trás não rola (hook useGavetaAberta).
   useGavetaAberta(aberto, onFechar, painelRef)
@@ -242,7 +206,6 @@ export default function MenuLateral({ aberto, onFechar }) {
               <Link className="botao botao--secundario" to="/cadastro">Criar conta</Link>
             </div>
           )}
-          {suaArea.length ? <GrupoDeLinks titulo={`Sua área · ${nomeDoPerfil(papel)}`} itens={suaArea} /> : null}
           <GrupoDeLinks titulo="Explorar" itens={explorar} />
           <GrupoDeLinks titulo="Ajuda" itens={AJUDA} />
 

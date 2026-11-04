@@ -1,0 +1,161 @@
+/* Botão de Acessibilidade: só no computador. No celular as opções ficam no menu ☰. */
+.menu-acess {
+  position: relative;
+  display: none;
+  flex-shrink: 0;
+}
+
+@media (min-width: 900px) {
+  .menu-acess {
+    display: block;
+  }
+}
+
+/* Botão redondo, do mesmo tamanho do antigo ☰. */
+.menu-acess__botao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cor-fundo-pagina);
+  color: var(--cor-acao-principal);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.menu-acess__botao svg {
+  width: 24px;
+  height: 24px;
+}
+
+.menu-acess__botao:hover,
+.menu-acess__botao[aria-expanded='true'] {
+  background: color-mix(in oklch, var(--cor-acao-principal) 12%, var(--cor-fundo-pagina));
+}
+
+.menu-acess__botao:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+/* Bolinha que avisa que alguma opção está ligada. */
+.menu-acess__ligada {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--cor-fundo-superficie);
+  border-radius: 50%;
+  background: var(--cor-acao-publicar);
+}
+
+/* O cartão que desce do botão, alinhado pela direita. */
+.menu-acess__cartao {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 340px;
+  padding: 16px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  box-shadow: 0 18px 40px -16px rgb(15 77 58 / 35%);
+  animation: menu-acess-entrar 0.16s ease-out;
+}
+
+@keyframes menu-acess-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.menu-acess__titulo {
+  margin: 0 0 12px;
+  color: var(--cor-texto-secundario);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Três blocos lado a lado, como no menu do celular. */
+.menu-acess__opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.menu-acess__opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 92px;
+  padding: 14px 6px 12px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo-pagina);
+  color: var(--cor-texto-principal);
+  font-family: var(--fonte-texto);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.menu-acess__opcao:hover {
+  border-color: var(--cor-acao-principal);
+}
+
+.menu-acess__opcao:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+/* Ligada: bloco verde, texto claro. */
+.menu-acess__opcao[aria-pressed='true'] {
+  border-color: var(--cor-acao-principal);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.menu-acess__icone {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  color: var(--cor-acao-principal);
+}
+
+.menu-acess__opcao[aria-pressed='true'] .menu-acess__icone {
+  color: var(--cor-texto-inverso);
+}
+
+.menu-acess__icone svg {
+  width: 100%;
+  height: 100%;
+}
+
+.menu-acess__dica {
+  margin: 12px 0 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-acess__cartao {
+    animation: none;
+  }
+
+  .menu-acess__botao,
+  .menu-acess__opcao {
+    transition: none;
+  }
+}

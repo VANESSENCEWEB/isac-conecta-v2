@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import useFecharAoSair from '../hooks/useFecharAoSair.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { sair } from '../services/auth.js'
 import { atalhosDaConta, nomeDoPerfil } from './itensNavegacao.js'
@@ -26,37 +27,6 @@ function IconeSetaBaixo() {
       <path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
-}
-
-// Fecha o menu quando a pessoa aperta Esc ou clica fora dele.
-// Recebe se está aberto, a caixa do menu (ref) e a função que fecha.
-// Não devolve valor.
-function useFecharAoSair(aberto, caixaRef, fechar) {
-  useEffect(() => {
-    if (!aberto) {
-      return undefined
-    }
-
-    function aoApertarTecla(evento) {
-      if (evento.key === 'Escape') {
-        fechar(true)
-      }
-    }
-
-    function aoClicarFora(evento) {
-      if (caixaRef.current && !caixaRef.current.contains(evento.target)) {
-        fechar(false)
-      }
-    }
-
-    document.addEventListener('keydown', aoApertarTecla)
-    document.addEventListener('mousedown', aoClicarFora)
-
-    return () => {
-      document.removeEventListener('keydown', aoApertarTecla)
-      document.removeEventListener('mousedown', aoClicarFora)
-    }
-  }, [aberto, caixaRef, fechar])
 }
 
 // Menu da conta, no cabeçalho do COMPUTADOR (no celular quem faz esse papel é a barra de baixo).

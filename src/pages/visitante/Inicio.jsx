@@ -20,16 +20,46 @@ const MOTIVOS = ['Grátis para anunciar e para procurar', 'Conferido pela equipe
 // As três garantias que aparecem embaixo da busca do topo.
 const GARANTIAS = ['Grátis', 'Conferido pelo ISAC', 'Contato direto no WhatsApp']
 
-// Para quem é o ISAC Conecta.
+// Para quem é o ISAC Conecta. Cada cartão tem uma foto do bairro e um ícone 3D da categoria.
+// "link" leva para a parte do site daquele público.
 const PARA_QUEM = [
-  { titulo: 'Quem procura', texto: 'Acha o que precisa por categoria e por bairro, sem rolar mil mensagens e sem estar no grupo.' },
-  { titulo: 'Quem anuncia', texto: 'Publica de graça. Cola o texto, confere e pronto: quem se interessar chama no WhatsApp.' },
-  { titulo: 'O comércio', texto: 'Ganha o selo Verificado e pode aparecer no topo da vitrine: R$ 15 por semana ou R$ 30 por mês. O valor ajuda o Instituto.' },
+  {
+    titulo: 'Quem procura',
+    texto: 'Acha o que precisa por categoria e por bairro, sem rolar mil mensagens e sem estar no grupo.',
+    foto: '/fotos/feira.jpg',
+    icone: '/icones/produtos.png',
+    link: { rotulo: 'Ver a vitrine', para: '/vitrine' },
+  },
+  {
+    titulo: 'Quem anuncia',
+    texto: 'Publica de graça. Cola o texto, confere e pronto: quem se interessar chama no WhatsApp.',
+    foto: '/fotos/geladeira.jpg',
+    icone: '/icones/servicos.png',
+    link: { rotulo: 'Anunciar grátis', para: '/cadastro?voltar=%2Fpublicar' },
+  },
+  {
+    titulo: 'O comércio',
+    texto: 'Ganha o selo Verificado e pode aparecer no topo da vitrine: R$ 15 por semana ou R$ 30 por mês. O valor ajuda o Instituto.',
+    foto: '/fotos/vaga.jpg',
+    icone: '/icones/comunitario.png',
+    link: { rotulo: 'Conhecer os planos', para: '/termo-destaque' },
+  },
 ]
+
+// Escudo com o ✓: a faixa "todo anúncio passa pela equipe".
+function IconeEscudoConferido() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="m8.8 12.2 2.2 2.2 4.3-4.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
 
 // Página inicial de quem chega sem conta (/).
 // No celular, a primeira tela é a InicioCelular (busca animada, foto, categorias e botões, sem rolar).
-// No computador, o topo tem a busca (o que + bairro) e os anúncios de verdade flutuando ao lado.
+// No computador, o topo tem o mesmo texto do celular, a busca animada (o que + bairro)
+// e os anúncios de verdade flutuando ao lado.
 // O "grupo ao vivo" (mensagens virando anúncios) fica em "Como funciona", ao lado dos passos.
 // Depois: para quem é, perguntas frequentes e a chamada final. O rodapé vem da CascaPagina.
 // Quem já entrou vai direto para a vitrine (PaginaRaiz).
@@ -70,10 +100,16 @@ export default function Inicio() {
           <section className="inicio__hero" aria-labelledby="titulo-inicio">
             <div className="inicio__hero-grade">
               <div className="inicio__hero-texto">
+                {/* O mesmo texto do topo do celular (InicioCelular), em tamanho de computador. */}
+                <p className="inicio__sobretitulo">
+                  <span aria-hidden="true" /> Classificados do bairro · Cabo de Santo Agostinho
+                </p>
                 <h1 id="titulo-inicio">
-                  <span className="inicio__marca-isac">ISAC</span> <span className="inicio__marca-conecta">Conecta</span>
+                  No grupo, seu anúncio some. <span className="inicio__marca-conecta">Aqui, ele fica.</span>
                 </h1>
-                <p className="inicio__subtitulo">Os vizinhos do Cabo, num lugar só. Anúncio grátis e conferido pela equipe.</p>
+                <p className="inicio__subtitulo">
+                  Descubra produtos, serviços, imóveis e vagas. Tudo pertinho de você, anúncio grátis e conferido pela equipe do ISAC.
+                </p>
 
                 <BuscaDoTopo />
 
@@ -138,17 +174,37 @@ export default function Inicio() {
           </div>
         </section>
 
-        <section id="para-o-comercio" className="inicio__bloco" aria-labelledby="titulo-para-quem">
-          <h2 id="titulo-para-quem">Bom para o bairro inteiro</h2>
-          <dl className="inicio__para-quem">
+        <section id="para-o-comercio" className="inicio__bloco inicio__bairro" aria-labelledby="titulo-para-quem">
+          <div className="inicio__bairro-topo">
+            <h2 id="titulo-para-quem">Bom para o bairro inteiro</h2>
+            <p>Quem procura, quem anuncia e o comércio da esquina, no mesmo lugar.</p>
+          </div>
+
+          {/* Três cartões com foto: a foto é enfeite (alt vazio), o título diz para quem é. */}
+          <ul className="inicio__para-quem">
             {PARA_QUEM.map((item) => (
-              <div key={item.titulo}>
-                <dt>{item.titulo}</dt>
-                <dd>{item.texto}</dd>
-              </div>
+              <li key={item.titulo} className="inicio__publico">
+                <div className="inicio__publico-foto">
+                  <img src={item.foto} alt="" loading="lazy" width="400" height="240" />
+                  <span className="inicio__publico-icone" aria-hidden="true">
+                    <img src={item.icone} alt="" width="34" height="34" />
+                  </span>
+                </div>
+                <div className="inicio__publico-texto">
+                  <h3>{item.titulo}</h3>
+                  <p>{item.texto}</p>
+                  <Link className="inicio__publico-link" to={item.link.para}>
+                    {item.link.rotulo} <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </li>
             ))}
-          </dl>
+          </ul>
+
           <p className="inicio__seguranca">
+            <span className="inicio__seguranca-icone">
+              <IconeEscudoConferido />
+            </span>
             Todo anúncio passa pela equipe do ISAC antes de aparecer, e qualquer pessoa pode denunciar o que parecer errado.
           </p>
         </section>
@@ -170,6 +226,21 @@ export default function Inicio() {
           <div className="inicio__acoes">
             <Link className="botao botao--destaque" to="/cadastro?voltar=%2Fpublicar">Criar conta grátis</Link>
             <Link className="botao botao--secundario inicio__botao-claro" to="/entrar">Já tenho conta · Entrar</Link>
+          </div>
+
+          {/* Enfeite do computador (some no celular): um anúncio "pronto", com o pin 3D em cima.
+              É só ilustração, por isso fica escondido do leitor de tela. */}
+          <div className="inicio__final-enfeite" aria-hidden="true">
+            <img className="inicio__pronto-pino" src="/icones/pino-3d.png" alt="" width="54" height="90" />
+            <div className="inicio__pronto">
+              <img src="/fotos/fogao.jpg" alt="" width="300" height="150" loading="lazy" />
+              <span className="inicio__pronto-selo">✓ Pronto em 40 s</span>
+              <div className="inicio__pronto-corpo">
+                <span className="inicio__pronto-cat">Produto</span>
+                <strong>Fogão 4 bocas seminovo</strong>
+                <span className="inicio__pronto-preco">R$ 250</span>
+              </div>
+            </div>
           </div>
         </section>
 

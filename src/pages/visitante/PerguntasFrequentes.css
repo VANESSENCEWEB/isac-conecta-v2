@@ -116,3 +116,65 @@
     animation: none;
   }
 }
+
+/* O "?" grande: só aparece no computador. */
+.perguntas__selo {
+  display: none;
+}
+
+/* --- Computador: duas colunas na mesma altura ------------------------------
+   À esquerda o título (grande, no meio da altura); à direita as perguntas. */
+@media (min-width: 900px) {
+  .inicio__bloco.perguntas {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 40px;
+    /* As duas colunas com a mesma altura; o título fica no meio do cartão verde. */
+    align-items: stretch;
+  }
+
+  .perguntas__topo {
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 48px 32px;
+    border-radius: 32px;
+    background:
+      radial-gradient(90% 70% at 100% 0%, color-mix(in oklch, var(--cor-destaque-selo) 22%, transparent), transparent 60%),
+      linear-gradient(150deg, var(--cor-acao-principal), var(--cor-acao-principal-pressionado));
+    color: var(--cor-texto-inverso);
+    text-align: center;
+  }
+
+  .perguntas .perguntas__topo h2 {
+    color: var(--cor-texto-inverso);
+    font-size: clamp(2.25rem, 3.6vw, 3rem);
+  }
+
+  .perguntas__topo p {
+    max-width: 30ch;
+    color: color-mix(in oklch, var(--cor-texto-inverso) 85%, transparent);
+  }
+
+  .perguntas__selo {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--cor-destaque-selo);
+    color: var(--cor-texto-principal);
+    font-family: var(--fonte-titulo);
+    font-size: 2.5rem;
+    font-weight: 800;
+    box-shadow: 0 12px 24px -10px rgb(0 0 0 / 40%);
+  }
+
+  .perguntas__lista {
+    gap: 8px;
+  }
+
+  .perguntas__item summary {
+    min-height: 52px;
+  }
+}
