@@ -79,3 +79,25 @@ export function linkDaBuscaDoTopo({ texto = '', bairro = '' } = {}) {
 export function prefereMenosMovimento() {
   return menosAnimacaoLigada()
 }
+
+// As ordens que a vitrine entende (iguais às do seletor da vitrine).
+export const ORDENS_DA_VITRINE = ['recentes', 'preco']
+
+// Monta o link da vitrine com tudo o que a folha de Filtros escolheu.
+// Recebe { texto, categoria, bairro, ordem }. Todos são opcionais.
+// Devolve "/vitrine" ou, por exemplo, "/vitrine?q=fog%C3%A3o&categoria=produtos&bairro=Gaibu&ordem=preco".
+// "todos" e "recentes" são o padrão da vitrine, então não entram no link.
+export function linkDaVitrine({ texto = '', categoria = 'todos', bairro = '', ordem = 'recentes' } = {}) {
+  const parametros = new URLSearchParams()
+  const busca = String(texto || '').trim().slice(0, 80)
+  const lugar = bairroLimpo(bairro)
+  const categoriaLimpa = /^[a-z]{1,20}$/.test(String(categoria)) ? categoria : 'todos'
+
+  if (busca) parametros.set('q', busca)
+  if (categoriaLimpa !== 'todos') parametros.set('categoria', categoriaLimpa)
+  if (lugar) parametros.set('bairro', lugar)
+  if (ORDENS_DA_VITRINE.includes(ordem) && ordem !== 'recentes') parametros.set('ordem', ordem)
+
+  const resto = parametros.toString()
+  return resto ? `/vitrine?${resto}` : '/vitrine'
+}

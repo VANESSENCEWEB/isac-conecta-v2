@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bairroLimpo, escolherAnunciosDoTopo, linkDaBuscaDoTopo } from './topoDoInicio.js'
+import { bairroLimpo, escolherAnunciosDoTopo, linkDaBuscaDoTopo, linkDaVitrine } from './topoDoInicio.js'
 
 // Um anúncio de exemplo, com ou sem foto.
 function anuncio(id, comFoto = true) {
@@ -36,4 +36,20 @@ test('link da busca do topo', () => {
   assert.equal(linkDaBuscaDoTopo({ texto: '  ', bairro: '' }), '/vitrine')
   assert.equal(linkDaBuscaDoTopo({ bairro: 'Gaibu' }), '/vitrine?bairro=Gaibu')
   assert.equal(linkDaBuscaDoTopo({ texto: 'fogão', bairro: 'Vila Social' }), '/vitrine?q=fog%C3%A3o&bairro=Vila+Social')
+})
+
+test('linkDaVitrine: sem filtro nenhum, abre a vitrine inteira', () => {
+  assert.equal(linkDaVitrine(), '/vitrine')
+  assert.equal(linkDaVitrine({ categoria: 'todos', ordem: 'recentes' }), '/vitrine')
+})
+
+test('linkDaVitrine: leva busca, categoria, bairro e ordem', () => {
+  assert.equal(
+    linkDaVitrine({ texto: 'fogão', categoria: 'produtos', bairro: ' Gaibu ', ordem: 'preco' }),
+    '/vitrine?q=fog%C3%A3o&categoria=produtos&bairro=Gaibu&ordem=preco',
+  )
+})
+
+test('linkDaVitrine: ignora categoria e ordem estranhas', () => {
+  assert.equal(linkDaVitrine({ categoria: '<script>', ordem: 'hack' }), '/vitrine')
 })

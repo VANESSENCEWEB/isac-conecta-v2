@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import usePrefereMenosMovimento from './motion/usePrefereMenosMovimento.js'
 import { IconeBusca, IconeFiltro } from './Icones.jsx'
-import { linkDaBuscaDoTopo } from '../utils/topoDoInicio.js'
+import { listarBairros } from '../services/anuncios.js'
+import { linkDaVitrine } from '../utils/topoDoInicio.js'
+import FolhaFiltros from './FolhaFiltros.jsx'
 import { PALAVRAS_DA_BUSCA, PASSO_INICIAL, proximoPasso, textoDoPasso } from '../utils/digitacao.js'
 import './BuscaAnimada.css'
 
@@ -31,8 +33,8 @@ function useDigitacao(ligada) {
 // Fica dentro do cabeçalho fixo (Cabecalho, variante "inicio"), então não sai da tela ao rolar.
 //   • enquanto está vazia, mostra "Buscar produtos", "Buscar imóveis"… sendo digitado;
 //   • a borda é dourada e fica mais forte (com brilho) ao passar o mouse ou focar;
-//   • o botão verde de Filtros fica dentro da pílula.
-// Enviar leva para a vitrine com a busca (/vitrine?q=...).
+//   • o botão verde de Filtros fica dentro da pílula e abre a folha de Filtros (FolhaFiltros).
+// Enviar leva para a vitrine com a busca (/vitrine?q=...); a folha leva com os filtros também.
 // Para quem pediu menos movimento, a dica fica parada: "Buscar produtos, serviços, imóveis…".
 // Não recebe propriedades.
 // Devolve o formulário.
@@ -41,15 +43,46 @@ export default function BuscaAnimada() {
   const parado = usePrefereMenosMovimento()
   const [texto, setTexto] = useState('')
   const [focado, setFocado] = useState(false)
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false)
+  const [bairros, setBairros] = useState([])
   const mostrarDica = !texto && !focado
   const palavra = useDigitacao(mostrarDica && !parado)
+
+  // Quando a folha de Filtros abre, busca os bairros que têm anúncio (uma vez só).
+  useEffect(() => {
+    if (!filtrosAbertos || bairros.length) {
+      return undefined
+    }
+
+    let viva = true
+    listarBairros().then((resultado) => {
+      if (viva) {
+        setBairros(resultado.bairros || [])
+      }
+    })
+
+    return () => {
+      viva = false
+    }
+  }, [filtrosAbertos, bairros.length])
+
+  // Fecha a folha sem mudar nada. (useCallback: a função é a mesma a cada desenho.)
+  const fecharFiltros = useCallback(() => setFiltrosAbertos(false), [])
 
   // Vai para a vitrine com o que a pessoa escreveu.
   // Recebe o evento de envio.
   // Não devolve valor.
   function buscar(evento) {
     evento.preventDefault()
-    navigate(linkDaBuscaDoTopo({ texto }))
+    navigate(linkDaVitrine({ texto }))
+  }
+
+  // Vai para a vitrine com a busca e os filtros escolhidos na folha.
+  // Recebe { categoria, bairro, ordem }.
+  // Não devolve valor.
+  function aplicarFiltros(filtros) {
+    setFiltrosAbertos(false)
+    navigate(linkDaVitrine({ texto, ...filtros }))
   }
 
   return (
@@ -83,9 +116,17 @@ export default function BuscaAnimada() {
           </span>
         ) : null}
       </label>
-      <button className="busca-animada__filtros" type="button" aria-label="Abrir filtros" onClick={() => navigate('/buscar')}>
+      <button
+        className="busca-animada__filtros"
+        type="button"
+        aria-label="Abrir filtros"
+        aria-haspopup="dialog"
+        onClick={() => setFiltrosAbertos(true)}
+      >
         <IconeFiltro />
       </button>
+
+      <FolhaFiltros aberto={filtrosAbertos} bairros={bairros} onAplicar={aplicarFiltros} onFechar={fecharFiltros} />
     </form>
   )
 }
