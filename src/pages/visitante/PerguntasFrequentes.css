@@ -1,0 +1,118 @@
+/* =============================================================================
+   PERGUNTAS FREQUENTES (acordeão)
+   Cartões brancos empilhados; a setinha gira quando a pergunta abre.
+   ============================================================================= */
+
+.perguntas__topo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.perguntas__topo p {
+  color: var(--cor-texto-secundario);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.perguntas__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.perguntas__item {
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: 18px;
+  background: var(--cor-fundo-superficie);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.perguntas__item[open] {
+  border-color: var(--cor-acao-principal);
+  box-shadow: 0 10px 22px -16px rgb(15 77 58 / 40%);
+}
+
+.perguntas__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 14px 12px 18px;
+  color: var(--cor-texto-principal);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+}
+
+/* Esconde o triângulo padrão do navegador (usamos a nossa setinha). */
+.perguntas__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.perguntas__item summary:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+  border-radius: 18px;
+}
+
+.perguntas__setinha {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: var(--raio-pilula);
+  background: color-mix(in oklch, var(--cor-acao-principal) 8%, var(--cor-fundo-superficie));
+  color: var(--cor-acao-principal);
+  transition: transform 0.25s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.perguntas__setinha svg {
+  width: 100%;
+  height: 100%;
+}
+
+.perguntas__item[open] .perguntas__setinha {
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  transform: rotate(180deg);
+}
+
+.perguntas__resposta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 18px 16px;
+  animation: perguntas-abrir 0.25s ease;
+}
+
+.perguntas__resposta p {
+  max-width: 60ch;
+  color: var(--cor-texto-secundario);
+  line-height: 1.55;
+}
+
+.perguntas__resposta a {
+  align-self: flex-start;
+  color: var(--cor-texto-link);
+  font-weight: 700;
+}
+
+@keyframes perguntas-abrir {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perguntas__item,
+  .perguntas__setinha {
+    transition: none;
+  }
+
+  .perguntas__resposta {
+    animation: none;
+  }
+}

@@ -6,17 +6,15 @@ import { prefereMenosMovimento } from '../../utils/topoDoInicio.js'
 import BuscaDoTopo from './BuscaDoTopo.jsx'
 import GrupoAoVivo from './GrupoAoVivo.jsx'
 import InicioCelular from './InicioCelular.jsx'
+import PassosComoFunciona from './PassosComoFunciona.jsx'
+import PerguntasFrequentes from './PerguntasFrequentes.jsx'
 import VitrineFlutuante from './VitrineFlutuante.jsx'
 import './Inicio.css'
 
 const TITULO_DA_PAGINA = 'ISAC Conecta · a vitrine do bairro no Cabo de Santo Agostinho'
 
-// Os três passos (é uma sequência de verdade, por isso tem número).
-const PASSOS = [
-  { titulo: 'Cole a mensagem', texto: 'A mesma que você mandou no grupo. Ou importe a conversa inteira.' },
-  { titulo: 'A IA organiza', texto: 'Título, preço, categoria e bairro. E avisa quando algo parece golpe.' },
-  { titulo: 'O ISAC confere', texto: 'A equipe aprova e o anúncio entra na vitrine. O contato é direto no seu WhatsApp.' },
-]
+// Os motivos da chamada final (por que criar a conta agora).
+const MOTIVOS = ['Grátis para anunciar e para procurar', 'Conferido pela equipe do ISAC', 'Contato direto no seu WhatsApp']
 
 // As três garantias que aparecem embaixo da busca do topo.
 const GARANTIAS = ['Grátis', 'Conferido pelo ISAC', 'Contato direto no WhatsApp']
@@ -31,7 +29,8 @@ const PARA_QUEM = [
 // Página inicial de quem chega sem conta (/).
 // No celular, a primeira tela é a InicioCelular (busca animada, foto, categorias e botões, sem rolar).
 // No computador, o topo tem a busca (o que + bairro) e os anúncios de verdade flutuando ao lado.
-// O "grupo ao vivo" (mensagens virando anúncios) fica em "Como funciona".
+// O "grupo ao vivo" (mensagens virando anúncios) fica em "Como funciona", ao lado dos passos.
+// Depois: para quem é, perguntas frequentes e a chamada final. O rodapé vem da CascaPagina.
 // Quem já entrou vai direto para a vitrine (PaginaRaiz).
 // Não recebe propriedades.
 // Devolve a página.
@@ -127,16 +126,7 @@ export default function Inicio() {
           <div className="inicio__como-texto">
             <h2 id="titulo-como-funciona">Como funciona</h2>
             <p className="inicio__como-sub">A mensagem que você já manda no grupo vira um anúncio arrumado.</p>
-            <ol className="inicio__passos">
-              {PASSOS.map((passo, posicao) => (
-                <li key={passo.titulo}>
-                  <span className="inicio__numero" aria-hidden="true">{posicao + 1}</span>
-                  <h3>{passo.titulo}</h3>
-                  <p>{passo.texto}</p>
-                </li>
-              ))}
-            </ol>
-            <Link className="botao botao--destaque inicio__como-botao" to="/cadastro?voltar=%2Fpublicar">Anunciar grátis</Link>
+            <PassosComoFunciona />
           </div>
           <div className="inicio__como-palco">
             <GrupoAoVivo />
@@ -158,22 +148,26 @@ export default function Inicio() {
           </p>
         </section>
 
+        <PerguntasFrequentes />
+
         <section className="inicio__final" aria-labelledby="titulo-final">
-          <h2 id="titulo-final">Seu anúncio pronto em menos de um minuto.</h2>
+          <div className="inicio__final-texto">
+            <h2 id="titulo-final">Seu anúncio pronto em menos de um minuto.</h2>
+            <p>Cole a mensagem que você já manda no grupo. A IA arruma, o ISAC confere e os vizinhos te encontram.</p>
+            <ul className="inicio__motivos">
+              {MOTIVOS.map((motivo) => (
+                <li key={motivo}>
+                  <span aria-hidden="true">✓</span> {motivo}
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="inicio__acoes">
             <Link className="botao botao--destaque" to="/cadastro?voltar=%2Fpublicar">Criar conta grátis</Link>
-            <Link className="botao botao--secundario inicio__botao-claro" to="/entrar">Já tenho conta</Link>
+            <Link className="botao botao--secundario inicio__botao-claro" to="/entrar">Já tenho conta · Entrar</Link>
           </div>
         </section>
 
-        <footer className="inicio__rodape">
-          <p>ISAC Conecta, do Instituto Social e Ambiental do Cabo.</p>
-          <nav aria-label="Textos legais">
-            <Link to="/termos">Termos de uso</Link>
-            <Link to="/privacidade">Política de privacidade</Link>
-            <Link to="/termo-destaque">Termo de Destaque</Link>
-          </nav>
-        </footer>
       </main>
     </CascaPagina>
   )

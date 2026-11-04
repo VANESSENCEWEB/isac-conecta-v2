@@ -9,6 +9,7 @@ import './InicioCelular.css'
 //   • título e subtítulo;
 //   • categorias passando sozinhas;
 //   • os botões Explorar meu bairro e Já tenho conta.
+// (Sem o link "Como funciona ↓": a seção Como funciona já vem logo abaixo, com o próprio título.)
 // No computador ela some (o topo do computador continua o mesmo de antes, em Inicio.jsx).
 // Não recebe propriedades.
 // Devolve a seção.
@@ -32,10 +33,6 @@ export default function InicioCelular() {
         </Link>
         <Link className="botao botao--secundario" to="/entrar">Já tenho conta · Entrar</Link>
       </div>
-
-      <Link className="inicio__descer inicio-cel__descer" to="/#como-funciona">
-        Como funciona <span aria-hidden="true">↓</span>
-      </Link>
     </section>
   )
 }

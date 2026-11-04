@@ -53,25 +53,14 @@
   text-decoration: none;
 }
 
-.inicio-cel__descer {
-  align-self: center;
-  margin-top: -4px;
-}
 
-/* Telas baixas: o subtítulo sai (as categorias logo abaixo já dizem o mesmo)
-   e o "Como funciona ↓" também (a seção vem logo depois, e o menu ☰ leva até ela). */
+/* Telas baixas: o subtítulo sai (as categorias logo abaixo já dizem o mesmo). */
 @media (max-height: 720px) {
   .inicio-cel__texto p {
     display: none;
   }
 }
 
-@media (max-height: 780px) {
-  /* ".inicio-cel" na frente: vence a regra de .inicio__descer (Inicio.css), que carrega depois. */
-  .inicio-cel .inicio-cel__descer {
-    display: none;
-  }
-}
 
 /* No computador esta seção some (o topo do computador fica em Inicio.css). */
 @media (min-width: 900px) {
