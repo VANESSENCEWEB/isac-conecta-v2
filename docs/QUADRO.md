@@ -51,7 +51,8 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | 9g | Foto de perfil (morador, comércio e equipe), com a equipe removendo foto imprópria (migration 013) | Claude | `foto-perfil` | Pronta · Vanessa roda a 013 |
 | 10a | Área do comércio: planos, contratar destaque (Pix simulado), selo Verificado e a tela Selos e destaques da equipe (migration 012) | Claude | `comercio` | Pronta · Vanessa roda a 012 |
 | 9d | Telas dos convites: Importar o grupo, Fila de convites e `/convite/:codigo` | Claude | `convites` | Pronta · usa a 005 (já rodada) |
-| — | Página inicial do celular (Figma "Home completa"), menu lateral ☰ e acessibilidade | Claude | `claude/home-celular-menu` | Pronta · Vanessa testa no celular |
+| — | Página inicial do celular (Figma "Home completa"), menu lateral ☰ e acessibilidade | Claude | `claude/home-celular-menu` | No `main` |
+| — | Como funciona em passos, perguntas frequentes, rodapé em todas as páginas e sem perfil de teste | Claude | `claude/home-passos-rodape` | Pronta · Vanessa testa |
 
 ## Combinados entre as frentes
 

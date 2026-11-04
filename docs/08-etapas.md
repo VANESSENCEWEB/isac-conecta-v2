@@ -198,6 +198,9 @@
 - [x] Menu lateral (botão ☰) em todas as telas, igual ao Figma "Menu · Visitante · v2": Entrar e Criar conta (ou Meu perfil), Explorar, Ajuda, Acessibilidade (Texto maior, Alto contraste, Menos animação, salvas no aparelho), redes do ISAC e "Sou da equipe ISAC · entrar". Fecha com X, Esc ou tocando fora; o Tab não escapa do menu (`src/components/MenuLateral.jsx`, `src/utils/acessibilidade.js`)
 - [x] Folha de Filtros que sobe de baixo (Categoria, Bairro e Ordenar por, com Limpar e Ver anúncios), na busca da página inicial e na vitrine, no lugar do quadro "Onde buscar" (`src/components/FolhaFiltros.jsx`)
 - [x] Página inicial no celular, ajustes de 04/nov: tudo alinhado na margem de 20 px (inclusive o desenho do logo), setas ‹ › nas categorias fora dos ícones, etapas do card verde acendendo uma por vez e o anúncio entrando no lugar da mensagem (sem sobrepor), menu com as páginas primeiro e Entrar embaixo
+- [x] Rodapé verde em todas as páginas, por seção (Explorar, Ajuda, Legal), com o aviso de responsabilidade (`src/components/Rodape.jsx`)
+- [x] Como funciona em 4 passos ligados por uma linha, acendendo conforme a página rola (`PassosComoFunciona.jsx`), Perguntas frequentes em acordeão (`PerguntasFrequentes.jsx`) e chamada final com os motivos; sem botões repetidos
+- [x] Sem a faixa de "perfil de teste": o papel vem só da conta de verdade
 - [ ] Preencher os contatos oficiais do ISAC (WhatsApp, Instagram, e-mail) em `src/dados/contatosIsac.js`: enquanto estiverem vazios, os ícones não aparecem no menu
 
 ## Etapa 12 · Entrega
