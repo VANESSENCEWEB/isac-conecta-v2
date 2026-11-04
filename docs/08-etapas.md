@@ -202,6 +202,9 @@
 - [x] Como funciona em 4 passos ligados por uma linha, acendendo conforme a página rola (`PassosComoFunciona.jsx`), Perguntas frequentes em acordeão (`PerguntasFrequentes.jsx`) e chamada final com os motivos; sem botões repetidos
 - [x] Sem a faixa de "perfil de teste": o papel vem só da conta de verdade
 - [x] Grupo ao vivo com tamanho fixo (4 mensagens, cada uma numa vaga de altura fixa; a conversa vira o aviso "Só conversa"), sem a página "pular"; primeira tela do celular ocupando a altura visível, sem a próxima seção aparecer cortada
+- [x] Requisito "pesquisa e filtros por categoria, localização e palavra-chave": a folha de Filtros ganhou o campo Palavra-chave (a mesma busca do topo, no título e na descrição), junto de Categoria, Bairro e Ordenar
+- [x] Categorias da página inicial com círculo de "vidro" claro tingido da cor da categoria (ícone 3D bem visível)
+- [ ] Busca sem diferenciar acento ("fogao" achar "fogão"): precisa de uma migration com a extensão unaccent
 - [ ] Preencher os contatos oficiais do ISAC (WhatsApp, Instagram, e-mail) em `src/dados/contatosIsac.js`: enquanto estiverem vazios, os ícones não aparecem no menu
 
 ## Etapa 12 · Entrega
