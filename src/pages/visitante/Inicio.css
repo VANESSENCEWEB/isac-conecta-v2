@@ -395,7 +395,12 @@
   /* Celular: a primeira tela começa logo abaixo do cabeçalho. */
   .inicio {
     gap: 64px;
-    padding-top: var(--espaco-1);
+    padding-top: var(--espaco-2);
+  }
+
+  /* O cabeçalho fixo do celular é mais alto (tem a busca): o título não fica escondido atrás dele. */
+  .inicio__bloco {
+    scroll-margin-top: 148px;
   }
 }
 

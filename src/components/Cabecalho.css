@@ -10,11 +10,20 @@
   background: var(--cor-fundo-pagina);
 }
 
-/* Página inicial no celular: logo, selo "Perto de você" e menu, numa linha só
-   (o "+ Anunciar" já está no botão do meio da barra de baixo). */
+/* Página inicial no celular: logo, selo "Perto de você" e menu na primeira linha,
+   a busca animada na segunda (o "+ Anunciar" já está no botão do meio da barra de baixo). */
 .cabecalho--inicio {
-  grid-template-areas: "logo perto menu";
-  padding-bottom: var(--espaco-2);
+  grid-template-areas:
+    "logo perto menu"
+    "busca busca busca";
+  row-gap: 10px;
+  padding-top: var(--espaco-3);
+  padding-bottom: var(--espaco-3);
+}
+
+.cabecalho__busca-inicio {
+  grid-area: busca;
+  min-width: 0;
 }
 
 .cabecalho--inicio .cabecalho__anunciar {
@@ -270,7 +279,9 @@
 
   .cabecalho--inicio {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "logo perto menu";
+    grid-template-areas:
+      "logo perto menu"
+      "busca busca busca";
   }
 
   .cabecalho--sem-anunciar {
@@ -291,6 +302,7 @@
   .topo-pagina {
     padding: 12px var(--lado, 32px) 8px;
     background: linear-gradient(var(--cor-fundo-pagina) 60%, transparent);
+    box-shadow: none;
   }
 
   .cabecalho {
@@ -393,7 +405,8 @@
     display: inline-flex;
   }
 
-  .cabecalho--inicio .cabecalho__perto {
+  .cabecalho--inicio .cabecalho__perto,
+  .cabecalho--inicio .cabecalho__busca-inicio {
     display: none;
   }
 

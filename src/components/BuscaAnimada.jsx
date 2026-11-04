@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import usePrefereMenosMovimento from '../../components/motion/usePrefereMenosMovimento.js'
-import { IconeBusca, IconeFiltro } from '../../components/Icones.jsx'
-import { linkDaBuscaDoTopo } from '../../utils/topoDoInicio.js'
-import { PALAVRAS_DA_BUSCA, PASSO_INICIAL, proximoPasso, textoDoPasso } from '../../utils/digitacao.js'
+import usePrefereMenosMovimento from './motion/usePrefereMenosMovimento.js'
+import { IconeBusca, IconeFiltro } from './Icones.jsx'
+import { linkDaBuscaDoTopo } from '../utils/topoDoInicio.js'
+import { PALAVRAS_DA_BUSCA, PASSO_INICIAL, proximoPasso, textoDoPasso } from '../utils/digitacao.js'
 import './BuscaAnimada.css'
 
 // Faz a palavra "digitar e apagar" sozinha, num relógio.
@@ -27,7 +27,8 @@ function useDigitacao(ligada) {
   return textoDoPasso(passo)
 }
 
-// Busca da página inicial no celular, como no Figma ("Campo de busca · animado"):
+// Busca da página inicial no celular, como no Figma ("Campo de busca · animado").
+// Fica dentro do cabeçalho fixo (Cabecalho, variante "inicio"), então não sai da tela ao rolar.
 //   • enquanto está vazia, mostra "Buscar produtos", "Buscar imóveis"… sendo digitado;
 //   • a borda é dourada e fica mais forte (com brilho) ao passar o mouse ou focar;
 //   • o botão verde de Filtros fica dentro da pílula.

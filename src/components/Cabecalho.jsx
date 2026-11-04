@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useSessao } from '../hooks/useSessao.js'
 import { IconeBusca, IconeEntrar, IconeFiltro, IconeMais, IconeMenu } from './Icones.jsx'
 import { LINKS_DO_INICIO, itemAtivoDaRota, itensDoCabecalho } from './itensNavegacao.js'
+import BuscaAnimada from './BuscaAnimada.jsx'
 import MenuLateral from './MenuLateral.jsx'
 import './Cabecalho.css'
 
@@ -71,8 +72,8 @@ function BuscaDoCabecalho({ busca, onBusca, onFiltros }) {
 
 // Faixa do topo. No computador ela vira uma pílula branca que flutua sobre a página.
 //   • variante "app" (padrão): logo, busca com Filtros, links do perfil, Entrar, Anunciar e menu.
-//   • variante "inicio" (página inicial): logo, Como funciona, Vitrine, Para o comércio,
-//     Entrar, Anunciar e menu. Sem busca.
+//   • variante "inicio" (página inicial): no celular, logo, "Perto de você", menu e a busca animada;
+//     no computador, logo, Como funciona, Vitrine, Para o comércio, Entrar, Anunciar e menu.
 // No celular a busca desce para a segunda linha e os links ficam na barra de baixo.
 // O botão ☰ abre o menu lateral (MenuLateral) em todas as telas.
 // Recebe a variante, o texto da busca e o que fazer em cada botão.
@@ -105,7 +106,17 @@ export default function Cabecalho({ variante = 'app', busca = '', onBusca, onFil
         <img src="/logo/logo-colorida.png" alt="" width="109" height="44" />
       </Link>
 
-      {noInicio ? <SeloPertoDeVoce /> : <BuscaDoCabecalho busca={busca} onBusca={onBusca} onFiltros={onFiltros} />}
+      {noInicio ? (
+        <>
+          <SeloPertoDeVoce />
+          {/* A busca animada fica no cabeçalho fixo: não sai da tela quando a pessoa rola. */}
+          <div className="cabecalho__busca-inicio">
+            <BuscaAnimada />
+          </div>
+        </>
+      ) : (
+        <BuscaDoCabecalho busca={busca} onBusca={onBusca} onFiltros={onFiltros} />
+      )}
 
       <nav className="cabecalho__links" aria-label="Navegação do site">
         {itens.map((item) => (
