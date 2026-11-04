@@ -104,9 +104,12 @@
   padding: 16px;
 }
 
+/* Entrar e Criar conta ficam no fim do corpo, logo acima do rodapé (as páginas vêm antes). */
 .menu-lateral__acesso {
   display: flex;
   gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 .menu-lateral__acesso .botao {

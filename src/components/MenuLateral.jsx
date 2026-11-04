@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { linksDeContato } from '../dados/contatosIsac.js'
 import useAcessibilidade from '../hooks/useAcessibilidade.js'
+import useGavetaAberta from '../hooks/useGavetaAberta.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { IconeCasa, IconeEscudo, IconeLista, IconePessoa, IconeSeta } from './Icones.jsx'
 import './MenuLateral.css'
@@ -145,17 +146,10 @@ function GrupoDeLinks({ titulo, itens }) {
   )
 }
 
-// Pega todos os elementos que recebem foco (Tab) dentro do painel.
-// Recebe o painel.
-// Devolve a lista.
-function focaveisDe(painel) {
-  return Array.from(painel.querySelectorAll('a[href], button:not([disabled])'))
-}
-
 // Menu lateral (gaveta que abre pelo botão ☰ do cabeçalho), igual ao Figma "Menu · Visitante · v2".
 //   • topo verde com o nome ISAC Conecta e o botão fechar;
-//   • Entrar e Criar conta (ou "Meu perfil", para quem já entrou);
-//   • Explorar, Ajuda e Acessibilidade;
+//   • primeiro as páginas: Explorar, Ajuda e Acessibilidade;
+//   • embaixo, Entrar e Criar conta (ou "Meu perfil", para quem já entrou);
 //   • redes do ISAC (só as preenchidas em src/dados/contatosIsac.js) e "Sou da equipe ISAC".
 // Fecha com o X, com Esc, tocando fora ou ao escolher um link.
 // Enquanto está aberto, a página de trás não rola e o Tab não sai do menu.
@@ -167,49 +161,8 @@ export default function MenuLateral({ aberto, onFechar }) {
   const painelRef = useRef(null)
   const contatos = linksDeContato()
 
-  // Ao abrir: trava a rolagem da página, põe o foco no menu e escuta o Esc e o Tab.
-  // A dependência é se o menu está aberto (e a função de fechar).
-  useEffect(() => {
-    if (!aberto) {
-      return undefined
-    }
-
-    const painel = painelRef.current
-    const rolagemAntes = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    focaveisDe(painel)[0]?.focus()
-
-    // Esc fecha; Tab dá a volta dentro do menu (o foco não escapa para a página de trás).
-    function aoApertarTecla(evento) {
-      if (evento.key === 'Escape') {
-        onFechar()
-        return
-      }
-
-      if (evento.key !== 'Tab') {
-        return
-      }
-
-      const focaveis = focaveisDe(painel)
-      const primeiro = focaveis[0]
-      const ultimo = focaveis[focaveis.length - 1]
-
-      if (evento.shiftKey && document.activeElement === primeiro) {
-        evento.preventDefault()
-        ultimo.focus()
-      } else if (!evento.shiftKey && document.activeElement === ultimo) {
-        evento.preventDefault()
-        primeiro.focus()
-      }
-    }
-
-    document.addEventListener('keydown', aoApertarTecla)
-
-    return () => {
-      document.body.style.overflow = rolagemAntes
-      document.removeEventListener('keydown', aoApertarTecla)
-    }
-  }, [aberto, onFechar])
+  // Esc fecha, o Tab não escapa e a página de trás não rola (hook useGavetaAberta).
+  useGavetaAberta(aberto, onFechar, painelRef)
 
   // Fecha o menu quando a pessoa toca num link (a página muda logo em seguida).
   // Recebe o clique.
@@ -249,22 +202,6 @@ export default function MenuLateral({ aberto, onFechar }) {
         </header>
 
         <div className="menu-lateral__corpo">
-          {logado ? (
-            <div className="menu-lateral__acesso">
-              <Link className="botao botao--destaque" to="/perfil">
-                <span className="menu-lateral__icone-botao" aria-hidden="true">
-                  <IconePessoa />
-                </span>
-                Meu perfil
-              </Link>
-            </div>
-          ) : (
-            <div className="menu-lateral__acesso">
-              <Link className="botao botao--destaque" to="/entrar">Entrar</Link>
-              <Link className="botao botao--secundario" to="/cadastro">Criar conta</Link>
-            </div>
-          )}
-
           <GrupoDeLinks titulo="Explorar" itens={EXPLORAR} />
           <GrupoDeLinks titulo="Ajuda" itens={AJUDA} />
 
@@ -287,6 +224,22 @@ export default function MenuLateral({ aberto, onFechar }) {
               ))}
             </div>
           </section>
+
+          {logado ? (
+            <div className="menu-lateral__acesso">
+              <Link className="botao botao--destaque" to="/perfil">
+                <span className="menu-lateral__icone-botao" aria-hidden="true">
+                  <IconePessoa />
+                </span>
+                Meu perfil
+              </Link>
+            </div>
+          ) : (
+            <div className="menu-lateral__acesso">
+              <Link className="botao botao--destaque" to="/entrar">Entrar</Link>
+              <Link className="botao botao--secundario" to="/cadastro">Criar conta</Link>
+            </div>
+          )}
         </div>
 
         <footer className="menu-lateral__rodape">
