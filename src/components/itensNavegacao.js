@@ -2,8 +2,8 @@ import {
   IconeBandeira,
   IconeBusca,
   IconeCasa,
+  IconeConta,
   IconeCoracao,
-  IconeEntrar,
   IconeFila,
   IconeLista,
   IconeLoja,
@@ -22,7 +22,7 @@ const ITENS_POR_PERFIL = {
     { id: 'buscar', rotulo: 'Buscar', para: '/buscar', Icone: IconeBusca },
     { id: 'publicar', publicar: true, rotulo: 'Anunciar', para: '/publicar' },
     { id: 'salvos', rotulo: 'Salvos', para: '/perfil?aba=salvos', precisaEntrar: true, Icone: IconeCoracao },
-    { id: 'entrar', rotulo: 'Entrar', para: '/entrar', Icone: IconeEntrar },
+    { id: 'entrar', rotulo: 'Entrar', para: '/entrar', Icone: IconeConta },
   ],
   morador: [
     { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine', Icone: IconeCasa },

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { IconeEntrar } from '../../components/Icones.jsx'
+import { IconeSair } from '../../components/Icones.jsx'
 import { MENU_POR_PAPEL } from './itensDoPerfil.js'
 
 // O menu: no computador fica na lateral; no celular vira uma faixa que rola para o lado.
@@ -35,7 +35,7 @@ export default function MenuPerfil({ papel, aba, onAba, onSair, saindo }) {
         })}
         <li>
           <button type="button" className="perfil-menu__item perfil-menu__item--sair" onClick={onSair} disabled={saindo}>
-            <IconeEntrar />
+            <IconeSair />
             <span>{saindo ? 'Saindo…' : 'Sair'}</span>
           </button>
         </li>

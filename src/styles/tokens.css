@@ -15,9 +15,10 @@
   --cor-acao-principal-pressionado: #0a3528;
   /* Balão de mensagem do WhatsApp (animação da tela Entrar) */
   --cor-balao-whatsapp: #dcf8c6;
-  /* Terracota: o botão de publicar (Anunciar e o "+"). Texto branco por cima (contraste 5:1, AA). */
-  --cor-acao-publicar: #b4532f;
-  --cor-acao-publicar-pressionado: #9a4527;
+  /* Laranja do Figma (04/nov): o botão de publicar (Anunciar e o "+") e a ação principal das folhas.
+     Texto branco por cima: contraste 5,2:1 (AA). Antes era #b4532f. */
+  --cor-acao-publicar: #c83701;
+  --cor-acao-publicar-pressionado: #a32d00;
   --cor-texto-sobre-publicar: #ffffff;
   --cor-destaque-selo: #ffc845;
 
@@ -73,9 +74,9 @@
   --cor-botao-verde: #14532d;
   --cor-botao-verde-hover: color-mix(in oklch, #14532d 88%, black);
   --cor-botao-verde-active: color-mix(in oklch, #14532d 75%, black);
-  --cor-botao-laranja: #b4532f; /* terracota, igual ao botão de publicar */
-  --cor-botao-laranja-hover: color-mix(in oklch, #b4532f 90%, black);
-  --cor-botao-laranja-active: color-mix(in oklch, #b4532f 78%, black);
+  --cor-botao-laranja: #c83701; /* laranja do Figma, igual ao botão de publicar */
+  --cor-botao-laranja-hover: color-mix(in oklch, #c83701 90%, black);
+  --cor-botao-laranja-active: color-mix(in oklch, #c83701 78%, black);
   --sombra-botao: 0 4px 12px oklch(0.2 0.02 150 / 0.12);
   --sombra-botao-hover: 0 8px 20px oklch(0.2 0.02 150 / 0.18);
   --transicao-botao: 160ms ease;
