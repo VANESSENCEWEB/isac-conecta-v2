@@ -99,6 +99,53 @@
   text-transform: uppercase;
 }
 
+/* Rótulo do campo Palavra-chave (mesmo visual dos títulos dos grupos). */
+.folha-filtros__rotulo {
+  color: var(--cor-texto-secundario);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.folha-filtros__campo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda-busca);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-secundario);
+  transition: box-shadow var(--transicao-botao);
+}
+
+.folha-filtros__campo:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--cor-borda-busca) 35%, transparent);
+}
+
+.folha-filtros__campo svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.folha-filtros__campo input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-principal);
+  font: inherit;
+  font-size: 16px; /* 16 px: o iPhone não dá zoom ao tocar */
+}
+
+.folha-filtros__campo input:focus {
+  outline: none;
+}
+
 .folha-filtros__pilulas {
   display: flex;
   flex-wrap: wrap;

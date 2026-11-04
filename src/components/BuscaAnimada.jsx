@@ -77,12 +77,13 @@ export default function BuscaAnimada() {
     navigate(linkDaVitrine({ texto }))
   }
 
-  // Vai para a vitrine com a busca e os filtros escolhidos na folha.
-  // Recebe { categoria, bairro, ordem }.
+  // Vai para a vitrine com a palavra-chave e os filtros escolhidos na folha.
+  // Recebe { busca, categoria, bairro, ordem }.
   // Não devolve valor.
-  function aplicarFiltros(filtros) {
+  function aplicarFiltros({ busca, ...filtros }) {
     setFiltrosAbertos(false)
-    navigate(linkDaVitrine({ texto, ...filtros }))
+    setTexto(busca)
+    navigate(linkDaVitrine({ texto: busca, ...filtros }))
   }
 
   return (
@@ -126,7 +127,13 @@ export default function BuscaAnimada() {
         <IconeFiltro />
       </button>
 
-      <FolhaFiltros aberto={filtrosAbertos} bairros={bairros} onAplicar={aplicarFiltros} onFechar={fecharFiltros} />
+      <FolhaFiltros
+        aberto={filtrosAbertos}
+        valores={{ busca: texto }}
+        bairros={bairros}
+        onAplicar={aplicarFiltros}
+        onFechar={fecharFiltros}
+      />
     </form>
   )
 }
