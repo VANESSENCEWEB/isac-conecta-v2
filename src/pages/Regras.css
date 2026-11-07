@@ -1,44 +1,81 @@
+/* =============================================================================
+   Página "Regras do ISAC Conecta" (Termos de uso, Política de privacidade e
+   Termo de Destaque). Celular primeiro; a partir de 900 px vira o layout do
+   Figma desktop: índice à esquerda e o documento num cartão branco à direita.
+   Só cores dos tokens (var(--cor-...)), nada de hexadecimal aqui.
+   ============================================================================= */
+
 .regras {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 20px var(--lado, var(--espaco-5)) 24px;
+  gap: var(--espaco-6);
+  padding: var(--espaco-5) var(--lado, var(--espaco-5)) var(--espaco-8);
   color: var(--cor-texto-principal);
-  font-size: 15px;
-  line-height: 23px;
 }
 
-.regras__olho {
+.regras p,
+.regras h1,
+.regras h2,
+.regras h3 {
   margin: 0;
-  color: var(--cor-texto-secundario);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
 }
 
-.regras h1 {
-  margin: 0;
-  font-family: var(--fonte-titulo);
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 33px;
-  letter-spacing: -0.9px;
+/* ---------- Topo: caminho, olho, título, subtítulo e abas ---------- */
+
+.regras__topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
 }
 
-.regras__versao {
-  margin: 0;
+.regras__caminho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
   color: var(--cor-texto-secundario);
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
 }
 
+.regras__caminho a {
+  color: var(--cor-texto-link);
+  text-decoration: none;
+}
+
+.regras__caminho a:hover {
+  text-decoration: underline;
+}
+
+.regras__olho {
+  color: var(--cor-acao-publicar);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.regras h1 {
+  font-family: var(--fonte-titulo);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 34px;
+  letter-spacing: -0.9px;
+}
+
+.regras__subtitulo {
+  max-width: 720px;
+  color: var(--cor-texto-secundario);
+  font-size: 15px;
+  line-height: 23px;
+}
+
 .regras__abas {
   display: flex;
   gap: 4px;
+  margin-top: var(--espaco-2);
   padding: 4px;
   border: 1px solid var(--cor-borda-padrao);
   border-radius: var(--raio-pilula);
@@ -59,61 +96,337 @@
   line-height: 20px;
   text-align: center;
   text-decoration: none;
+  transition: background var(--transicao-botao), color var(--transicao-botao);
 }
 
-.regras__aba--ativa {
+.regras__aba:hover {
+  color: var(--cor-acao-principal);
+}
+
+.regras__aba--ativa,
+.regras__aba--ativa:hover {
   background: var(--cor-acao-principal);
   color: var(--cor-texto-inverso);
 }
 
-.regras__aba:focus-visible {
+.regras a:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 3px;
 }
 
-.regras__nota {
-  margin: 0;
-  padding: 14px;
-  border-radius: var(--raio-campo);
-  background: var(--cor-status-ajuste-fundo);
-  color: var(--cor-status-ajuste-texto);
+/* ---------- Corpo: lateral + documento ---------- */
+
+.regras__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-6);
+}
+
+/* No celular o documento vem primeiro e o cartão de dúvida vai para o fim. */
+.regras__documento {
+  order: 1;
+}
+
+.regras__lateral {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-5);
+}
+
+/* O índice só aparece no computador (no celular o texto já vem logo abaixo). */
+.regras__indice {
+  display: none;
+}
+
+/* ---------- Documento ---------- */
+
+.regras__documento {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-6);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.regras__documento-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+}
+
+.regras__documento h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 30px;
+  letter-spacing: -0.5px;
+}
+
+.regras__versao {
+  padding: 6px 12px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-borda-padrao);
+  color: var(--cor-texto-secundario);
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
 }
 
-.regras p {
-  margin: 0;
+.regras__abertura {
+  font-size: 16px;
+  line-height: 26px;
 }
 
 .regras__secao {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-6);
+  border-top: 1px solid var(--cor-borda-padrao);
+  /* Ao clicar no índice, a seção não fica escondida atrás do cabeçalho preso. */
+  scroll-margin-top: 150px;
 }
 
-.regras h2 {
-  margin: 0;
+.regras__secao h3 {
   font-family: var(--fonte-titulo);
   font-size: 20px;
   font-weight: 700;
-  line-height: 24px;
+  line-height: 25px;
   letter-spacing: -0.2px;
 }
 
-.regras ul {
+.regras__secao strong {
+  font-weight: 700;
+}
+
+/* Lista com bolinha terracota (desenhada no ::before, alinhada à primeira linha). */
+.regras__lista {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--espaco-2);
   margin: 0;
-  padding-left: 1.2em;
+  padding: 0;
+  list-style: none;
 }
 
-.regras li {
-  padding-left: 4px;
+.regras__lista li {
+  position: relative;
+  padding-left: 22px;
 }
 
-/* Três abas no celular: o texto pode quebrar em duas linhas, sem sair da caixa. */
+.regras__lista li::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cor-acao-publicar);
+}
+
+/* ---------- Tabela ---------- */
+
+.regras__tabela-caixa {
+  overflow: hidden;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo-superficie);
+}
+
+.regras__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+}
+
+.regras__tabela thead th {
+  padding: 12px 16px;
+  background: var(--cor-fundo-pagina);
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.regras__tabela tbody th,
+.regras__tabela td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--cor-borda-padrao);
+  vertical-align: top;
+}
+
+.regras__tabela tbody th {
+  font-weight: 600;
+}
+
+/* Celular: cada linha da tabela vira um cartão, com o nome da coluna antes do valor. */
+@media (max-width: 599px) {
+  .regras__tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .regras__tabela tr {
+    display: block;
+    padding: 12px 16px;
+  }
+
+  .regras__tabela tbody tr + tr {
+    border-top: 1px solid var(--cor-borda-padrao);
+  }
+
+  .regras__tabela tbody th,
+  .regras__tabela td {
+    display: block;
+    padding: 2px 0;
+    border-top: 0;
+  }
+
+  .regras__tabela td::before {
+    content: attr(data-coluna) ": ";
+    color: var(--cor-texto-secundario);
+    font-weight: 700;
+  }
+}
+
+/* ---------- Quadro amarelo de atenção ---------- */
+
+.regras__atencao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda-busca);
+  border-radius: var(--raio-medio);
+  background: var(--cor-status-ajuste-fundo);
+}
+
+.regras__atencao-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-status-ajuste-texto);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.regras__atencao-titulo svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.regras__atencao .regras__lista li::before {
+  background: var(--cor-status-ajuste-texto);
+}
+
+/* ---------- Planos do destaque ---------- */
+
+.regras__planos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regras__plano {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--espaco-4) var(--espaco-5);
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo-pagina);
+}
+
+.regras__plano-nome {
+  color: var(--cor-acao-publicar);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.regras__plano-preco {
+  color: var(--cor-acao-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 36px;
+  letter-spacing: -0.6px;
+}
+
+.regras__plano-periodo {
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---------- Cartão "Ficou com dúvida?" ---------- */
+
+.regras__duvida {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  padding: var(--espaco-6);
+  border-radius: var(--raio-medio);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.regras__duvida h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 25px;
+}
+
+.regras__duvida p {
+  font-size: 14px;
+  line-height: 21px;
+  opacity: 0.85;
+}
+
+.regras__duvida ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regras__duvida a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cor-texto-inverso);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.regras__duvida a:focus-visible {
+  outline-color: var(--cor-texto-inverso);
+}
+
+/* Três abas no celular estreito: o texto pode quebrar em duas linhas, sem sair da caixa. */
 @media (max-width: 480px) {
   .regras__abas {
     border-radius: var(--raio-medio);
@@ -124,5 +437,187 @@
     border-radius: var(--raio-pequeno);
     font-size: 13px;
     line-height: 17px;
+  }
+}
+
+/* =============================================================================
+   Computador (900 px ou mais): igual ao Figma "🖥️ ... · Desktop".
+   ============================================================================= */
+@media (min-width: 900px) {
+  .regras {
+    gap: var(--espaco-8);
+    padding-top: var(--espaco-8);
+    padding-bottom: 96px;
+  }
+
+  .regras h1 {
+    font-size: 56px;
+    line-height: 62px;
+    letter-spacing: -1.2px;
+  }
+
+  .regras__subtitulo {
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  /* No computador as abas ficam do tamanho do texto, como no Figma. */
+  .regras__abas {
+    align-self: flex-start;
+    margin-top: var(--espaco-4);
+  }
+
+  .regras__aba {
+    flex: 0 0 auto;
+    padding: 10px 22px;
+    font-size: 15px;
+  }
+
+  /* Duas colunas: lateral de 280 px (presa ao rolar) e o documento. */
+  .regras__corpo {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+  }
+
+  .regras__lateral,
+  .regras__documento {
+    order: 0;
+  }
+
+  .regras__lateral {
+    position: sticky;
+    top: 110px;
+  }
+
+  .regras__indice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    padding: var(--espaco-5);
+    border: 1px solid var(--cor-borda-padrao);
+    border-radius: var(--raio-medio);
+    background: var(--cor-fundo-superficie);
+  }
+
+  .regras__indice-titulo {
+    padding: 0 var(--espaco-3);
+    color: var(--cor-texto-secundario);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
+
+  .regras__indice ol {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .regras__indice-link {
+    display: block;
+    padding: 7px var(--espaco-3);
+    border-radius: 10px;
+    color: var(--cor-texto-secundario);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none;
+  }
+
+  .regras__indice-link:hover {
+    color: var(--cor-acao-principal);
+    background: var(--cor-fundo-pagina);
+  }
+
+  .regras__indice-link--ativo,
+  .regras__indice-link--ativo:hover {
+    background: color-mix(in srgb, var(--cor-acao-principal) 9%, transparent);
+    color: var(--cor-acao-principal);
+    font-weight: 700;
+  }
+
+  /* O documento vira um cartão branco grande. */
+  .regras__documento {
+    gap: 40px;
+    padding: 48px 56px 56px;
+    border: 1px solid var(--cor-borda-padrao);
+    border-radius: 28px;
+    background: var(--cor-fundo-superficie);
+    font-size: 17px;
+    line-height: 28px;
+  }
+
+  .regras__documento h2 {
+    font-size: 40px;
+    line-height: 46px;
+    letter-spacing: -0.6px;
+  }
+
+  .regras__versao {
+    background: var(--cor-fundo-pagina);
+    font-size: 14px;
+  }
+
+  .regras__abertura {
+    font-size: 19px;
+    line-height: 31px;
+  }
+
+  .regras__secao {
+    gap: var(--espaco-4);
+    padding-top: 40px;
+    scroll-margin-top: 110px;
+  }
+
+  .regras__secao h3 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .regras__lista {
+    gap: 10px;
+  }
+
+  .regras__lista li {
+    padding-left: 24px;
+  }
+
+  .regras__lista li::before {
+    top: 11px;
+  }
+
+  .regras__tabela {
+    font-size: 15px;
+    line-height: 24px;
+  }
+
+  .regras__tabela thead th,
+  .regras__tabela tbody th,
+  .regras__tabela td {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .regras__atencao {
+    padding: var(--espaco-6) 28px;
+    border-radius: 20px;
+  }
+
+  .regras__plano-preco {
+    font-size: 34px;
+    line-height: 40px;
+  }
+}
+
+/* Quem pediu menos movimento não vê a transição das abas. */
+@media (prefers-reduced-motion: reduce) {
+  .regras__aba {
+    transition: none;
   }
 }
