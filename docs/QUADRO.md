@@ -53,6 +53,7 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | 9d | Telas dos convites: Importar o grupo, Fila de convites e `/convite/:codigo` | Claude | `convites` | Pronta · usa a 005 (já rodada) |
 | — | Página inicial do celular (Figma "Home completa"), menu lateral ☰ e acessibilidade | Claude | `claude/home-celular-menu` | No `main` |
 | — | Como funciona em passos, perguntas frequentes, rodapé em todas as páginas e sem perfil de teste | Claude | `claude/home-passos-rodape` | Pronta · Vanessa testa |
+| — | Páginas legais desktop (Termos, Política e Termo de Destaque v1.1), igual ao Figma de 07/nov | Claude | `claude/paginas-legais-desktop` | Pronta · Vanessa testa |
 
 ## Combinados entre as frentes
 
