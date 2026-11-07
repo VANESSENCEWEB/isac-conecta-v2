@@ -1,7 +1,10 @@
 import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+import { VERSAO_TEXTOS_LEGAIS } from '../dados/textosLegais.js'
 
 const DOMINIO_TECNICO = 'tel.isacconecta.app'
-const VERSAO_TERMOS = '1.0'
+// Versão dos Termos que a pessoa aceita ao criar a conta (guardada em perfis_privados).
+// Vem do mesmo arquivo dos textos, para nunca ficar diferente do que está na página.
+const VERSAO_TERMOS = VERSAO_TEXTOS_LEGAIS
 
 // Tira tudo que não é número. O banco só aceita o telefone com DDD, sem máscara.
 // Recebe o que a pessoa digitou, por exemplo "(81) 99999-9999".
