@@ -210,6 +210,7 @@
 - [x] Detalhe (10/nov): selo "Anunciante verificado" azul com texto branco (`--cor-verificado-azul`, contraste AA), nome do anunciante menor e, no computador, a foto presa ao rolar para antes da barra de preço (não passa mais por cima dela)
 - [x] Padrão do topo no computador (10/nov): todos os botões com 44 px, pílula, texto 14 px negrito e o mesmo espaço interno; a busca de todas as páginas mostra a dica animada ("Buscar produtos / imóveis / serviços / vagas"), parada para quem pediu menos movimento
 - [x] "Entre para publicar" e "Entre para ver seus salvos" no computador (10/nov): cartão verde e texto lado a lado
+- [x] Convite "Entre para publicar" persuasivo (10/nov): título "Seu anúncio merece mais que 5 minutos de fama.", três benefícios (IA, você revisa, conferido de graça) e o celular animado do grupo (`src/pages/convite/CelularDoGrupo.jsx`): o anúncio é empurrado pela conversa, aparece "Some da tela em minutos" e entra o cartão "No ar no ISAC Conecta". Botão de pausar; parado para quem pediu menos movimento. A versão de Salvos ganhou textos próprios
 - [ ] Busca sem diferenciar acento ("fogao" achar "fogão"): precisa de uma migration com a extensão unaccent
 - [ ] Preencher os contatos oficiais do ISAC (WhatsApp, Instagram, e-mail) em `src/dados/contatosIsac.js`: enquanto estiverem vazios, os ícones não aparecem no menu
 
