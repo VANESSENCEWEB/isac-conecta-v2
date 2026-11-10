@@ -1,21 +1,29 @@
 // =============================================================================
-// LISTA DAS TELAS DO CELULAR (a fonte da galeria docs/TELAS.md)
+// LISTA DAS TELAS (a fonte da galeria docs/TELAS.md)
 //
-// É AQUI que você marca o que já conferiu. Troque o "status" de cada tela:
-//   'conferida'  → ✅ Conferida (você abriu no celular e está igual ao Figma)
-//   'conferir'   → 🔍 A conferir (ainda não olhamos com calma)
-//   'ajuste'     → 🟡 Em ajuste (achou algo para corrigir; anote em "nota")
+// Cada tela tem DOIS status: um para o celular e outro para o computador.
+// É AQUI que você marca o que já conferiu:
+//   status:  como está no CELULAR
+//   desktop: como está no COMPUTADOR
+// Valores possíveis:
+//   'conferida'      → ✅ Conferida (está igual ao Figma / do jeito que você quer)
+//   'conferir'       → 🔍 A conferir (ainda não olhamos com calma)
+//   'ajuste'         → 🟡 Em ajuste (achou algo para corrigir; anote em "nota")
+//   'falta'          → ⬜ Falta fazer (a versão ainda não existe)
+//   'nao-se-aplica'  → ➖ Não se aplica (ex.: o menu ☰ só existe no celular)
 //
 // Depois rode:
 //   npm run galeria   → só refaz a página docs/TELAS.md (rápido, sem tirar fotos)
-//   npm run capturas  → tira as fotos de novo E refaz a página
+//   npm run capturas  → tira as fotos de novo (celular + computador + mockup) E refaz a página
 //
 // Campos de cada tela:
-//   arquivo: nome da imagem (fica em docs/telas/<perfil>/<arquivo>.jpg)
+//   arquivo: nome das imagens (ficam em docs/telas/<perfil>/):
+//              <arquivo>.jpg         → foto do celular
+//              <arquivo>-mockup.jpg  → computador + celular juntos, na moldura
 //   nome:    o que aparece embaixo da foto
 //   rota:    o endereço da tela no site
 //   abrir:   (opcional) um passo antes da foto:
-//              'menu'               → abre o menu ☰
+//              'menu'               → abre o menu ☰ (só no celular)
 //              'primeiroAnuncio'    → abre o 1º anúncio da vitrine
 //              'primeiroMeuAnuncio' → abre o 1º anúncio de "Meus anúncios"
 //              'primeiroDaFila'     → abre o 1º anúncio da fila da equipe
@@ -33,6 +41,8 @@ export const STATUS = {
   conferida: '✅ Conferida',
   conferir: '🔍 A conferir',
   ajuste: '🟡 Em ajuste',
+  falta: '⬜ Falta fazer',
+  'nao-se-aplica': '➖ Não se aplica',
 }
 
 export const GRUPOS = [
@@ -42,7 +52,7 @@ export const GRUPOS = [
     conta: null,
     telas: [
       { arquivo: '01-inicio', nome: 'Início', rota: '/', status: 'conferida' },
-      { arquivo: '02-menu', nome: 'Menu ☰', rota: '/', abrir: 'menu', status: 'conferida' },
+      { arquivo: '02-menu', nome: 'Menu ☰', rota: '/', abrir: 'menu', status: 'conferida', desktop: 'nao-se-aplica' },
       { arquivo: '03-vitrine', nome: 'Vitrine', rota: '/vitrine', status: 'conferida' },
       { arquivo: '04-detalhe', nome: 'Detalhe do anúncio', rota: '/vitrine', abrir: 'primeiroAnuncio', status: 'conferida' },
       { arquivo: '05-entre-para-publicar', nome: 'Entre para publicar', rota: '/publicar', status: 'conferir' },
