@@ -114,6 +114,9 @@
   --cor-categoria-comunitario: #1f7a45;
   --cor-categoria-comunitario-clara: #2e9e5b;
   --cor-verificado: #1f7a45;
+  /* Selo "Anunciante verificado" (10/nov): azul de "verified", claro e vivo,
+     com texto branco. #1570ef dá contraste 4,57:1 com o branco (passa no WCAG AA). */
+  --cor-verificado-azul: #1570ef;
   --cor-agrupado-fundo: #e4f1f1;
   --cor-agrupado-texto: #146b6b;
   --cor-alerta-seguranca-fundo: #eaf4e4;
