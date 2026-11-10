@@ -102,11 +102,16 @@ export default function Detalhe() {
     alternarFavorito(anuncio.id)
   }
 
-  // Volta para a vitrine. Se a pessoa abriu o link direto, também cai na vitrine.
+  // Volta para a tela de onde a pessoa veio (vitrine, busca, salvos...).
+  // Se ela abriu o link direto (ex.: mandaram pelo WhatsApp), não há tela anterior
+  // dentro do app: aí vai para a vitrine, em vez de sair do site.
+  // O React Router guarda a posição na história em "idx": 0 = primeira tela aberta.
   // Não recebe argumentos.
   // Não devolve valor.
   function voltar() {
-    if (window.history.length > 1) {
+    const posicao = window.history.state?.idx ?? 0
+
+    if (posicao > 0) {
       navigate(-1)
       return
     }
@@ -206,6 +211,15 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
 
   return (
     <main className="detalhe">
+      {/* Botão "Voltar" com texto, bem à vista, acima do anúncio (10/nov).
+          Antes era só uma setinha redonda em cima da foto, fácil de não ver. */}
+      <div className="detalhe__topo-voltar">
+        <button className="detalhe__voltar" type="button" onClick={onVoltar}>
+          <IconeVoltar />
+          Voltar
+        </button>
+      </div>
+
       {/* A coluna da foto tem a mesma altura da coluna de texto (no computador).
           Assim a foto fica presa ao rolar só enquanto o texto passa, e para
           antes da barra de preço, em vez de descer por cima dela. */}
@@ -218,9 +232,6 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
             <img src={categoria.icone} alt="" width="72" height="72" />
           </span>
         )}
-        <button className="detalhe__acao detalhe__acao--voltar" type="button" aria-label="Voltar" onClick={onVoltar}>
-          <IconeVoltar />
-        </button>
         <button className="detalhe__acao detalhe__acao--compartilhar" type="button" aria-label="Compartilhar" onClick={onCompartilhar}>
           <IconeCompartilhar />
         </button>
