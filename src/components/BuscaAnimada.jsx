@@ -23,6 +23,26 @@ import './BuscaAnimada.css'
 //     digitada (onMudar) e o botão de Filtros chama a função da página (onFiltros).
 // Recebe (todas opcionais): valor, onMudar e onFiltros.
 // Devolve o formulário.
+// A dica "Buscar produtos / imóveis / serviços / vagas" sendo digitada por cima do campo vazio.
+// Usada aqui (celular) e na busca do cabeçalho do computador, para as duas serem iguais.
+// Recebe a palavra da vez (do useDigitacao) e se a pessoa pediu menos movimento (parado).
+// Devolve o texto da dica, escondido do leitor de tela (o campo já tem o rótulo "Buscar no bairro").
+export function DicaDaBusca({ palavra, parado, className = 'busca-animada__dica' }) {
+  return (
+    <span className={className} aria-hidden="true">
+      Buscar{' '}
+      {parado ? (
+        <strong>{PALAVRAS_DA_BUSCA.slice(0, 3).join(', ')}…</strong>
+      ) : (
+        <>
+          <strong>{palavra}</strong>
+          <span className="busca-animada__cursor" />
+        </>
+      )}
+    </span>
+  )
+}
+
 export default function BuscaAnimada({ valor, onMudar, onFiltros }) {
   const navigate = useNavigate()
   const parado = usePrefereMenosMovimento()
@@ -104,19 +124,7 @@ export default function BuscaAnimada({ valor, onMudar, onFiltros }) {
           onFocus={() => setFocado(true)}
           onBlur={() => setFocado(false)}
         />
-        {mostrarDica ? (
-          <span className="busca-animada__dica" aria-hidden="true">
-            Buscar{' '}
-            {parado ? (
-              <strong>{PALAVRAS_DA_BUSCA.slice(0, 3).join(', ')}…</strong>
-            ) : (
-              <>
-                <strong>{palavra}</strong>
-                <span className="busca-animada__cursor" />
-              </>
-            )}
-          </span>
-        ) : null}
+        {mostrarDica ? <DicaDaBusca palavra={palavra} parado={parado} /> : null}
       </label>
       <button
         className="busca-animada__filtros"
