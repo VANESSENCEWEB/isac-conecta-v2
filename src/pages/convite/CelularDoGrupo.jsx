@@ -90,13 +90,8 @@ function usePassoDaAnimacao(pausado, parado) {
   const [passo, setPasso] = useState(0)
 
   useEffect(() => {
-    // Menos movimento: mostra direto a cena final e não agenda nada.
-    if (parado) {
-      setPasso(ULTIMO_PASSO)
-      return undefined
-    }
-
-    if (pausado) {
+    // Menos movimento ou pausado: não agenda o próximo passo.
+    if (parado || pausado) {
       return undefined
     }
 
@@ -107,7 +102,8 @@ function usePassoDaAnimacao(pausado, parado) {
     return () => window.clearTimeout(relogio)
   }, [passo, pausado, parado])
 
-  return passo
+  // Menos movimento: mostra direto a cena final (calculado aqui, sem mudar o estado).
+  return parado ? ULTIMO_PASSO : passo
 }
 
 // O celular com o grupo do bairro, os avisos por cima e o botão de pausar.
