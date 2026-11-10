@@ -2,6 +2,44 @@
   padding: 0 var(--lado, var(--espaco-5)) var(--espaco-3);
 }
 
+/* Botão "Voltar" acima do anúncio: pílula branca com contorno, seta e texto.
+   Alvo de toque de 44 px. */
+.detalhe__topo-voltar {
+  padding: var(--espaco-3) var(--lado, var(--espaco-5));
+}
+
+.detalhe__voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 12px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-acao-principal);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--transicao-botao), background var(--transicao-botao);
+}
+
+.detalhe__voltar svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.detalhe__voltar:hover {
+  border-color: var(--cor-acao-principal);
+}
+
+.detalhe__voltar:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
 .detalhe__galeria {
   position: relative;
   height: 300px;
@@ -46,7 +84,6 @@
   height: 20px;
 }
 
-.detalhe__acao--voltar { left: 16px; }
 .detalhe__acao--compartilhar { right: 68px; }
 .detalhe__acao--favorito {
   right: 16px;
@@ -409,6 +446,12 @@
     column-gap: 32px;
     align-items: start;
     padding: 8px var(--lado, 32px) 32px;
+  }
+
+  /* O botão Voltar ocupa a linha inteira, acima da foto e do texto. */
+  .detalhe__topo-voltar {
+    grid-column: 1 / -1;
+    padding: 0 0 var(--espaco-4);
   }
 
   /* A coluna estica até a altura do texto ao lado (align-self: stretch).
