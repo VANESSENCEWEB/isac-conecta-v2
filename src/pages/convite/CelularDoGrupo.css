@@ -299,6 +299,27 @@
   outline-offset: 2px;
 }
 
+/* Computador: o celular acompanha a altura da tela, para a seção caber sem rolar.
+   Em tela baixa ele fica mais curto (mostra menos mensagens), nunca corta os avisos. */
+@media (min-width: 900px) {
+  .grupo-cel {
+    --largura-cel: 270px;
+    --altura-cel: clamp(380px, 100svh - 230px, 520px);
+  }
+
+  .grupo-cel__palco {
+    height: calc(var(--altura-cel) + 24px);
+  }
+
+  .grupo-cel__aparelho {
+    top: 8px;
+  }
+
+  .grupo-cel__aviso {
+    top: 72px;
+  }
+}
+
 /* Celular estreito: o desenho diminui junto, sem cortar os avisos. */
 @media (max-width: 420px) {
   .grupo-cel__palco {

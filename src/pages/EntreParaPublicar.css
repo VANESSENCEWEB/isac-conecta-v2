@@ -269,56 +269,80 @@
    COMPUTADOR (900 px ou mais)
    ============================================================================= */
 @media (min-width: 900px) {
+  /* A seção ocupa a altura da tela menos o cabeçalho (~92 px) e tudo cabe sem rolar:
+     título, texto, benefícios, botões e o celular. Os tamanhos usam "svh" (altura da
+     tela visível), então diminuem um pouco em telas mais baixas (notebook) e
+     crescem até o limite em telas altas. */
   .entrar-publicar {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     align-items: center;
-    gap: 48px;
-    padding: 24px var(--lado, 32px) 72px;
+    gap: 40px;
+    min-height: calc(100svh - 92px);
+    padding: 8px var(--lado, 32px) 24px;
   }
 
-  /* Mais largo no computador: o título fica em 3 linhas e os botões aparecem sem rolar. */
+  .entrar-publicar__olho {
+    margin-bottom: clamp(8px, 1.4svh, 12px);
+  }
+
   .entrar-publicar h1 {
     max-width: 17ch;
-    font-size: 54px;
-    line-height: 56px;
-    letter-spacing: -2px;
+    font-size: clamp(34px, 5.4svh, 50px);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
   }
 
   .entrar-publicar__resumo {
-    margin-top: 20px;
-    font-size: 19px;
-    line-height: 30px;
+    margin-top: clamp(10px, 1.8svh, 16px);
+    font-size: clamp(15px, 2.2svh, 18px);
+    line-height: 1.55;
   }
 
   .entrar-publicar__beneficios {
-    gap: 16px;
-    margin-top: 28px;
+    gap: clamp(10px, 1.6svh, 16px);
+    margin-top: clamp(14px, 2.6svh, 24px);
   }
 
   .entrar-publicar__beneficios li {
-    font-size: 16px;
-    line-height: 24px;
+    font-size: 15px;
+    line-height: 21px;
   }
 
   .entrar-publicar__beneficios strong {
-    font-size: 17px;
+    font-size: 16px;
+  }
+
+  .entrar-publicar__icone {
+    width: 40px;
+    height: 40px;
+  }
+
+  .entrar-publicar__fecho {
+    margin-top: clamp(14px, 2.4svh, 22px);
+    font-size: 15px;
   }
 
   .entrar-publicar__acoes {
     flex-wrap: nowrap;
     width: auto;
-    margin-top: 24px;
+    margin-top: clamp(10px, 1.8svh, 16px);
   }
 
   .entrar-publicar__acoes .botao {
     flex: 0 0 auto;
     width: auto;
-    padding: 0 28px;
+    min-height: 48px;
+    padding: 0 26px;
+  }
+
+  .entrar-publicar__nota {
+    margin-top: 6px;
+    font-size: 13px;
   }
 
   .entrar-publicar__cartao {
-    height: 460px;
+    height: clamp(360px, 100svh - 220px, 460px);
     border-radius: 32px;
   }
 

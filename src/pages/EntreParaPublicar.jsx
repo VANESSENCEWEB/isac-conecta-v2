@@ -50,12 +50,12 @@ const TEXTOS = {
     olho: 'Para quem anuncia no grupo',
     titulo: 'Seu anúncio merece mais que 5 minutos de fama.',
     texto:
-      'No grupo do bairro chega mensagem o dia inteiro. O seu anúncio sobe, é engolido pela conversa e some. No ISAC Conecta ele fica no ar para o bairro inteiro achar quando precisar.',
+      'No grupo do bairro chega mensagem o dia inteiro e o seu anúncio some no meio da conversa. No ISAC Conecta ele fica no ar para o bairro inteiro achar.',
     beneficios: [
       {
         Icone: IconeBrilho,
         titulo: 'Cole, a IA faz o resto.',
-        texto: 'Cole o anúncio que você já manda no WhatsApp. A IA monta o título, a categoria e o preço, sem você digitar tudo de novo.',
+        texto: 'Cole o anúncio do WhatsApp. A IA monta título, categoria e preço para você.',
       },
       {
         Icone: IconeVisto,
