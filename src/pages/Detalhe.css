@@ -266,24 +266,24 @@
 .detalhe__selo-verificado {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px 3px 4px;
+  gap: 3px;
+  padding: 2px 8px 2px 3px;
   border-radius: var(--raio-pilula);
   /* Selo "Anunciante verificado" (10/nov): pílula azul de "verified", texto branco
-     e roseta branca com ✓ azul. */
+     e roseta branca com ✓ azul. Texto em 11 px para ficar na proporção do nome. */
   background: var(--cor-verificado-azul);
   color: var(--cor-texto-inverso);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
   letter-spacing: 0.01em;
   white-space: nowrap;
   box-shadow: 0 2px 8px -2px color-mix(in oklch, var(--cor-verificado-azul) 55%, transparent);
 }
 
 .detalhe__selo-verificado svg {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   flex: 0 0 auto;
   color: var(--cor-texto-inverso);
 }
