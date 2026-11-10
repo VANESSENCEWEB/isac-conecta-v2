@@ -3,7 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useSessao } from '../hooks/useSessao.js'
 import { IconeBusca, IconeEntrar, IconeFiltro, IconeMais, IconeMenu } from './Icones.jsx'
 import { LINKS_DO_INICIO, acaoDoCabecalho, itemAtivoDaRota, itensDoCabecalho } from './itensNavegacao.js'
-import BuscaAnimada from './BuscaAnimada.jsx'
+import BuscaAnimada, { DicaDaBusca } from './BuscaAnimada.jsx'
+import usePrefereMenosMovimento from './motion/usePrefereMenosMovimento.js'
+import useDigitacao from '../hooks/useDigitacao.js'
 import MenuAcessibilidade from './MenuAcessibilidade.jsx'
 import MenuDaConta from './MenuDaConta.jsx'
 import MenuLateral from './MenuLateral.jsx'
@@ -45,10 +47,18 @@ function LinkDoCabecalho({ item, ligado }) {
   )
 }
 
-// Campo de busca com o botão de Filtros.
+// Campo de busca do computador, com o botão de Filtros.
+// Enquanto está vazio e sem foco, mostra a mesma dica animada da página inicial
+// ("Buscar produtos", "imóveis", "serviços", "vagas"), em todas as páginas.
+// Quem pediu menos movimento vê a dica parada.
 // Recebe o texto, o que fazer ao digitar e o que fazer no botão Filtros.
 // Devolve o formulário de busca.
 function BuscaDoCabecalho({ busca, onBusca, onFiltros }) {
+  const [focado, setFocado] = useState(false)
+  const parado = usePrefereMenosMovimento()
+  const mostrarDica = !busca && !focado
+  const palavra = useDigitacao(mostrarDica && !parado)
+
   return (
     <form className="cabecalho__busca" role="search" onSubmit={(evento) => evento.preventDefault()}>
       <label className="cabecalho__campo">
@@ -60,9 +70,13 @@ function BuscaDoCabecalho({ busca, onBusca, onFiltros }) {
           id="busca"
           type="search"
           value={busca}
-          placeholder="Buscar no bairro…"
+          maxLength={80}
+          autoComplete="off"
           onChange={(evento) => onBusca(evento.target.value)}
+          onFocus={() => setFocado(true)}
+          onBlur={() => setFocado(false)}
         />
+        {mostrarDica ? <DicaDaBusca palavra={palavra} parado={parado} className="cabecalho__dica" /> : null}
       </label>
       <button className="cabecalho__filtros" type="button" aria-label="Abrir filtros" onClick={onFiltros}>
         <IconeFiltro />

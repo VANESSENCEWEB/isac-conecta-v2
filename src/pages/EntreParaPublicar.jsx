@@ -44,6 +44,7 @@ const TEXTOS = {
 }
 
 // Convite para quem tenta publicar, ver os salvos ou abrir uma área sem estar logado.
+// No celular: cartão verde em cima e o texto embaixo. No computador: os dois lado a lado.
 // Recebe motivo: "publicar" (padrão) ou "salvos".
 // Devolve a ilustração, os benefícios e os três caminhos.
 // Entrar e Criar conta guardam a página atual: depois do login, a pessoa volta para ela.
@@ -76,6 +77,9 @@ export default function EntreParaPublicar({ motivo = 'publicar' }) {
           </span>
         </section>
 
+        {/* Coluna do texto. No celular fica embaixo do cartão verde;
+            no computador fica ao lado dele (veja EntreParaPublicar.css). */}
+        <div className="entrar-publicar__conteudo">
         <h1>
           {textos.tituloInicio} <span>{textos.tituloDestaque}</span>
         </h1>
@@ -108,6 +112,7 @@ export default function EntreParaPublicar({ motivo = 'publicar' }) {
           <Botao tipo="link" icone onClick={() => navigate('/vitrine')}>
             Só quero ver a vitrine
           </Botao>
+        </div>
         </div>
       </main>
     </CascaPagina>

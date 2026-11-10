@@ -576,3 +576,112 @@
     display: none;
   }
 }
+
+/* --- Dica animada da busca do computador ("Buscar produtos / imóveis…") ----------
+   Mesma dica da página inicial (DicaDaBusca, em BuscaAnimada.jsx). Fica por cima do
+   campo vazio e não atrapalha o clique (pointer-events: none). */
+.cabecalho__dica {
+  position: absolute;
+  left: 30px;
+  right: 0;
+  overflow: hidden;
+  color: var(--cor-texto-secundario);
+  font-size: 15px;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.cabecalho__dica strong {
+  color: var(--cor-texto-principal);
+  font-weight: 700;
+}
+
+/* =============================================================================
+   PADRÃO DOS BOTÕES DO TOPO NO COMPUTADOR (10/nov)
+   Repetição e alinhamento: todos os controles da pílula têm a MESMA altura
+   (44 px, o alvo de toque mínimo), o mesmo arredondamento (pílula), o mesmo
+   texto (14 px, negrito) e o mesmo espaço interno. A largura muda só por causa
+   da palavra. A hierarquia fica na cor, não no tamanho:
+     • ação principal (Anunciar / Importar grupo): cheio, terracota ou verde;
+     • Entrar e a conta: contorno;
+     • links (Vitrine...) e Acessibilidade: sem contorno, só fundo leve no ativo.
+   ============================================================================= */
+@media (min-width: 900px) {
+  .cabecalho {
+    --topo-altura: 44px;
+    --topo-fonte: 14px;
+    gap: 6px;
+  }
+
+  /* Selo "Perto de você", links, Entrar e Anunciar: mesma altura e mesma fonte. */
+  .cabecalho__perto,
+  .cabecalho__link,
+  .cabecalho__entrar,
+  .cabecalho__anunciar,
+  .cabecalho .menu-conta__botao {
+    box-sizing: border-box;
+    height: var(--topo-altura);
+    min-height: var(--topo-altura);
+    font-size: var(--topo-fonte);
+    line-height: 20px;
+  }
+
+  /* Botões com texto: 16 px de cada lado; quando têm ícone, o lado do ícone fica com 12 px. */
+  .cabecalho__link {
+    padding: 0 16px;
+    font-weight: 700;
+  }
+
+  .cabecalho__entrar,
+  .cabecalho__anunciar {
+    gap: 6px;
+    padding: 0 16px 0 12px;
+    font-weight: 700;
+  }
+
+  /* Borda de 1.5 px também no botão cheio (da cor dele): assim os dois têm o mesmo tamanho. */
+  .cabecalho__entrar {
+    border-width: 1.5px;
+  }
+
+  .cabecalho__anunciar {
+    border: 1.5px solid transparent;
+    box-shadow: none;
+  }
+
+  .cabecalho__mais,
+  .cabecalho__entrar-icone {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Busca: a pílula com a mesma altura dos botões; o Filtros cabe dentro dela. */
+  .cabecalho__busca {
+    box-sizing: border-box;
+    height: var(--topo-altura);
+    padding: 0 4px 0 16px;
+  }
+
+  .cabecalho__filtros {
+    height: 36px;
+  }
+
+  /* Acessibilidade: círculo do mesmo tamanho dos outros botões. */
+  .cabecalho .menu-acess__botao {
+    width: var(--topo-altura);
+    height: var(--topo-altura);
+  }
+
+  .cabecalho .menu-acess__botao svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Botão da conta (quem entrou): contorno, igual ao Entrar. */
+  .cabecalho .menu-conta__botao {
+    padding: 0 14px 0 4px;
+    border-width: 1.5px;
+  }
+}
