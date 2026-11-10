@@ -208,9 +208,10 @@
 
 .detalhe__cartao h2 {
   font-family: var(--fonte-texto);
-  font-size: 16px;
+  /* Nome do anunciante um pouco menor (10/nov), para ficar na proporção do selo. */
+  font-size: 15px;
   font-weight: 600;
-  line-height: 21px;
+  line-height: 20px;
   letter-spacing: 0;
 }
 
@@ -268,23 +269,27 @@
   gap: 4px;
   padding: 3px 10px 3px 4px;
   border-radius: var(--raio-pilula);
-  /* Selo de verdade (04/nov): pílula verde cheia, texto branco, roseta dourada com ✓ verde. */
-  background: var(--cor-verificado);
+  /* Selo "Anunciante verificado" (10/nov): pílula azul de "verified", texto branco
+     e roseta branca com ✓ azul. */
+  background: var(--cor-verificado-azul);
   color: var(--cor-texto-inverso);
   font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  box-shadow: 0 2px 8px -2px color-mix(in oklch, var(--cor-verificado) 60%, transparent);
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px -2px color-mix(in oklch, var(--cor-verificado-azul) 55%, transparent);
 }
 
 .detalhe__selo-verificado svg {
-  width: 18px;
-  height: 18px;
-  color: var(--cor-destaque-selo);
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--cor-texto-inverso);
 }
 
 .detalhe__selo-verificado .icone-verificado__check {
-  stroke: var(--cor-verificado);
+  stroke: var(--cor-verificado-azul);
 }
 
 .detalhe__seguranca {
@@ -404,6 +409,12 @@
     column-gap: 32px;
     align-items: start;
     padding: 8px var(--lado, 32px) 32px;
+  }
+
+  /* A coluna estica até a altura do texto ao lado (align-self: stretch).
+     A foto presa (sticky) não sai dela: para antes da barra de preço. */
+  .detalhe__coluna-foto {
+    align-self: stretch;
   }
 
   .detalhe__galeria {

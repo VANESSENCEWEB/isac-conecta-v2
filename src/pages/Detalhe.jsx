@@ -206,6 +206,10 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
 
   return (
     <main className="detalhe">
+      {/* A coluna da foto tem a mesma altura da coluna de texto (no computador).
+          Assim a foto fica presa ao rolar só enquanto o texto passa, e para
+          antes da barra de preço, em vez de descer por cima dela. */}
+      <div className="detalhe__coluna-foto">
       <section className="detalhe__galeria">
         {foto ? (
           <img src={foto} alt="" />
@@ -231,6 +235,7 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
         </button>
         <span className="detalhe__contador">1 / {Math.max(anuncio.fotos.length, 1)}</span>
       </section>
+      </div>
       {/* No desktop este bloco fica na coluna da direita, ao lado da foto. */}
       <div className="detalhe__texto">
         {copia ? <p className="detalhe__copia">{copia}</p> : null}
@@ -345,7 +350,7 @@ function CartaoGrupo({ anuncio }) {
 
 // Cartão do comércio que o ISAC já conhece.
 // Recebe o anúncio.
-// Devolve o cartão com o selo Verificado.
+// Devolve o cartão com o selo "Anunciante verificado" (azul, texto branco).
 function CartaoVerificado({ anuncio }) {
   return (
     <article className="detalhe__cartao">
@@ -355,7 +360,7 @@ function CartaoVerificado({ anuncio }) {
           <h2>{anuncio.nomeAnunciante}</h2>
           <span className="detalhe__selo-verificado">
             <IconeVerificado />
-            Verificado
+            Anunciante verificado
           </span>
         </div>
         <p>Comércio verificado pelo ISAC desde {anuncio.desde}.</p>
