@@ -164,3 +164,99 @@
 .entrar-publicar__acoes .botao--secundario {
   min-height: 56px;
 }
+
+/* Coluna do texto: no celular, os mesmos 18 px de espaço entre os blocos. */
+.entrar-publicar__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* =============================================================================
+   COMPUTADOR (900 px ou mais): cartão verde à esquerda e o texto à direita,
+   do mesmo tamanho e alinhados ao meio (proximidade: título, benefícios e botões
+   ficam juntos numa coluna só; o cartão é o "convite" visual ao lado).
+   ============================================================================= */
+@media (min-width: 900px) {
+  .entrar-publicar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 56px;
+    max-width: 1040px;
+    padding: 32px var(--lado, 32px) 64px;
+  }
+
+  /* O cartão verde ganha altura e o texto cresce junto. */
+  .entrar-publicar__hero {
+    height: auto;
+    min-height: 460px;
+    border-radius: 32px;
+  }
+
+  .entrar-publicar__circulo--coral {
+    top: -90px;
+    right: -90px;
+    width: 300px;
+    height: 300px;
+  }
+
+  .entrar-publicar__circulo--amarelo {
+    right: 150px;
+    bottom: -36px;
+    width: 120px;
+    height: 120px;
+  }
+
+  .entrar-publicar__selo {
+    margin: 36px 0 0 36px;
+  }
+
+  .entrar-publicar__chamada {
+    width: min(320px, 70%);
+    margin: 24px 0 0 36px;
+    font-size: 36px;
+    line-height: 42px;
+    letter-spacing: -0.9px;
+  }
+
+  .entrar-publicar__atalho {
+    top: auto;
+    right: 36px;
+    bottom: 96px;
+    width: 88px;
+    height: 88px;
+    border-radius: 26px;
+  }
+
+  .entrar-publicar__atalho svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* Coluna do texto, centralizada na altura do cartão. */
+  .entrar-publicar__conteudo {
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .entrar-publicar h1 {
+    font-size: 44px;
+    line-height: 48px;
+    letter-spacing: -1.3px;
+  }
+
+  .entrar-publicar__texto {
+    font-size: 17px;
+    line-height: 26px;
+  }
+
+  /* Botões alinhados à esquerda, com a largura da coluna. */
+  .entrar-publicar__acoes {
+    align-items: stretch;
+  }
+
+  .entrar-publicar__acoes .botao--link {
+    align-self: flex-start;
+  }
+}
