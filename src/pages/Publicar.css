@@ -857,3 +857,63 @@
   color: var(--cor-texto-secundario);
   font-size: 0.8125rem;
 }
+
+/* -----------------------------------------------------------------------------
+   Aviso "Antes do primeiro anúncio, confirme seu WhatsApp" (D24).
+   Cartão centralizado, no lugar do passo 1, para quem ainda não confirmou.
+   ----------------------------------------------------------------------------- */
+.publicar-confirmar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 560px;
+  margin: 24px auto;
+  padding: 28px 24px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo-superficie);
+}
+
+.publicar-confirmar h1 {
+  margin: 0;
+  color: var(--cor-acao-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 29px;
+}
+
+.publicar-confirmar p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.publicar-confirmar__icone {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.publicar-confirmar__icone svg {
+  width: 26px;
+  height: 26px;
+}
+
+@media (min-width: 900px) {
+  .publicar-confirmar {
+    margin-top: 48px;
+    padding: 40px;
+  }
+
+  .publicar-confirmar h1 {
+    font-size: 30px;
+    line-height: 35px;
+  }
+}
