@@ -70,3 +70,63 @@ O `onRevisar` recebe a resposta **já com os anúncios que a pessoa incluiu à m
   - os contadores usam `<dl>` (rótulo e valor).
 - **Privacidade:** o telefone aparece com o fim escondido (`9 9701-••••`) na bolha e nos chips. Assim dá para apresentar com mensagens reais sem expor contatos.
 - **Sem cor em hexadecimal nos componentes:** as cores vêm dos tokens. As cores próprias do robô ficam em variáveis `--robo-...` no `RoboIA.css`.
+
+
+---
+
+# Motion "Confirmar o WhatsApp" (aviso do /publicar)
+
+Aparece para quem ainda não confirmou o WhatsApp, no lugar do passo 1 do `/publicar`. Mostra em 10 s: a pessoa manda o código pelo WhatsApp, a mensagem vira um envelope, atravessa o bairro e chega na equipe do ISAC ("Confirmado!"), terminando em "WhatsApp confirmado · Pronto para anunciar". Depois segura a cena final por 1,5 s e recomeça.
+
+## Ver funcionando (sem login)
+
+```bash
+npm run dev
+```
+
+Abra **http://localhost:5173/demo-confirmacao.html** e redimensione a janela (ou use o modo celular do navegador, F12 → ícone de celular) para ver o layout de computador e o de celular.
+
+## Como usar
+
+```jsx
+import FluxoConfirmacao from '../../components/motion/FluxoConfirmacao.jsx'
+
+<FluxoConfirmacao />   // não recebe propriedades
+```
+
+Já está ligado em `src/pages/publicar/AvisoConfirmarTelefone.jsx`.
+
+## Como funciona por dentro
+
+- O desenho é um `<canvas>` com proporção fixa **9:10**, que ocupa a largura do cartão no celular e a coluna da direita no computador (máximo 520 px). Ele se redimensiona sozinho (`ResizeObserver`) e fica nítido em telas retina.
+- **Cada quadro é uma função do tempo:** `desenharQuadro(ctx, t, paleta)` sempre pinta o mesmo desenho para o mesmo `t`. Não guarda nada entre quadros, não usa `Math.random` (as casas são sorteadas com semente fixa). Por isso pausar, recomeçar e redimensionar nunca "quebram" a animação.
+- O componente `FluxoConfirmacao.jsx` só cuida do **relógio** (`requestAnimationFrame`), da pausa e do tamanho.
+- As cores vêm dos **tokens** (`tokens.css`, com os novos `--ilus-*` da ilustração) lidos por `paleta.js`. Nada de hexadecimal no código.
+
+## Acessibilidade e desempenho
+
+- O desenho é só ilustração (`aria-hidden`); um resumo em texto fica para o leitor de tela.
+- Botão de pausar de 44 px.
+- "Reduzir movimento" (do aparelho ou do menu Acessibilidade): mostra só a cena final, parada, sem relógio.
+- Só anima quando está visível na tela (`IntersectionObserver`) e limita o salto do tempo se a aba ficou escondida.
+
+## Os arquivos (`fluxoConfirmacao/`)
+
+| Arquivo | O que faz |
+|---|---|
+| `linhaDoTempo.js` | Lógica pura: tempos, câmera, caminho do envelope, suavizações e o sorteio com semente |
+| `linhaDoTempo.test.js` | 6 testes (`node --test src/components/motion/fluxoConfirmacao/linhaDoTempo.test.js`) |
+| `paleta.js` | Lê as cores dos tokens e entrega para o desenho |
+| `desenhosBase.js` | Ferramentas pequenas: retângulo redondo, texto, ícone do WhatsApp, check |
+| `cenario.js` | Sol, nuvens, casinhas, mar e areia (com paralaxe) |
+| `celular.js` | Cena 1: celular, digitando e enviando |
+| `envelope.js` | Cenas 2 e 3: envelope, rastro, caminho pontilhado e casinhas |
+| `equipe.js` | Cena 4: três colaboradores e os balões "Confirmado!" |
+| `sucesso.js` | Cena 5: "WhatsApp confirmado · Pronto para anunciar" |
+| `desenharQuadro.js` | Junta tudo e pinta um quadro |
+
+## Para ajustar
+
+- **Duração dos trechos:** os segundos de cada cena estão nos arquivos de cada cena (ex.: o envelope sai em 2 s em `envelope.js`; a câmera em `linhaDoTempo.js`).
+- **Cores da ilustração:** são os tokens `--ilus-*` em `tokens.css`.
+- **Texto da mensagem enviada:** `MENSAGEM` em `celular.js` (igual ao que o app monta na tela Confirmar telefone).

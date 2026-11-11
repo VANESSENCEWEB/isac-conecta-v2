@@ -54,6 +54,7 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | — | Página inicial do celular (Figma "Home completa"), menu lateral ☰ e acessibilidade | Claude | `claude/home-celular-menu` | No `main` |
 | — | Como funciona em passos, perguntas frequentes, rodapé em todas as páginas e sem perfil de teste | Claude | `claude/home-passos-rodape` | Pronta · Vanessa testa |
 | — | Páginas legais desktop (Termos, Política e Termo de Destaque v1.1), igual ao Figma de 07/nov | Claude | `claude/paginas-legais-desktop` | Pronta · Vanessa testa |
+| — | Motion "Confirmar o WhatsApp" no aviso do `/publicar` (canvas responsivo: celular → envelope → bairro → equipe ISAC → sucesso) | Claude | `claude/motion-confirmar-whatsapp` | Pronta · Vanessa testa em `/demo-confirmacao.html` |
 
 ## Combinados entre as frentes
 
