@@ -6,6 +6,7 @@ import RolarParaOTopo from './components/RolarParaOTopo.jsx'
 import RotaProtegida, { RotaSoVisitante } from './components/RotaProtegida.jsx'
 import Componentes from './pages/Componentes.jsx'
 import Cadastro from './pages/Cadastro.jsx'
+import ConfirmarTelefone from './pages/ConfirmarTelefone.jsx'
 import Detalhe from './pages/Detalhe.jsx'
 import Entrar from './pages/Entrar.jsx'
 import Perfil from './pages/Perfil.jsx'
@@ -73,6 +74,15 @@ export default function App() {
             <Route
               path="/equipe/entrar"
               element={<EntrarEquipe />}
+            />
+            {/* Confirmar o WhatsApp (D24): qualquer pessoa logada. */}
+            <Route
+              path="/confirmar-telefone"
+              element={
+                <RotaProtegida>
+                  <ConfirmarTelefone />
+                </RotaProtegida>
+              }
             />
             <Route
               path="/publicar"
