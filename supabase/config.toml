@@ -7,3 +7,10 @@ project_id = "isac-conecta-v2"
 # true = só aceita chamadas com um token válido do Supabase.
 # A função ainda confere, por dentro, se é um usuário logado (a chave anon sozinha não basta).
 verify_jwt = true
+
+[functions.recuperar-senha]
+# true = a chamada precisa levar pelo menos a chave anon do Supabase (o site já manda).
+# Quem esqueceu a senha não está logado, então aqui NÃO dá para exigir usuário.
+# A proteção é o código de recuperação, com bloqueio de 30 min depois de 5 erros (migration 018).
+verify_jwt = true
+
