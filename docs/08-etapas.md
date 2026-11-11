@@ -211,6 +211,9 @@
 - [x] Padrão do topo no computador (10/nov): todos os botões com 44 px, pílula, texto 14 px negrito e o mesmo espaço interno; a busca de todas as páginas mostra a dica animada ("Buscar produtos / imóveis / serviços / vagas"), parada para quem pediu menos movimento
 - [x] "Entre para publicar" e "Entre para ver seus salvos" no computador (10/nov): cartão verde e texto lado a lado
 - [x] Convite "Entre para publicar" persuasivo (10/nov): título "Seu anúncio merece mais que 5 minutos de fama.", três benefícios (IA, você revisa, conferido de graça) e o celular animado do grupo (`src/pages/convite/CelularDoGrupo.jsx`): o anúncio é empurrado pela conversa, aparece "Some da tela em minutos" e entra o cartão "No ar no ISAC Conecta". Botão de pausar; parado para quem pediu menos movimento. A versão de Salvos ganhou textos próprios
+- [x] Confirmar telefone · Etapa 1 (10/nov, D24): migration 017 (código guardado como hash, 30 min, 5 tentativas, 1 código por minuto; só a equipe confirma; só cria anúncio com telefone confirmado), testes em `supabase/testes/confirmar_telefone_testes.sql` e os contatos do ISAC lidos todos de VITE_ISAC_WHATSAPP / VITE_ISAC_EMAIL
+- [ ] Confirmar telefone · Etapa 2: tela "Confirme seu WhatsApp" (gera o código e abre o WhatsApp do ISAC) e o Publicar levando para ela quando o telefone não está confirmado
+- [ ] Confirmar telefone · Etapa 3: campo da equipe para digitar o número de quem mandou e o código, e o aviso "telefone não confirmado" na fila
 - [ ] Busca sem diferenciar acento ("fogao" achar "fogão"): precisa de uma migration com a extensão unaccent
 - [ ] Preencher os contatos oficiais do ISAC (WhatsApp, Instagram, e-mail) em `src/dados/contatosIsac.js`: enquanto estiverem vazios, os ícones não aparecem no menu
 
