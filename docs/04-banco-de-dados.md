@@ -167,7 +167,12 @@ O Supabase faz login por **e-mail + senha** sem custo. Como o grupo decidiu usar
 - No painel do Supabase, deixe **desligada** a confirmação de e-mail.
 - O telefone real fica salvo em `perfis.telefone`.
 
-Recuperar a senha sem SMS fica manual nesta versão: a pessoa fala com o ISAC, e o moderador redefine a senha pelo painel do Supabase.
+Recuperar a senha sem SMS e sem e-mail (decisão D25):
+
+- Cada conta tem **um código de recuperação** de 12 caracteres (ex.: `K7QM-4TXD-9HWB`, alfabeto sem 0, O, 1 e I). O banco guarda só o **hash** (bcrypt), na tabela `codigos_recuperacao`, que tem RLS ligado e nenhuma política.
+- `gerar_codigo_recuperacao()` (a própria pessoa, logada) cria ou substitui o código e mostra o texto só daquela vez. `tem_codigo_recuperacao()` diz se já existe um.
+- `conferir_codigo_recuperacao(telefone, código)` e `renovar_codigo_recuperacao(id)` só funcionam com a chave `service_role` (Edge Function). Conferir devolve `null` para telefone inexistente e para código errado (ninguém descobre quais telefones têm conta). 5 erros seguidos bloqueiam a conta por 30 minutos.
+- Quem perder o código fala com o ISAC, que gera uma senha provisória (próxima etapa).
 
 ## Dados de exemplo (`seed.sql`)
 
