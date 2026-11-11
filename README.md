@@ -388,20 +388,39 @@ isac-conecta/
 
 ## 🗺️ Roadmap
 
-- [x] Design no Figma (Visitante, Morador e Moderador)
-- [x] Banco com RLS, gatilhos e 60 testes de segurança
+- [x] Design no Figma (Visitante, Morador, Comércio e Moderador), celular e computador
+- [x] Banco com RLS, gatilhos e testes de segurança em SQL
 - [x] Cadastro e login com telefone e senha
 - [x] Motor de IA com plano B, alertas de golpe e pirataria
-- [x] Publicar com IA: importar, robô, revisão e envio para a moderação
-- [x] Termos de uso e Política de privacidade
-- [x] Banco dos convites e do "só o dono publica"
-- [ ] Vitrine com os anúncios reais do banco
-- [ ] "Qual desses é você?" na importação
-- [ ] Moderação, convites com dupla aprovação (ISAC + dono) e "Como funciona"
-- [ ] Área do comércio: destaque, selo e **Melhorar com IA**
-- [ ] Painel de impacto, com a barra rumo aos R$ 2.000 por mês
+- [x] Publicar com IA: colar ou importar a conversa, "Qual desses é você?", revisão e envio para a moderação
+- [x] Vitrine com os anúncios reais do banco, busca e filtros
+- [x] Moderação, denúncias e convites com dupla aprovação (ISAC + dono)
+- [x] Área do comércio: destaque, selo de verificado e Termo de Destaque
+- [x] Painel de impacto, com a barra rumo aos R$ 2.000 por mês
+- [x] Termos de uso, Política de privacidade e Termo de Destaque (versão 1.1)
+- [ ] Confirmar o telefone pelo WhatsApp antes de publicar (banco pronto; faltam as telas)
+- [ ] **Melhorar com IA** para o comércio
 
-O passo a passo de cada etapa está em [docs/08-etapas.md](docs/08-etapas.md).
+O passo a passo de cada etapa está em [docs/08-etapas.md](docs/08-etapas.md) e as decisões em [docs/10-decisoes.md](docs/10-decisoes.md).
+
+## 🤖 Como a IA foi usada no desenvolvimento
+
+Este é um projeto da Residência em **Software e IA**, então a IA não está só no produto: ela também foi uma ferramenta de trabalho, do jeito que um time de desenvolvimento usa hoje.
+
+**Quem fez o quê**
+
+| | Papel |
+|---|---|
+| **Vanessa Rafaella** | Coordenação, produto e regras de negócio, design no Figma, todas as decisões (registradas em `docs/10-decisoes.md`), revisão de cada entrega, testes no navegador e no banco, e a publicação |
+| **Cursor** (agente de código) | Primeiras versões das telas e da navegação, a partir do Figma e das especificações |
+| **Claude** (Anthropic) | Banco de dados e segurança (RLS, migrations e testes em SQL), motor de IA, motion, versões para computador, revisão de acessibilidade e documentação |
+
+**Como o trabalho foi organizado**
+
+- **Uma etapa por vez**, cada uma com um objetivo claro e "como testar" escrito em [docs/08-etapas.md](docs/08-etapas.md).
+- **Regras para a IA por escrito:** o [AGENTS.md](AGENTS.md) diz como o código deve ser (comentado em português, funções pequenas, segurança e LGPD) e o que nunca pode acontecer (chaves no código, dados pessoais no console, anúncio sem moderação).
+- **Laboratório e versão publicada:** o desenvolvimento passo a passo, com uma branch e um pull request por entrega (mais de 70), fica no repositório privado `isac-conecta-v2`. Depois de testada e aprovada pela Vanessa, cada entrega é copiada para este repositório, que é o que vai ao ar.
+- **Nada entra sem conferência:** testes automáticos (JavaScript e SQL), prints de cada tela no celular e no computador ([docs/TELAS.md](docs/TELAS.md)) e revisão no navegador antes de publicar.
 
 ## 👥 Time 05
 
