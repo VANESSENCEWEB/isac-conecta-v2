@@ -8,8 +8,9 @@ const PASSOS = ['Gere o código', 'Envie pelo WhatsApp', 'Pronto para anunciar']
 // Aviso no começo do Publicar para quem ainda não confirmou o WhatsApp (D24, opção B).
 // Aparece ANTES de a pessoa colar o texto, para ela não fazer o anúncio todo e
 // só descobrir no fim que precisa confirmar. O banco barra de qualquer jeito (migration 017).
-// Computador: o cartão (como um modal) de um lado e o motion do outro.
-// Celular: o cartão primeiro, o motion logo abaixo (11/nov: o motion novo, em canvas, responsivo).
+// Computador: o motion largo em cima (de ponta a ponta) e, embaixo, só o título, uma frase,
+// os 3 passos e o botão.
+// Celular: o motion primeiro e o cartão logo abaixo (o motion é um canvas responsivo).
 // Não recebe propriedades.
 // Devolve a seção com o cartão e a animação.
 export default function AvisoConfirmarTelefone() {
@@ -24,8 +25,7 @@ export default function AvisoConfirmarTelefone() {
         <p className="publicar-confirmar__olho">Falta só um passo</p>
         <h1 id="publicar-confirmar-titulo">Antes do primeiro anúncio, confirme seu WhatsApp</h1>
         <p className="publicar-confirmar__texto">
-          É rápido e grátis: você manda um código pelo WhatsApp para o ISAC. Assim ninguém anuncia com o seu número, e os
-          vizinhos sabem que o contato é de verdade.
+          É rápido e grátis: você manda um código pelo WhatsApp para o ISAC, e assim ninguém anuncia com o seu número.
         </p>
 
         <ol className="publicar-confirmar__passos">

@@ -29,16 +29,10 @@ const TOKENS = {
   mar3: '--ilus-mar-3',
   sombra: '--ilus-sombra',
   sombraChao: '--ilus-chao-sombra',
-  calca: '--ilus-calca',
-  rosto: '--ilus-rosto',
-  bochecha: '--ilus-bochecha',
-  boca: '--ilus-boca',
-  lingua: '--ilus-lingua',
 }
 
-// Famílias com 5 e 3 variações: casas de fundo, casas da frente, pele e cabelo.
+// Famílias com 5 variações: casas de fundo e casas da frente.
 const CASAS = [1, 2, 3, 4, 5]
-const PESSOAS = [1, 2, 3]
 
 // Lê uma variável CSS de um elemento.
 // Recebe o estilo calculado do elemento e o nome da variável.
@@ -49,7 +43,7 @@ function lerVariavel(estilo, nome) {
 
 // Monta a paleta completa a partir do elemento do motion.
 // Recebe o elemento (as variáveis CSS são herdadas dele).
-// Devolve um objeto com todas as cores, as listas de casas/pele/cabelo e as fontes.
+// Devolve um objeto com todas as cores, as listas de casas e as fontes.
 export function lerPaleta(elemento) {
   const estilo = window.getComputedStyle(elemento)
   const paleta = {}
@@ -66,8 +60,6 @@ export function lerPaleta(elemento) {
     corpo: lerVariavel(estilo, `--ilus-casa-frente-${n}`),
     telhado: lerVariavel(estilo, `--ilus-casa-frente-${n}-telhado`),
   }))
-  paleta.pele = PESSOAS.map((n) => lerVariavel(estilo, `--ilus-pele-${n}`))
-  paleta.cabelo = PESSOAS.map((n) => lerVariavel(estilo, `--ilus-cabelo-${n}`))
 
   // As fontes do site: Bricolage Grotesque nos títulos e DM Sans no texto.
   paleta.fonteTitulo = lerVariavel(estilo, '--fonte-titulo') || 'sans-serif'

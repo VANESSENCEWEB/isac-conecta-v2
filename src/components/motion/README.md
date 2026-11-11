@@ -76,7 +76,9 @@ O `onRevisar` recebe a resposta **já com os anúncios que a pessoa incluiu à m
 
 # Motion "Confirmar o WhatsApp" (aviso do /publicar)
 
-Aparece para quem ainda não confirmou o WhatsApp, no lugar do passo 1 do `/publicar`. Mostra em 10 s: a pessoa manda o código pelo WhatsApp, a mensagem vira um envelope, atravessa o bairro e chega na equipe do ISAC ("Confirmado!"), terminando em "WhatsApp confirmado · Pronto para anunciar". Depois segura a cena final por 1,5 s e recomeça.
+Aparece para quem ainda não confirmou o WhatsApp, no lugar do passo 1 do `/publicar`. Mostra em 11,2 s: a pessoa manda o código pelo WhatsApp, a mensagem vira um envelope, atravessa o bairro e chega no cartão do Instituto ISAC. Lá ela cai na caixa de entrada, o código é conferido ("CÓDIGO CONFERIDO") e vira "Verificado pelo ISAC", terminando em "WhatsApp confirmado · Pronto para anunciar". Depois segura a cena final por 1,5 s e recomeça.
+
+**Dois formatos** (o componente escolhe sozinho, com `useTelaLarga`): *retrato* 900 × 1000 no celular e *largo* 2200 × 1000 no computador (banner no alto da página). Os dois ficam em `linhaDoTempo.js` (`FORMATO_RETRATO` e `FORMATO_LARGO`); para criar outro formato, copie um deles e mude as medidas.
 
 ## Ver funcionando (sem login)
 
@@ -115,13 +117,13 @@ Já está ligado em `src/pages/publicar/AvisoConfirmarTelefone.jsx`.
 | Arquivo | O que faz |
 |---|---|
 | `linhaDoTempo.js` | Lógica pura: tempos, câmera, caminho do envelope, suavizações e o sorteio com semente |
-| `linhaDoTempo.test.js` | 6 testes (`node --test src/components/motion/fluxoConfirmacao/linhaDoTempo.test.js`) |
+| `linhaDoTempo.test.js` | 7 testes (`node --test src/components/motion/fluxoConfirmacao/linhaDoTempo.test.js`) |
 | `paleta.js` | Lê as cores dos tokens e entrega para o desenho |
 | `desenhosBase.js` | Ferramentas pequenas: retângulo redondo, texto, ícone do WhatsApp, check |
 | `cenario.js` | Sol, nuvens, casinhas, mar e areia (com paralaxe) |
 | `celular.js` | Cena 1: celular, digitando e enviando |
 | `envelope.js` | Cenas 2 e 3: envelope, rastro, caminho pontilhado e casinhas |
-| `equipe.js` | Cena 4: três colaboradores e os balões "Confirmado!" |
+| `instituto.js` | Cena 4: cartão do Instituto ISAC (caixa de entrada, conferindo o código, carimbo e selo "Verificado pelo ISAC") |
 | `sucesso.js` | Cena 5: "WhatsApp confirmado · Pronto para anunciar" |
 | `desenharQuadro.js` | Junta tudo e pinta um quadro |
 

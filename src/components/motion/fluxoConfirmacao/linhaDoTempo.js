@@ -11,33 +11,85 @@
 //   0–2 s    a pessoa manda o código pelo WhatsApp para o ISAC
 //   2–4,5 s  a mensagem vira um envelope e sai voando
 //   4,5–7 s  o envelope atravessa o bairro (casas e ondas da praia)
-//   7–9 s    chega na equipe do ISAC: "Confirmado!"
-//   9–10 s   "WhatsApp confirmado · Pronto para anunciar"
+//   7–9,5 s  chega no cartão do Instituto ISAC: o pedido cai na caixa de entrada,
+//            o código é conferido ("Código conferido") e vira "Verificado pelo ISAC"
+//   9,7–11 s "WhatsApp confirmado · Pronto para anunciar"
 // =============================================================================
 
-// Tamanho do "palco" em unidades lógicas. O desenho é feito nessa medida e
-// depois escalado para o tamanho real da tela (celular ou computador).
-export const LARGURA = 900
+// O palco tem sempre 1000 de altura (unidades lógicas). A largura muda conforme o
+// formato: "retrato" (celular, 9:10) ou "largo" (computador, banner 2,2:1).
+// O desenho é feito nessa medida e depois escalado para o tamanho real da tela.
 export const ALTURA = 1000
 
-// A história dura 10 s; depois a cena final fica parada por 1,5 s e recomeça.
-export const DURACAO = 10
-export const CICLO = 11.5
-
-// Quanto o "mundo" anda para a esquerda até a equipe ficar no palco.
-export const DISTANCIA_CAMERA = 3600
+// A história dura 11,2 s; depois a cena final fica parada por 1,5 s e recomeça.
+export const DURACAO = 11.2
+export const CICLO = 12.7
 
 // A câmera fica parada, acelera, cruza e freia (valores em segundos).
 const CAMERA = { inicio: 3.0, aceleracao: 0.9, fimDoCruzeiro: 6.3, freada: 0.8 }
-const VELOCIDADE_DA_CAMERA =
-  DISTANCIA_CAMERA /
-  (CAMERA.aceleracao / 2 + (CAMERA.fimDoCruzeiro - (CAMERA.inicio + CAMERA.aceleracao)) + CAMERA.freada / 2)
+const FATOR_DA_VELOCIDADE = CAMERA.aceleracao / 2 + (CAMERA.fimDoCruzeiro - (CAMERA.inicio + CAMERA.aceleracao)) + CAMERA.freada / 2
 
-// Posição (no mundo) das casinhas do caminho. Acendem quando o envelope passa.
-export const ESTACOES = [2000, 2600, 3200]
+// Monta o conjunto de medidas de um formato do palco.
+// Recebe: nome, largura do palco, distância que a câmera anda, quanto o envelope
+// "fica para trás" na viagem, onde a conta do sol e das nuvens começa, e quantos
+// pontos antes do destino ficam as 3 casinhas-estação.
+// Devolve o objeto "formato", usado por todas as cenas.
+function criarFormato({ nome, largura, distancia, recuo, solX, nuvens, estacoesAntes }) {
+  const centroX = largura / 2
+  const destino = distancia + centroX
+  return {
+    nome,
+    largura,
+    altura: ALTURA,
+    centroX,
+    // Quanto o desenho "de retrato" (feito para 900 de largura) é empurrado para ficar no meio.
+    deslocamento: (largura - 900) / 2,
+    distancia,
+    // Posição (no mundo) onde o envelope termina: centro do palco quando a câmera para.
+    destino,
+    // Em que x da tela o envelope está durante a viagem (fica "para trás" do centro).
+    xDaViagem: centroX - recuo,
+    velocidadeDaCamera: distancia / FATOR_DA_VELOCIDADE,
+    inicioDoCaminho: centroX + 500,
+    bordaDoMar: largura + 60,
+    solX,
+    nuvens,
+    estacoes: estacoesAntes.map((antes) => destino - antes),
+  }
+}
 
-// Onde a equipe fica em relação ao fim da câmera (x na tela quando a câmera para).
-export const PESSOAS_X = [220, 450, 680]
+// Celular: o palco é quase quadrado (900 × 1000).
+export const FORMATO_RETRATO = criarFormato({
+  nome: 'retrato',
+  largura: 900,
+  distancia: 3600,
+  recuo: 150,
+  solX: 1420,
+  nuvens: [
+    [1500, 120, 0.7],
+    [2000, 230, 0.55],
+    [2700, 110, 0.8],
+  ],
+  estacoesAntes: [2050, 1450, 850],
+})
+
+// Computador: banner largo (2200 × 1000) no alto da página.
+export const FORMATO_LARGO = criarFormato({
+  nome: 'largo',
+  largura: 2200,
+  distancia: 4400,
+  recuo: 300,
+  solX: 1750,
+  nuvens: [
+    [300, 120, 0.7],
+    [1500, 230, 0.55],
+    [2300, 110, 0.8],
+    [3100, 220, 0.7],
+    [3900, 120, 0.6],
+    [4700, 230, 0.8],
+  ],
+  estacoesAntes: [2300, 1600, 900],
+})
 
 // ----------------------------------------------------------------------------
 // Funções de suavização (easing). Todas recebem x entre 0 e 1 e devolvem
@@ -124,10 +176,10 @@ export function tempoDoCiclo(segundos) {
 // ----------------------------------------------------------------------------
 
 // Quanto o mundo já andou para a esquerda no instante t.
-// Recebe o segundo da história. Devolve a posição da câmera (0 até DISTANCIA_CAMERA).
-export function posicaoDaCamera(t) {
+// Recebe o segundo da história e o formato. Devolve a posição da câmera (0 até formato.distancia).
+export function posicaoDaCamera(t, formato = FORMATO_RETRATO) {
   const { inicio, aceleracao, fimDoCruzeiro, freada } = CAMERA
-  const v = VELOCIDADE_DA_CAMERA
+  const v = formato.velocidadeDaCamera
 
   if (t <= inicio) {
     return 0
@@ -151,31 +203,32 @@ export function posicaoDaCamera(t) {
     return fimDoCruzeiroPos + v * u - (v * u * u) / (2 * freada)
   }
 
-  return DISTANCIA_CAMERA
+  return formato.distancia
 }
 
 // Altura (y) do caminho que o envelope segue, em cada ponto do mundo.
-// Recebe o x do mundo. Devolve o y. No fim o caminho fica reto, em cima da equipe.
-export function alturaDoCaminho(x) {
-  const base = interpolar(300, 235, degrau(DISTANCIA_CAMERA - 200, DISTANCIA_CAMERA + 500, x))
-  const ondulacao = 45 * (1 - degrau(DISTANCIA_CAMERA + 150, DISTANCIA_CAMERA + 550, x))
+// Recebe o x do mundo e o formato. Devolve o y. Perto do destino o caminho fica reto.
+export function alturaDoCaminho(x, formato = FORMATO_RETRATO) {
+  const d = formato.destino
+  const base = interpolar(300, 235, degrau(d - 650, d + 50, x))
+  const ondulacao = 45 * (1 - degrau(d - 300, d + 100, x))
   return base + ondulacao * Math.sin(x / 260 + 0.6)
 }
 
 // Onde o envelope está no instante t.
-// Recebe o segundo da história.
+// Recebe o segundo da história e o formato.
 // Devolve { x, y, mundoX }: x e y na tela do palco; mundoX é o x no mundo (para o rastro).
-export function posicaoDoEnvelope(t) {
-  const camera = posicaoDaCamera(t)
-  let xTela = 450
+export function posicaoDoEnvelope(t, formato = FORMATO_RETRATO) {
+  const camera = posicaoDaCamera(t, formato)
+  let xTela = formato.centroX
   let y = 400
 
   if (t >= 3.0) {
     xTela =
       t < 6.4
-        ? interpolar(450, 300, suaveNosDois(progresso(t, 3.0, 4.6)))
-        : interpolar(300, 450, suaveNosDois(progresso(t, 6.4, 7.2)))
-    const noCaminho = alturaDoCaminho(camera + xTela)
+        ? interpolar(formato.centroX, formato.xDaViagem, suaveNosDois(progresso(t, 3.0, 4.6)))
+        : interpolar(formato.xDaViagem, formato.centroX, suaveNosDois(progresso(t, 6.4, 7.2)))
+    const noCaminho = alturaDoCaminho(camera + xTela, formato)
     y = interpolar(400, noCaminho, degrau(3.0, 4.0, t)) + 5 * Math.sin(t * 6) * degrau(3.4, 4.0, t)
   }
 

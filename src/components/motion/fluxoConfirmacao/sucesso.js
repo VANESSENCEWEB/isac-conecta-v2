@@ -1,14 +1,19 @@
 // =============================================================================
-// CENA 5 (9 a 10 s): estado de sucesso.
-// Um círculo cresce a partir do envelope e revela o cartão com o check verde,
+// CENA 5 (9,7 a 11,2 s): estado de sucesso.
+// Um círculo cresce a partir do selo "Verificado pelo ISAC" e revela o cartão com o check verde,
 // "WhatsApp confirmado" e o botão "Pronto para anunciar".
 // =============================================================================
 
 import { circuloComCheck, crescerDe, escrever, retangulo, sombraSuave } from './desenhosBase.js'
-import { ALTURA, LARGURA, pop, progresso, saida, suaveNosDois } from './linhaDoTempo.js'
+import { STATUS, CARTAO } from './instituto.js'
+import { ALTURA, pop, progresso, saida, suaveNosDois } from './linhaDoTempo.js'
 
-// De onde o círculo nasce: em cima da equipe, onde o envelope abriu.
-const ORIGEM = { x: 450, y: 235 }
+// A cena de sucesso foi desenhada para começar em 8,6 s; o ATRASO empurra tudo para depois
+// do selo "Verificado pelo ISAC" (que fica na tela até 9,7 s).
+const ATRASO = 1.1
+
+// Altura (y) do selo "Verificado pelo ISAC": de lá o círculo de sucesso nasce.
+const ORIGEM_Y = CARTAO.topo + STATUS.centroY
 
 // Desenha uma linha de título que "sobe" de baixo de uma máscara.
 // Recebe o ctx, o texto, x, a linha de base, o instante em que começa e termina, o segundo t e a paleta.
@@ -53,24 +58,29 @@ function desenharBotaoPronto(ctx, paleta, x, y, t) {
   ctx.restore()
 }
 
-// Desenha o estado de sucesso inteiro. Antes de 8,6 s não desenha nada.
-// Recebe o ctx, o segundo t e a paleta. Não devolve valor.
-export function desenharSucesso(ctx, t, paleta) {
-  if (t < 8.6) {
+// Desenha o estado de sucesso inteiro. Antes de 9,7 s não desenha nada.
+// Recebe o ctx, o segundo t, a paleta e o formato. Não devolve valor.
+export function desenharSucesso(ctx, t, paleta, formato) {
+  const u = t - ATRASO
+
+  if (u < 8.6) {
     return
   }
 
-  const raio = 1100 * suaveNosDois(progresso(t, 8.6, 9.15))
+  const raio = 1500 * suaveNosDois(progresso(u, 8.6, 9.15))
 
   ctx.save()
   ctx.beginPath()
-  ctx.arc(ORIGEM.x, ORIGEM.y, raio, 0, Math.PI * 2)
+  ctx.arc(formato.centroX, ORIGEM_Y, raio, 0, Math.PI * 2)
   ctx.clip()
   ctx.fillStyle = paleta.fundo
-  ctx.fillRect(0, 0, LARGURA, ALTURA)
+  ctx.fillRect(0, 0, formato.largura, ALTURA)
+
+  // Tudo daqui para baixo foi desenhado para um palco de 900 de largura: empurramos para o meio.
+  ctx.translate(formato.deslocamento, 0)
 
   // Cartão branco que sobe com um "pop".
-  const topo = 240 + 150 * (1 - pop(progresso(t, 8.85, 9.25)))
+  const topo = 240 + 150 * (1 - pop(progresso(u, 8.85, 9.25)))
   sombraSuave(ctx, paleta, true)
   ctx.fillStyle = paleta.superficie
   retangulo(ctx, 60, topo, 780, 520, 44)
@@ -80,7 +90,7 @@ export function desenharSucesso(ctx, t, paleta) {
   // Anel que "pulsa" em volta do check no fim (um traço fino, sem brilho).
   const centroX = 200
   const centroY = topo + 260
-  const pulso = progresso(t, 9.55, 9.95)
+  const pulso = progresso(u, 9.55, 9.95)
   if (pulso > 0 && pulso < 1) {
     ctx.strokeStyle = paleta.verde
     ctx.lineWidth = 7 * (1 - pulso) + 1
@@ -90,17 +100,17 @@ export function desenharSucesso(ctx, t, paleta) {
   }
 
   // Check verde: o círculo nasce em pop e o traço se desenha.
-  const escalaDoCirculo = pop(progresso(t, 9.05, 9.35))
+  const escalaDoCirculo = pop(progresso(u, 9.05, 9.35))
   if (escalaDoCirculo > 0) {
     ctx.save()
     crescerDe(ctx, escalaDoCirculo, centroX, centroY)
-    circuloComCheck(ctx, centroX, centroY, 100, paleta.verde, paleta.textoInverso, suaveNosDois(progresso(t, 9.2, 9.45)))
+    circuloComCheck(ctx, centroX, centroY, 100, paleta.verde, paleta.textoInverso, suaveNosDois(progresso(u, 9.2, 9.45)))
     ctx.restore()
   }
 
-  linhaQueSobe(ctx, 'WhatsApp', 330, topo + 250, 9.2, 9.5, t, paleta)
-  linhaQueSobe(ctx, 'confirmado', 330, topo + 322, 9.3, 9.6, t, paleta)
-  desenharBotaoPronto(ctx, paleta, 330, topo + 382, t)
+  linhaQueSobe(ctx, 'WhatsApp', 330, topo + 250, 9.2, 9.5, u, paleta)
+  linhaQueSobe(ctx, 'confirmado', 330, topo + 322, 9.3, 9.6, u, paleta)
+  desenharBotaoPronto(ctx, paleta, 330, topo + 382, u)
 
   ctx.restore()
 }
