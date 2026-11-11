@@ -387,3 +387,263 @@
     min-height: 640px;
   }
 }
+
+/* =============================================================================
+   CADASTRO E ENTRAR DA EQUIPE NO COMPUTADOR (10/nov)
+   Mesmo padrão do Entrar: formulário à esquerda, painel à direita.
+   No celular nada muda: faixa verde com o título e o formulário embaixo.
+   Regras de design:
+     • alinhamento: título, campos e botão na mesma margem esquerda;
+     • proximidade: campos que andam juntos ficam lado a lado (nome + telefone,
+       senha + confirmação);
+     • repetição: os itens do painel têm todos o mesmo formato (ícone + título + texto);
+     • contraste: o painel é a parte colorida; o formulário fica limpo.
+   ============================================================================= */
+
+/* Par de campos: no celular é invisível (cada campo segue um embaixo do outro,
+   com o mesmo espaço do formulário). */
+.conta__par {
+  display: contents;
+}
+
+/* O painel lateral só aparece no computador. */
+.conta-painel {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .conta--duas-colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: start;
+    gap: 56px;
+    max-width: 1180px;
+    padding: 40px var(--lado, var(--espaco-5)) 72px;
+  }
+
+  .conta--duas-colunas .conta__coluna {
+    max-width: 620px;
+  }
+
+  /* Título sem a faixa verde, igual ao Entrar. */
+  .conta--duas-colunas .conta__faixa {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--cor-acao-principal);
+  }
+
+  .conta--duas-colunas .conta__olho {
+    margin-bottom: 14px;
+    color: var(--cor-texto-link);
+    font-size: 13px;
+    letter-spacing: 2.4px;
+  }
+
+  .conta--duas-colunas .conta__faixa h1 {
+    font-size: 46px;
+    line-height: 50px;
+    letter-spacing: -1.4px;
+  }
+
+  .conta--duas-colunas .conta__resumo {
+    margin-top: 12px;
+    color: var(--cor-texto-secundario);
+    font-size: 18px;
+    line-height: 27px;
+  }
+
+  /* Formulário logo abaixo do título, sem cartão. */
+  .conta--duas-colunas .conta__formulario {
+    gap: 18px;
+    margin-top: 28px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  /* Dois campos lado a lado, alinhados pelo topo (a ajuda de um não empurra o outro). */
+  .conta__par {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 16px;
+  }
+
+  /* No computador o botão principal não precisa ocupar a linha toda… */
+  .conta--duas-colunas .conta__formulario > .botao--largo {
+    width: 100%;
+  }
+
+  /* …e o aviso da equipe vai para o painel da direita. */
+  .conta__nota--so-celular {
+    display: none;
+  }
+
+  /* Na equipe, o formulário é curto: a coluna fica mais estreita e centralizada na altura. */
+  .conta--equipe {
+    align-items: center;
+    min-height: calc(100svh - 92px);
+  }
+
+  .conta--equipe .conta__coluna {
+    max-width: 460px;
+  }
+
+  /* ---------- Painel da direita ---------- */
+
+  .conta-painel {
+    position: sticky;
+    top: 112px;
+    display: block;
+    overflow: hidden;
+    padding: 40px 36px;
+    border-radius: 32px;
+    background: var(--cor-acao-principal);
+    color: var(--cor-texto-inverso);
+    box-shadow: 0 30px 60px -30px rgb(15 77 58 / 55%);
+  }
+
+  /* Equipe: verde bem escuro, para parecer "área restrita". */
+  .conta-painel--escuro {
+    background: linear-gradient(160deg, var(--cor-acao-principal) 0%, var(--cor-texto-principal) 100%);
+  }
+
+  .conta-painel__circulo {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .conta-painel__circulo--um {
+    top: -80px;
+    right: -80px;
+    width: 220px;
+    height: 220px;
+    background: var(--cor-acao-publicar);
+    opacity: 0.9;
+  }
+
+  /* Bolinha amarela no canto de baixo, sem encostar no texto do rodapé. */
+  .conta-painel__circulo--dois {
+    right: -24px;
+    bottom: -44px;
+    width: 76px;
+    height: 76px;
+    background: var(--cor-destaque-selo);
+    opacity: 0.85;
+  }
+
+  .conta-painel--escuro .conta-painel__circulo--um {
+    background: var(--cor-acao-principal);
+    opacity: 1;
+  }
+
+  .conta-painel--escuro .conta-painel__circulo--dois {
+    opacity: 0.35;
+  }
+
+  .conta-painel__conteudo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .conta-painel__olho {
+    margin: 0;
+    color: var(--cor-destaque-selo);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+  }
+
+  .conta-painel__titulo {
+    max-width: 14ch;
+    margin: 10px 0 0;
+    font-family: var(--fonte-titulo);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 34px;
+    letter-spacing: -0.6px;
+  }
+
+  .conta-painel__itens {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .conta-painel__itens li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 15px;
+    line-height: 22px;
+    opacity: 0.92;
+    animation: conta-painel-entra 480ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(120ms + var(--ordem, 0) * 90ms);
+  }
+
+  .conta-painel__itens strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 16px;
+    opacity: 1;
+  }
+
+  .conta-painel__icone {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--raio-pequeno);
+    background: rgb(255 255 255 / 14%);
+    color: var(--cor-destaque-selo);
+  }
+
+  .conta-painel__icone svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .conta-painel__rodape {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 28px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 18%);
+    font-size: 14px;
+    line-height: 20px;
+    opacity: 0.85;
+  }
+
+  .conta-painel__rodape svg {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+  }
+}
+
+@keyframes conta-painel-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 0.92;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conta-painel__itens li {
+    animation: none;
+  }
+}
