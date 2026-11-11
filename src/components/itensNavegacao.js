@@ -139,6 +139,7 @@ const ATALHOS_POR_PERFIL = {
         { id: 'fila', rotulo: 'Fila de moderação', para: '/equipe/fila' },
         { id: 'denuncias', rotulo: 'Denúncias', para: '/equipe/denuncias' },
         { id: 'selos', rotulo: 'Selos e destaques', para: '/equipe/selos' },
+        { id: 'telefones', rotulo: 'Confirmar WhatsApp', para: '/equipe/telefones' },
       ],
     },
     {

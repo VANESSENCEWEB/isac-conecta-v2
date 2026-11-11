@@ -21,6 +21,7 @@ import Vitrine from './pages/Vitrine.jsx'
 import AnaliseAnuncio from './pages/equipe/AnaliseAnuncio.jsx'
 import EntrarEquipe from './pages/equipe/EntrarEquipe.jsx'
 import FilaConvites from './pages/equipe/FilaConvites.jsx'
+import ConfirmarWhatsapp from './pages/equipe/ConfirmarWhatsapp.jsx'
 import SelosEDestaques from './pages/equipe/SelosEDestaques.jsx'
 import FilaModeracao from './pages/equipe/FilaModeracao.jsx'
 import ImportarConvites from './pages/equipe/ImportarConvites.jsx'
@@ -187,6 +188,14 @@ export default function App() {
               element={
                 <RotaProtegida papeis={['moderador']}>
                   <ListaDenuncias />
+                </RotaProtegida>
+              }
+            />
+            <Route
+              path="/equipe/telefones"
+              element={
+                <RotaProtegida papeis={['moderador']}>
+                  <ConfirmarWhatsapp />
                 </RotaProtegida>
               }
             />

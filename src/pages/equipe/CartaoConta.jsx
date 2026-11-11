@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
 import Avatar from '../../components/Avatar.jsx'
 import Botao from '../../components/Botao.jsx'
+import { IconeConversa } from '../../components/Icones.jsx'
 import { linkDoAviso, textoDaSuspensao } from '../../utils/contas.js'
 import { mascararWhatsapp } from '../../utils/rascunhoAnuncio.js'
 import FolhaSuspensao from './FolhaSuspensao.jsx'
@@ -39,6 +40,14 @@ export default function CartaoConta({ conta, comLink = true, folhaAberta, envian
       <p className="fila__linha">
         {conta.bairro || 'Sem bairro'} · {mascararWhatsapp(conta.telefone) || 'sem telefone'} · {conta.anuncios === 1 ? '1 anúncio' : `${conta.anuncios} anúncios`}
       </p>
+
+      {/* WhatsApp confirmado (D24). null = o banco ainda não tem a 017: não mostra nada. */}
+      {conta.telefoneConfirmado === null || conta.telefoneConfirmado === undefined ? null : (
+        <p className={`cartao-conta__whatsapp cartao-conta__whatsapp--${conta.telefoneConfirmado ? 'sim' : 'nao'}`}>
+          <IconeConversa />
+          {conta.telefoneConfirmado ? 'WhatsApp confirmado' : 'WhatsApp ainda não confirmado: não pode publicar'}
+        </p>
+      )}
 
       {conta.suspensa ? (
         <p className="fila__aviso fila__aviso--golpe">
