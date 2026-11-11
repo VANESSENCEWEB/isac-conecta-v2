@@ -96,6 +96,14 @@ begin
 
   -- O comércio de teste já aparece com o selo "Anunciante verificado".
   update public.perfis set verificado = true where id = v_comercio;
+
+  -- Contas de teste já com o telefone confirmado (migration 017), para conseguirem publicar.
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'perfis_privados'
+                and column_name = 'telefone_confirmado_em') then
+    execute 'update public.perfis_privados set telefone_confirmado_em = coalesce(telefone_confirmado_em, now()) where id = any($1)'
+      using array[v_morador, v_comercio, v_equipe];
+  end if;
 end;
 $$;
 
