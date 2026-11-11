@@ -58,6 +58,27 @@
   color: var(--cor-texto-inverso);
 }
 
+/* Ações que abrem o WhatsApp (10/nov): verde do WhatsApp escuro, com o ícone de conversa.
+   Ajuda a pessoa a reconhecer na hora que o botão leva para o WhatsApp. */
+.botao--whatsapp {
+  background: var(--cor-whatsapp-escuro);
+  color: var(--cor-texto-inverso);
+  text-decoration: none;
+}
+
+.botao--whatsapp svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .botao--whatsapp:hover:not(:disabled) {
+    filter: brightness(0.92);
+    box-shadow: var(--sombra-botao-hover);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .botao--destaque:hover:not(:disabled) {
     background: var(--cor-botao-laranja-hover);
