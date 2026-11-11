@@ -1,0 +1,167 @@
+/* =============================================================================
+   "Confirme seu WhatsApp". Usa o layout das telas de conta (Conta.css):
+   no celular, faixa verde + conteúdo; no computador, conteúdo à esquerda e o
+   painel "Por que confirmar" à direita. Aqui só o que é desta tela.
+   ============================================================================= */
+
+.confirmar-tel__conferindo,
+.confirmar-tel__texto,
+.confirmar-tel__aguardando {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.confirmar-tel__texto strong {
+  color: var(--cor-texto-principal);
+}
+
+/* O código: grande, em dois blocos, fácil de conferir. */
+.confirmar-tel__codigo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 16px;
+  border: 2px dashed var(--cor-acao-principal);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo-superficie);
+  text-align: center;
+}
+
+.confirmar-tel__codigo span {
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.confirmar-tel__codigo strong {
+  color: var(--cor-acao-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 44px;
+  letter-spacing: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.confirmar-tel__codigo small {
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+}
+
+/* Os três passos, numerados em círculos verdes. */
+.confirmar-tel__passos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.confirmar-tel__passos li {
+  position: relative;
+  padding-left: 40px;
+  color: var(--cor-texto-principal);
+  font-size: 15px;
+  line-height: 22px;
+  counter-increment: passo;
+}
+
+.confirmar-tel__passos li::before {
+  content: counter(passo);
+  position: absolute;
+  top: -2px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* O link do WhatsApp usa a aparência de botão (botao--destaque), sem sublinhado. */
+.confirmar-tel a.botao {
+  text-decoration: none;
+}
+
+.confirmar-tel__outro {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-link);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.confirmar-tel__outro:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.confirmar-tel__outro:focus-visible,
+.confirmar-tel a.botao:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 3px;
+}
+
+/* Já confirmado: selo grande e o botão Continuar. */
+.confirmar-tel__pronto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.confirmar-tel__pronto h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.confirmar-tel__pronto p {
+  margin: 0 0 8px;
+  color: var(--cor-texto-secundario);
+}
+
+.confirmar-tel__pronto-icone {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--cor-status-ativo-fundo);
+}
+
+.confirmar-tel__pronto-icone svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* No computador, a coluna fica estreita e centralizada na altura (como o Entrar da equipe). */
+@media (min-width: 960px) {
+  .conta--confirmar-tel {
+    align-items: center;
+    min-height: calc(100svh - 92px);
+  }
+
+  .conta--confirmar-tel .conta__coluna {
+    max-width: 480px;
+  }
+}

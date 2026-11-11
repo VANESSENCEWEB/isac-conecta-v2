@@ -58,6 +58,11 @@ function mensagemDoErro(erro) {
     return 'Sua conta está suspensa e não pode publicar agora.'
   }
 
+  // A regra do telefone confirmado (migration 017) aparece como recusa do RLS.
+  if (texto.includes('row-level security') || erro?.code === '42501') {
+    return 'Confirme seu WhatsApp antes de publicar. Volte ao começo do Publicar para confirmar.'
+  }
+
   return 'Não foi possível enviar agora. Tente de novo.'
 }
 

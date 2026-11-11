@@ -1,0 +1,264 @@
+/* =============================================================================
+   Celular da confirmação: conversa com o ISAC + selo "WhatsApp confirmado".
+   Tamanho fixo (a página não pula durante a animação). Só cores dos tokens.
+   ============================================================================= */
+
+.cel-conf {
+  position: relative;
+  margin: 0;
+  --cel-largura: 250px;
+  --cel-altura: 400px;
+}
+
+.cel-conf__resumo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.cel-conf__palco {
+  position: relative;
+  width: min(100%, 360px);
+  height: calc(var(--cel-altura) + 40px);
+  margin: 0 auto;
+}
+
+.cel-conf__aparelho {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: var(--cel-largura);
+  height: var(--cel-altura);
+  overflow: hidden;
+  border: 9px solid var(--cor-texto-principal);
+  border-radius: 36px;
+  background: var(--cor-fundo-pagina);
+  box-shadow: 0 28px 56px -24px rgb(15 77 58 / 45%);
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.cel-conf__topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 14px 12px;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.cel-conf__topo strong {
+  display: block;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.cel-conf__topo small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.cel-conf__foto {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cor-whatsapp);
+  color: var(--cor-texto-principal);
+}
+
+.cel-conf__foto svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cel-conf__conversa {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px;
+}
+
+.cel-conf__balao {
+  /* Bloco comum (não flex): assim o código em negrito fica na mesma linha do texto. */
+  display: block;
+  width: fit-content;
+  max-width: 86%;
+  margin: 0;
+  padding: 8px 10px 6px;
+  border-radius: 4px 14px 14px 14px;
+  background: var(--cor-fundo-superficie);
+  box-shadow: 0 1px 2px rgb(15 77 58 / 12%);
+  color: var(--cor-texto-principal);
+  font-size: 12.5px;
+  line-height: 17px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 300ms ease, transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cel-conf__balao--minha {
+  align-self: flex-end;
+  margin-left: auto;
+  border-radius: 14px 4px 14px 14px;
+  background: var(--cor-balao-whatsapp);
+}
+
+.cel-conf__balao--visivel {
+  opacity: 1;
+  transform: none;
+}
+
+.cel-conf__hora {
+  display: block;
+  margin-top: 2px;
+  text-align: right;
+  color: var(--cor-texto-secundario);
+  font-size: 10px;
+}
+
+.cel-conf__vistos {
+  color: var(--cor-verificado-azul);
+  font-weight: 700;
+}
+
+/* Campo de digitar, embaixo. */
+.cel-conf__digitar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 12px;
+}
+
+.cel-conf__texto {
+  flex: 1;
+  overflow: hidden;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: transparent;
+  font-size: 12.5px;
+  line-height: 34px;
+  white-space: nowrap;
+}
+
+/* "Digitando": o texto aparece da esquerda para a direita (largura cresce). */
+.cel-conf__texto--digitando {
+  color: var(--cor-texto-principal);
+  animation: cel-conf-digita 1.2s steps(18, end) both;
+}
+
+@keyframes cel-conf-digita {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.cel-conf__enviar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--cor-whatsapp-escuro);
+  color: var(--cor-texto-inverso);
+}
+
+.cel-conf__enviar svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Selo "WhatsApp confirmado", por cima do canto do celular. */
+.cel-conf__selo {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 12px 12px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-medio);
+  background: var(--cor-fundo-superficie);
+  box-shadow: 0 20px 40px -16px rgb(15 77 58 / 40%);
+  opacity: 0;
+  transform: translateY(16px) rotate(3deg) scale(0.9);
+  transition: opacity 360ms ease, transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cel-conf__selo--visivel {
+  opacity: 1;
+  transform: rotate(3deg);
+}
+
+.cel-conf__selo strong {
+  display: block;
+  color: var(--cor-texto-principal);
+  font-size: 14px;
+}
+
+.cel-conf__selo small {
+  display: block;
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+}
+
+.cel-conf__selo-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--cor-status-ativo-fundo);
+}
+
+.cel-conf__selo-icone svg {
+  width: 22px;
+  height: 22px;
+}
+
+.cel-conf__pausar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: 50%;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-acao-principal);
+  cursor: pointer;
+}
+
+.cel-conf__pausar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cel-conf__pausar:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cel-conf__balao,
+  .cel-conf__selo {
+    transition: none;
+  }
+
+  .cel-conf__texto--digitando {
+    animation: none;
+  }
+}

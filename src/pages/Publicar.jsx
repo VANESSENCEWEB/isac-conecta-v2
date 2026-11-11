@@ -4,6 +4,8 @@ import CascaPagina from '../components/CascaPagina.jsx'
 import ProcessandoIA from '../components/motion/ProcessandoIA.jsx'
 import { useCategoriasLigadas } from '../hooks/useCategoriasLigadas.js'
 import { useSessao } from '../hooks/useSessao.js'
+import { useConfirmacaoTelefone } from '../hooks/useConfirmacaoTelefone.js'
+import AvisoConfirmarTelefone from './publicar/AvisoConfirmarTelefone.jsx'
 import { criarAnuncios } from '../services/anuncios.js'
 import { classificarTexto, LIMITE_DE_CARACTERES } from '../services/ia.js'
 import { buscarMinhaSuspensao } from '../services/usuarios.js'
@@ -95,6 +97,10 @@ export default function Publicar() {
   const [enviando, setEnviando] = useState(false)
   const [erroEnvio, setErroEnvio] = useState('')
   const [enviados, setEnviados] = useState([])
+  // Telefone confirmado (D24, opção B): quem ainda não confirmou vê o aviso no lugar do passo 1.
+  const telefoneConfirmacao = useConfirmacaoTelefone()
+  const precisaConfirmar = !telefoneConfirmacao.carregando && !telefoneConfirmacao.confirmado && !telefoneConfirmacao.erro
+
   // Conta suspensa (RN10): avisa antes de a pessoa colar o texto. O banco barra de qualquer jeito.
   const [suspensao, setSuspensao] = useState(null)
   // Categorias que a equipe deixou ligadas (Etapa 9c).
@@ -475,7 +481,9 @@ export default function Publicar() {
           </Alerta>
         ) : null}
 
-        {passo === 'entrada' && !suspensao ? (
+        {passo === 'entrada' && !suspensao && precisaConfirmar ? <AvisoConfirmarTelefone /> : null}
+
+        {passo === 'entrada' && !suspensao && !precisaConfirmar && !telefoneConfirmacao.carregando ? (
           <EntradaPublicar
             texto={texto}
             onTexto={aoDigitar}

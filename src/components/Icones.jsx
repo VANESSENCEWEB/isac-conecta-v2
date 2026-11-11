@@ -292,6 +292,27 @@ export function IconeRelogio() {
   )
 }
 
+// Balão de conversa (retangular) com um telefone dentro: "mandar mensagem".
+// Desenho próprio do ISAC Conecta, de propósito diferente do logo do WhatsApp (marca da Meta).
+// Junto com o verde e a palavra "WhatsApp" no botão, a pessoa reconhece na hora.
+export function IconeConversa() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.4 7.6c.3-.3.7-.2.9.1l.6 1.1c.2.3.1.6-.1.8l-.4.4c.4.8 1 1.4 1.8 1.8l.4-.4c.2-.2.5-.3.8-.1l1.1.6c.3.2.4.6.1.9l-.5.5c-.4.4-1.1.5-1.6.3a6.2 6.2 0 0 1-3.4-3.4c-.2-.5-.1-1.2.3-1.6l-.0-.0Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+
 // Quatro quadradinhos (categorias).
 export function IconeGrade() {
   return (

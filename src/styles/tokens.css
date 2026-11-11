@@ -15,6 +15,10 @@
   --cor-acao-principal-pressionado: #0a3528;
   /* Balão de mensagem do WhatsApp (animação da tela Entrar) */
   --cor-balao-whatsapp: #dcf8c6;
+  /* Verde do WhatsApp (10/nov): o claro só em detalhes decorativos (contraste baixo com branco);
+     o escuro nos botões com texto branco (4,9:1, passa no WCAG AA). */
+  --cor-whatsapp: #25d366;
+  --cor-whatsapp-escuro: #11823f;
   /* Laranja do Figma (04/nov): o botão de publicar (Anunciar e o "+") e a ação principal das folhas.
      Texto branco por cima: contraste 5,2:1 (AA). Antes era #b4532f. */
   --cor-acao-publicar: #c83701;

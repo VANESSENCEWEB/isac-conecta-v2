@@ -26,7 +26,8 @@
 --
 -- Segurança:
 --   • o código fica guardado só como "hash" (bcrypt): nem o banco mostra o número;
---   • vale 30 minutos e aceita no máximo 5 tentativas erradas;
+--   • vale 24 horas (quem confirma é um voluntário, que pode demorar) e aceita
+--     no máximo 5 tentativas erradas;
 --   • um código novo só depois de 1 minuto (evita abuso);
 --   • só a equipe confirma; a pessoa não consegue se confirmar sozinha;
 --   • a tabela dos códigos tem RLS ligado e NENHUMA política: só as funções abaixo mexem nela.
@@ -142,7 +143,7 @@ begin
   );
 
   insert into public.codigos_telefone (perfil_id, codigo_hash, expira_em, tentativas, criado_em)
-  values (v_usuario, extensions.crypt(v_codigo, extensions.gen_salt('bf')), now() + interval '30 minutes', 0, now())
+  values (v_usuario, extensions.crypt(v_codigo, extensions.gen_salt('bf')), now() + interval '24 hours', 0, now())
   on conflict (perfil_id) do update
     set codigo_hash = excluded.codigo_hash,
         expira_em   = excluded.expira_em,
