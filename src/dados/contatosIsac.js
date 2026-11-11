@@ -1,17 +1,19 @@
+import { CONTATO_ISAC } from './contatoIsac.js'
+
 // =============================================================================
-// CONTATOS E REDES DO ISAC (menu lateral → "Fale com o ISAC" e ícones das redes)
-// ⚠️ Preencha com os dados oficiais do Instituto. Enquanto um campo estiver vazio,
-// o item NÃO aparece no menu (assim ninguém clica num link quebrado).
-//   • whatsapp: só números, com DDI e DDD. Ex.: '5581999999999'
-//   • instagram: o @, sem o arroba. Ex.: 'isac.cabo'
-//   • email: o e-mail de contato. Ex.: 'contato@isac.org.br'
-// São dados públicos do Instituto (não é segredo), por isso podem ficar no código.
+// CONTATOS E REDES DO ISAC (menu lateral → "Fale com o ISAC", rodapé e regras)
+//   • whatsapp e email: vêm das variáveis VITE_ISAC_WHATSAPP e VITE_ISAC_EMAIL
+//     (no .env e na Vercel), os MESMOS da Ajuda do Perfil e da confirmação do
+//     telefone. Para trocar o número, mude só a variável: o código não muda.
+//   • instagram: o @, sem o arroba. Ex.: 'isac.cabo' (preencha aqui quando tiver).
+// Enquanto um campo estiver vazio, o item NÃO aparece (ninguém clica num link quebrado).
+// São dados públicos do Instituto (não é segredo).
 // =============================================================================
 
 export const CONTATOS_ISAC = {
-  whatsapp: '',
+  whatsapp: CONTATO_ISAC.whatsapp,
   instagram: '',
-  email: '',
+  email: CONTATO_ISAC.email,
 }
 
 // Mensagem que já vem escrita quando a pessoa abre o WhatsApp do ISAC pelo menu.
