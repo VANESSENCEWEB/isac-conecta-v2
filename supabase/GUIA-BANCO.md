@@ -20,6 +20,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 | `migrations/012_comercio.sql` | Área do comércio: planos com preço fixo no banco, contratar destaque (pagamento simulado), a equipe aprova, recusa ou retira, e o pedido do selo Verificado (D22) |
 | `migrations/011_usuarios_e_categorias.sql` | Suspender e reativar contas (com motivo que a pessoa lê) e ligar, desligar e ordenar categorias (D21) |
 | `migrations/010_denuncias.sql` | Denúncias: `denunciar_anuncio` (com proteção contra abuso), RN09 só com 3 contas diferentes e `resolver_denuncias` para a equipe manter ou retirar (D20) |
+| `migrations/018_codigo_de_recuperacao.sql` | Código de recuperação da senha (D25): `gerar_codigo_recuperacao`, `tem_codigo_recuperacao` e, só para a Edge Function, `conferir_codigo_recuperacao` e `renovar_codigo_recuperacao` |
 | `seed.sql` | Os dados da demo: 6 categorias, 12 contas, 10 anúncios ativos, 3 pendentes, 2 destaques |
 | `testes/rls_testes.sql` | 31 testes que tentam burlar a segurança e mostram OK ou FALHOU |
 | `testes/convites_testes.sql` | 25 testes dos convites (quem lê, quem convida, quem aceita, SAIR, prazo de 7 dias) |
@@ -29,6 +30,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 | `testes/foto_de_perfil_testes.sql` | 8 testes da foto de perfil |
 | `testes/comercio_testes.sql` | 18 testes do destaque e do selo |
 | `testes/usuarios_categorias_testes.sql` | 12 testes de suspensão e categorias |
+| `testes/codigo_recuperacao_testes.sql` | 20 testes do código de recuperação (quem gera, quem confere, bloqueio por erros, código que vale uma vez) |
 | `testes/denuncias_testes.sql` | 10 testes das denúncias (quem denuncia, quem lê, RN09, manter e retirar) |
 
 ## Como rodar (uma vez, na ordem)
@@ -41,7 +43,7 @@ Este guia explica, passo a passo, o que tem nesta pasta, como rodar no seu proje
 6. Depois com `seed.sql`.
 7. Por último, `testes/rls_testes.sql`. Aparece uma tabela com 31 linhas. **Todas precisam dizer OK.**
 
-> **Já rodou até o 7 antes?** Rode só a `migrations/005_convites.sql` e depois `testes/convites_testes.sql` (25 linhas, todas OK). Depois, a `migrations/006_whatsapp_da_conta.sql` e `testes/whatsapp_testes.sql` (4 linhas, todas OK). Depois, a `migrations/007_limite_da_ia.sql` e `testes/uso_ia_testes.sql` (4 linhas, todas OK). Depois, a `migrations/008_moderar_anuncio.sql` e `testes/moderacao_testes.sql` (8 linhas, todas OK). E o `testes/meus_anuncios_testes.sql` (8 linhas, todas OK). Depois, a `migrations/009_fotos.sql` e `testes/fotos_testes.sql` (8 linhas, todas OK). Depois, a `migrations/010_denuncias.sql`, o `testes/denuncias_testes.sql` (10 linhas, todas OK) e o `testes/rls_testes.sql` de novo (o teste da RN09 mudou). Depois, a `migrations/011_usuarios_e_categorias.sql` e o `testes/usuarios_categorias_testes.sql` (12 linhas, todas OK). Depois, a `migrations/012_comercio.sql` e o `testes/comercio_testes.sql` (18 linhas, todas OK). Depois, a `migrations/013_foto_de_perfil.sql` e o `testes/foto_de_perfil_testes.sql` (8 linhas, todas OK). Depois, a `migrations/014_painel_de_impacto.sql` e o `testes/painel_testes.sql` (6 linhas, todas OK). Aparece o aviso "pg_cron indisponível"? Veja a seção Convites no fim deste guia.
+> **Já rodou até o 7 antes?** Rode só a `migrations/005_convites.sql` e depois `testes/convites_testes.sql` (25 linhas, todas OK). Depois, a `migrations/006_whatsapp_da_conta.sql` e `testes/whatsapp_testes.sql` (4 linhas, todas OK). Depois, a `migrations/007_limite_da_ia.sql` e `testes/uso_ia_testes.sql` (4 linhas, todas OK). Depois, a `migrations/008_moderar_anuncio.sql` e `testes/moderacao_testes.sql` (8 linhas, todas OK). E o `testes/meus_anuncios_testes.sql` (8 linhas, todas OK). Depois, a `migrations/009_fotos.sql` e `testes/fotos_testes.sql` (8 linhas, todas OK). Depois, a `migrations/010_denuncias.sql`, o `testes/denuncias_testes.sql` (10 linhas, todas OK) e o `testes/rls_testes.sql` de novo (o teste da RN09 mudou). Depois, a `migrations/011_usuarios_e_categorias.sql` e o `testes/usuarios_categorias_testes.sql` (12 linhas, todas OK). Depois, a `migrations/012_comercio.sql` e o `testes/comercio_testes.sql` (18 linhas, todas OK). Depois, a `migrations/013_foto_de_perfil.sql` e o `testes/foto_de_perfil_testes.sql` (8 linhas, todas OK). Depois, a `migrations/014_painel_de_impacto.sql` e o `testes/painel_testes.sql` (6 linhas, todas OK). Depois, a `migrations/018_codigo_de_recuperacao.sql` e o `testes/codigo_recuperacao_testes.sql` (20 linhas, todas OK). Aparece o aviso "pg_cron indisponível"? Veja a seção Convites no fim deste guia.
 
 > Já rodou o seed antes da 004? Sem problema: rode a 004 agora e os testes de novo. As duas ordens foram testadas.
 
