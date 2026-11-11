@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  codigoDaMensagem,
   finalDoTelefone,
   formatarCodigo,
+  linkDeConfirmado,
+  mensagemDoErroDaConfirmacao,
   mensagemDoErroDoCodigo,
   montarLinkDeConfirmacao,
   montarMensagemDeConfirmacao,
+  telefoneDoRemetente,
   telefoneEstaConfirmado,
 } from './confirmarTelefone.js'
 
@@ -54,4 +58,40 @@ test('erros do banco viram frases simples', () => {
     /ainda não está ligada/,
   )
   assert.match(mensagemDoErroDoCodigo({ message: 'qualquer coisa' }), /Tente de novo/)
+})
+
+test('equipe: número de quem mandou, do jeito que o WhatsApp mostra', () => {
+  assert.equal(telefoneDoRemetente('+55 81 98888-7777'), '81988887777')
+  assert.equal(telefoneDoRemetente('5581988887777'), '81988887777')
+  assert.equal(telefoneDoRemetente('(81) 9 8888-7777'), '81988887777')
+  assert.equal(telefoneDoRemetente('+55 81 3333-4444'), '8133334444')
+  assert.equal(telefoneDoRemetente(''), '')
+})
+
+test('equipe: acha o código no que foi colado', () => {
+  assert.equal(codigoDaMensagem('482913'), '482913')
+  assert.equal(codigoDaMensagem('482 913'), '482913')
+  assert.equal(codigoDaMensagem(montarMensagemDeConfirmacao('482913')), '482913')
+  assert.equal(codigoDaMensagem('Meu código é 482 913, obrigada'), '482913')
+  assert.equal(codigoDaMensagem('48291'), '')
+  assert.equal(codigoDaMensagem('meu número é 81988887777'), '')
+  assert.equal(codigoDaMensagem('111111 ou 222222'), '')
+  assert.equal(codigoDaMensagem(''), '')
+})
+
+test('equipe: link para avisar que confirmou', () => {
+  const link = linkDeConfirmado('81988887777')
+  assert.ok(link.startsWith('https://wa.me/5581988887777?text='))
+  assert.ok(decodeURIComponent(link).includes('Seu WhatsApp foi confirmado'))
+  assert.equal(linkDeConfirmado('123'), '')
+})
+
+test('equipe: erros do banco viram frases simples', () => {
+  assert.equal(
+    mensagemDoErroDaConfirmacao({ message: 'O código venceu. Peça para a pessoa gerar outro no app.' }),
+    'O código venceu. Peça para a pessoa gerar outro no app.',
+  )
+  assert.equal(mensagemDoErroDaConfirmacao({ message: 'Failed to fetch' }), 'Sem conexão. Verifique a internet e tente de novo.')
+  assert.match(mensagemDoErroDaConfirmacao({ message: 'function public.confirmar_telefone does not exist' }), /migration 017/)
+  assert.equal(mensagemDoErroDaConfirmacao({ message: 'syntax error at or near' }), 'Não foi possível confirmar agora. Tente de novo.')
 })

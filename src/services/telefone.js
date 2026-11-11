@@ -1,11 +1,17 @@
 import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
-import { mensagemDoErroDoCodigo, telefoneEstaConfirmado } from '../utils/confirmarTelefone.js'
+import {
+  mensagemDoErroDaConfirmacao,
+  mensagemDoErroDoCodigo,
+  telefoneDoRemetente,
+  telefoneEstaConfirmado,
+} from '../utils/confirmarTelefone.js'
 
 // =============================================================================
 // SERVIÇO DA CONFIRMAÇÃO DO TELEFONE (D24, migration 017)
 //   • buscarConfirmacaoDoTelefone: o telefone da conta já está confirmado?
 //   • gerarCodigoDoTelefone: pede ao banco um código novo de 6 números.
-// Quem confirma é a equipe (etapa 3). A pessoa nunca se confirma sozinha:
+//   • confirmarTelefoneDeAlguem: a equipe confere a mensagem que chegou (etapa 3).
+// Quem confirma é a equipe. A pessoa nunca se confirma sozinha:
 // o banco só deixa a equipe chamar confirmar_telefone.
 // =============================================================================
 
@@ -77,4 +83,26 @@ export async function gerarCodigoDoTelefone() {
   }
 
   return { codigo: String(data), jaConfirmado: false, erro: '' }
+}
+
+// A equipe confirma o telefone de quem mandou a mensagem (confirmar_telefone).
+// Recebe { telefone: o número de quem mandou, codigo: os 6 números da mensagem }.
+// Devolve { confirmado, erro }.
+//   confirmado: true quando deu certo; false quando o código não bate (o banco conta 1 tentativa).
+//   erro: frase simples quando o banco recusa (conta não achada, código vencido, tentativas acabaram).
+export async function confirmarTelefoneDeAlguem({ telefone, codigo }) {
+  if (!supabaseEstaConfigurado()) {
+    return { confirmado: false, erro: 'O app ainda não está ligado ao banco.' }
+  }
+
+  const { data, error } = await obterSupabase().rpc('confirmar_telefone', {
+    p_telefone: telefoneDoRemetente(telefone),
+    p_codigo: String(codigo || '').replace(/\D/g, ''),
+  })
+
+  if (error) {
+    return { confirmado: false, erro: mensagemDoErroDaConfirmacao(error) }
+  }
+
+  return { confirmado: data === true, erro: '' }
 }

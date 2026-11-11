@@ -1,4 +1,5 @@
 import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+import { telefoneEstaConfirmado } from '../utils/confirmarTelefone.js'
 import { estaSuspensa, lerBuscaDeConta } from '../utils/contas.js'
 import { tipoDoErro } from '../utils/erroDoBanco.js'
 
@@ -9,6 +10,31 @@ import { tipoDoErro } from '../utils/erroDoBanco.js'
 // =============================================================================
 
 const POR_PAGINA = 50
+
+// Código de erro do Postgres para "essa coluna não existe" (a migration 017 ainda não rodou).
+const COLUNA_NAO_EXISTE = '42703'
+
+// As colunas da tabela privada que a equipe lê.
+// Recebe se pede também a confirmação do telefone (só existe depois da 017).
+// Devolve o trecho do select.
+function colunasPrivadas(comConfirmacao) {
+  return comConfirmacao
+    ? 'telefone, papel, suspenso_ate, motivo_suspensao, telefone_confirmado_em'
+    : 'telefone, papel, suspenso_ate, motivo_suspensao'
+}
+
+// Roda a consulta com a coluna da confirmação; se o banco ainda não tem a 017, roda de novo sem ela.
+// Recebe a função que monta a consulta (recebe as colunas privadas).
+// Devolve o resultado do Supabase ({ data, error }).
+async function comConfirmacaoSePuder(montarConsulta) {
+  const resultado = await montarConsulta(colunasPrivadas(true))
+
+  if (resultado.error?.code === COLUNA_NAO_EXISTE) {
+    return montarConsulta(colunasPrivadas(false))
+  }
+
+  return resultado
+}
 
 // Mensagens que o banco já escreve em português para a tela.
 const MENSAGENS_DO_BANCO = ['Só a equipe', 'própria conta', 'motivo', 'prazo', 'equipe do ISAC', 'não encontrada']
@@ -32,9 +58,11 @@ function mensagemDoErro(erro) {
 
 // Converte a linha do banco no formato da tela.
 // Recebe a linha (perfis + perfis_privados + contagem de anúncios).
-// Devolve { id, nome, bairro, verificado, desde, telefone, papel, suspensoAte, motivoSuspensao, suspensa, anuncios }.
+// Devolve { id, nome, bairro, verificado, desde, telefone, papel, suspensoAte, motivoSuspensao, suspensa,
+//   telefoneConfirmado, anuncios }. telefoneConfirmado é null quando o banco ainda não tem a 017.
 function converterConta(linha) {
   const privado = linha.perfis_privados || {}
+  const temConfirmacao = 'telefone_confirmado_em' in privado
 
   return {
     id: linha.id,
@@ -48,6 +76,9 @@ function converterConta(linha) {
     suspensoAte: privado.suspenso_ate || null,
     motivoSuspensao: privado.motivo_suspensao || '',
     suspensa: estaSuspensa(privado.suspenso_ate),
+    telefoneConfirmado: temConfirmacao
+      ? telefoneEstaConfirmado({ confirmadoEm: privado.telefone_confirmado_em, papel: privado.papel, verificado: linha.verificado })
+      : null,
     anuncios: linha.anuncios?.[0]?.count ?? 0,
   }
 }
@@ -60,34 +91,40 @@ export async function listarContas({ busca = '', filtro = 'todas' } = {}) {
     return { contas: [], erro: 'O app ainda não está ligado ao banco.' }
   }
 
-  // "!inner" faz o filtro na tabela privada valer para a lista inteira.
-  let consulta = obterSupabase()
-    .from('perfis')
-    .select(`
-      id, nome, bairro, verificado, criado_em, foto,
-      perfis_privados!inner ( telefone, papel, suspenso_ate, motivo_suspensao ),
-      anuncios!anuncios_autor_id_fkey ( count )
-    `)
-    .order('criado_em', { ascending: false })
-    .limit(POR_PAGINA)
-
   const pesquisa = lerBuscaDeConta(busca)
 
-  if (pesquisa.tipo === 'telefone') {
-    consulta = consulta.like('perfis_privados.telefone', `%${pesquisa.valor}%`)
-  } else if (pesquisa.tipo === 'nome') {
-    consulta = consulta.ilike('nome', `%${pesquisa.valor}%`)
+  // Monta a consulta com as colunas privadas pedidas.
+  // Recebe o trecho das colunas. Devolve a consulta (o Supabase só busca quando alguém espera por ela).
+  function montarConsulta(colunas) {
+    // "!inner" faz o filtro na tabela privada valer para a lista inteira.
+    let consulta = obterSupabase()
+      .from('perfis')
+      .select(`
+        id, nome, bairro, verificado, criado_em, foto,
+        perfis_privados!inner ( ${colunas} ),
+        anuncios!anuncios_autor_id_fkey ( count )
+      `)
+      .order('criado_em', { ascending: false })
+      .limit(POR_PAGINA)
+
+    if (pesquisa.tipo === 'telefone') {
+      consulta = consulta.like('perfis_privados.telefone', `%${pesquisa.valor}%`)
+    } else if (pesquisa.tipo === 'nome') {
+      consulta = consulta.ilike('nome', `%${pesquisa.valor}%`)
+    }
+
+    if (filtro === 'suspensas') {
+      consulta = consulta.gt('perfis_privados.suspenso_ate', new Date().toISOString())
+    } else if (filtro === 'comercio') {
+      consulta = consulta.eq('perfis_privados.papel', 'comercio')
+    } else if (filtro === 'equipe') {
+      consulta = consulta.eq('perfis_privados.papel', 'moderador')
+    }
+
+    return consulta
   }
 
-  if (filtro === 'suspensas') {
-    consulta = consulta.gt('perfis_privados.suspenso_ate', new Date().toISOString())
-  } else if (filtro === 'comercio') {
-    consulta = consulta.eq('perfis_privados.papel', 'comercio')
-  } else if (filtro === 'equipe') {
-    consulta = consulta.eq('perfis_privados.papel', 'moderador')
-  }
-
-  const { data, error } = await consulta
+  const { data, error } = await comConfirmacaoSePuder(montarConsulta)
 
   if (error) {
     return { contas: [], erro: mensagemDoErro(error) }
@@ -180,15 +217,15 @@ export async function buscarContaParaEquipe(perfilId) {
 
   const supabase = obterSupabase()
   const [perfil, anuncios] = await Promise.all([
-    supabase
+    comConfirmacaoSePuder((colunas) => supabase
       .from('perfis')
       .select(`
         id, nome, bairro, verificado, criado_em, foto,
-        perfis_privados ( telefone, papel, suspenso_ate, motivo_suspensao ),
+        perfis_privados ( ${colunas} ),
         anuncios!anuncios_autor_id_fkey ( count )
       `)
       .eq('id', perfilId)
-      .maybeSingle(),
+      .maybeSingle()),
     supabase
       .from('anuncios')
       .select('id, titulo, status, criado_em')

@@ -627,6 +627,34 @@
   font-weight: 600;
 }
 
+.cartao-conta__whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--raio-pilula);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cartao-conta__whatsapp svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.cartao-conta__whatsapp--sim {
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-status-ativo-texto);
+}
+
+.cartao-conta__whatsapp--nao {
+  background: var(--cor-status-ajuste-fundo);
+  color: var(--cor-status-ajuste-texto);
+}
+
 .analise__decisoes a.botao {
   flex: 1 1 160px;
   text-decoration: none;
@@ -1275,4 +1303,133 @@ a.painel-numero:focus-visible {
 .fila__titulo a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* --- Confirmar WhatsApp (D24, etapa 3) ------------------------------------- */
+/* No celular, um embaixo do outro; a partir de 900 px, formulário e passo a passo lado a lado. */
+.confirmar-equipe {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 900px) {
+  .confirmar-equipe {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.confirmar-equipe__cartao,
+.confirmar-equipe__ajuda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.confirmar-equipe__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.confirmar-equipe__form .botao {
+  align-self: flex-start;
+}
+
+.confirmar-equipe__mensagem {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  resize: vertical;
+}
+
+.confirmar-equipe__mensagem:focus-visible {
+  outline: 2px solid var(--cor-acao-principal);
+  outline-offset: 1px;
+}
+
+.campo--invalido .confirmar-equipe__mensagem {
+  border-color: var(--cor-selo-recusado-faixa);
+}
+
+.confirmar-equipe__codigo {
+  color: var(--cor-texto-principal);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+.confirmar-equipe__feito {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--espaco-3);
+  align-items: start;
+}
+
+.confirmar-equipe__selo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--cor-status-ativo-fundo);
+  color: var(--cor-status-ativo-texto);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.confirmar-equipe__feito-titulo {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.confirmar-equipe__acoes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.confirmar-equipe__acoes a.botao {
+  text-decoration: none;
+}
+
+.confirmar-equipe__passos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.confirmar-equipe__passos li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-2);
+  counter-increment: passo;
+}
+
+.confirmar-equipe__passos li::before {
+  content: counter(passo);
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
