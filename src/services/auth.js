@@ -1,5 +1,6 @@
 import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
 import { VERSAO_TEXTOS_LEGAIS } from '../dados/textosLegais.js'
+import { limparCodigo, mensagemDeGerarCodigo } from '../utils/codigoRecuperacao.js'
 
 const DOMINIO_TECNICO = 'tel.isacconecta.app'
 // Versão dos Termos que a pessoa aceita ao criar a conta (guardada em perfis_privados).
@@ -219,4 +220,91 @@ export function observarSessao(quandoMudar) {
   })
 
   return () => data.subscription.unsubscribe()
+}
+
+// =============================================================================
+// CÓDIGO DE RECUPERAÇÃO DA SENHA (D25)
+// O banco sorteia e guarda só o "hash" do código. Quem esquece a senha usa o código
+// na Edge Function "recuperar-senha", que confere e troca a senha.
+// =============================================================================
+
+// Gera o código de recuperação de quem está logado (cadastro novo ou Meus dados).
+// Não recebe argumentos.
+// Devolve { codigo, erro }. O código (XXXX-XXXX-XXXX) vem só desta vez: o banco não guarda o texto.
+// Gerar outro faz o código antigo parar de valer.
+export async function gerarCodigoDeRecuperacao() {
+  if (!supabaseEstaConfigurado()) {
+    return { codigo: '', erro: 'O cadastro ainda não está ligado neste computador.' }
+  }
+
+  const { data, error } = await obterSupabase().rpc('gerar_codigo_recuperacao')
+
+  if (error || typeof data !== 'string' || !data) {
+    return { codigo: '', erro: mensagemDeGerarCodigo(error) }
+  }
+
+  return { codigo: data, erro: '' }
+}
+
+// Pergunta se a conta já tem um código (para o Meus dados escolher entre "Gerar" e "Gerar outro").
+// Não recebe argumentos.
+// Devolve true, false, ou null se não deu para saber. Nunca devolve pista do código.
+export async function temCodigoDeRecuperacao() {
+  if (!supabaseEstaConfigurado()) {
+    return null
+  }
+
+  const { data, error } = await obterSupabase().rpc('tem_codigo_recuperacao')
+
+  if (error || typeof data !== 'boolean') {
+    return null
+  }
+
+  return data
+}
+
+// Lê a frase de erro que a Edge Function mandou (ela sempre responde { erro: "frase" }).
+// Recebe o erro devolvido por functions.invoke.
+// Devolve a frase, ou vazio se não houver uma.
+async function fraseDaFuncao(erro) {
+  try {
+    const corpo = await erro?.context?.json?.()
+    return typeof corpo?.erro === 'string' ? corpo.erro : ''
+  } catch {
+    return ''
+  }
+}
+
+// Troca a senha de quem esqueceu, usando o código de recuperação.
+// Recebe { telefone, codigo, senha }: telefone com DDD (só números), o código e a senha nova.
+// Devolve { codigoNovo, erro }. Se der certo, codigoNovo é o código que vale daqui para frente
+// (o antigo foi usado) e a tela precisa mostrá-lo para a pessoa anotar.
+export async function recuperarSenha({ telefone, codigo, senha }) {
+  if (!supabaseEstaConfigurado()) {
+    return { codigoNovo: '', erro: 'O cadastro ainda não está ligado neste computador.' }
+  }
+
+  const { data, error } = await obterSupabase().functions.invoke('recuperar-senha', {
+    body: { telefone: apenasNumeros(telefone), codigo: limparCodigo(codigo), senha },
+  })
+
+  if (error) {
+    const frase = await fraseDaFuncao(error)
+    const semConexao = String(error?.message || '').toLowerCase().includes('failed to send')
+
+    return {
+      codigoNovo: '',
+      erro:
+        frase ||
+        (semConexao
+          ? 'Sem conexão. Verifique a internet e tente de novo.'
+          : 'Não deu para recuperar a senha agora. Tente de novo em instantes.'),
+    }
+  }
+
+  if (!data?.ok || typeof data.codigo_novo !== 'string') {
+    return { codigoNovo: '', erro: 'Não deu para recuperar a senha agora. Tente de novo em instantes.' }
+  }
+
+  return { codigoNovo: data.codigo_novo, erro: '' }
 }

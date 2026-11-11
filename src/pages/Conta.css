@@ -82,6 +82,7 @@
 .conta__aceite input:focus-visible,
 .campo__olho:focus-visible,
 .conta__linha button:focus-visible,
+.conta__linha a:focus-visible,
 .conta__cadeado a:focus-visible {
   outline: 3px solid var(--cor-acao-principal);
   outline-offset: 2px;
@@ -220,7 +221,10 @@
   font-size: 14px;
 }
 
-.conta__linha button {
+.conta__linha button,
+.conta__linha a {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -645,5 +649,62 @@
 @media (prefers-reduced-motion: reduce) {
   .conta-painel__itens li {
     animation: none;
+  }
+}
+
+/* =============================================================================
+   Código de recuperação (D25): caixa com o código grande, o botão de copiar e o aviso.
+   Usada no cadastro, no Meus dados e depois de recuperar a senha.
+   ============================================================================= */
+.codigo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.codigo__rotulo {
+  margin: 0;
+  color: var(--cor-texto-principal);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.codigo__valor {
+  margin: 0;
+  padding: 18px 12px;
+  border: 1.5px dashed var(--cor-acao-principal);
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 32px;
+  text-align: center;
+  /* O código deve poder ser selecionado e copiado à mão. */
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.codigo__aviso {
+  margin: 0;
+  color: var(--cor-status-recusado-texto);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+/* O campo do código usa letras maiúsculas e espaçadas, como o código mostrado. */
+.campo--codigo input {
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 380px) {
+  .codigo__valor {
+    font-size: 22px;
+    letter-spacing: 1px;
   }
 }

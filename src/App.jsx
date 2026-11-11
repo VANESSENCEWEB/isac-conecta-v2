@@ -9,6 +9,7 @@ import Cadastro from './pages/Cadastro.jsx'
 import ConfirmarTelefone from './pages/ConfirmarTelefone.jsx'
 import Detalhe from './pages/Detalhe.jsx'
 import Entrar from './pages/Entrar.jsx'
+import RecuperarSenha from './pages/RecuperarSenha.jsx'
 import Perfil from './pages/Perfil.jsx'
 import Regras from './pages/Regras.jsx'
 import Publicar from './pages/Publicar.jsx'
@@ -61,6 +62,14 @@ export default function App() {
               element={
                 <RotaSoVisitante>
                   <Entrar />
+                </RotaSoVisitante>
+              }
+            />
+            <Route
+              path="/recuperar-senha"
+              element={
+                <RotaSoVisitante>
+                  <RecuperarSenha />
                 </RotaSoVisitante>
               }
             />

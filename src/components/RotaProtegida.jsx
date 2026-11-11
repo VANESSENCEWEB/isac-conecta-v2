@@ -1,5 +1,6 @@
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useSessao } from '../hooks/useSessao.js'
+import { cadastroEstaEmAndamento } from '../utils/cadastroEmAndamento.js'
 import { destinoSeguro } from '../utils/destinoSeguro.js'
 import CascaPagina from './CascaPagina.jsx'
 import EntreParaPublicar from '../pages/EntreParaPublicar.jsx'
@@ -42,7 +43,8 @@ export function RotaSoVisitante({ children }) {
     return <AguardandoConta />
   }
 
-  if (logado) {
+  // Quem acabou de criar a conta fica nesta tela até anotar o código de recuperação.
+  if (logado && !cadastroEstaEmAndamento()) {
     return <Navigate to={destinoSeguro(parametros.get('voltar'))} replace />
   }
 

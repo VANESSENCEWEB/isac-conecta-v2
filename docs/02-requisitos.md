@@ -24,7 +24,7 @@ Os códigos (RF = requisito funcional, RN = regra de negócio, RNF = requisito n
 | Código | Requisito |
 |---|---|
 | RF11 | **Cadastrar** com nome, telefone (com DDD), bairro e senha, aceitando os Termos e a Política (a caixa é obrigatória e tem links) |
-| RF12 | **Entrar** com telefone e senha. Há o link "Esqueci minha senha" |
+| RF12 | **Entrar** com telefone e senha. O link "Esqueci minha senha" abre `/recuperar-senha`: telefone + código de recuperação (D25) + senha nova |
 | RF13 | **Publicar · Entrada:** colar o texto livre **ou** importar o `.txt` exportado do grupo |
 | RF14 | **Publicar · Processando:** acompanhar as etapas da IA (lendo as mensagens, separando o que é anúncio, extraindo preço, categoria e contato, checando duplicados e possíveis golpes) |
 | RF15 | **Publicar · Revisão:** ver os cards que a IA montou, corrigir qualquer campo, marcar quais enviar, aceitar a responsabilidade e enviar para a moderação |
