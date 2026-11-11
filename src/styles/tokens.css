@@ -133,6 +133,50 @@
   --sombra-destaque: 0 12px 28px -8px rgb(15 77 58 / 18%);
   --sombra-nav: 0 10px 15px rgb(15 77 58 / 14%);
 
+  /* Ilustração do motion "Confirmar o WhatsApp" (11/nov): cenário de bairro e praia, em tons pastel.
+     São só decoração (o desenho é aria-hidden); as cores de texto e de ação usam os tokens acima. */
+  --ilus-sol: #f6e0bd;
+  --ilus-nuvem: #fbf8f0;
+  --ilus-espuma: #fbf8f0;
+  --ilus-areia: #eadcbc;
+  --ilus-areia-escura: #cdbd98;
+  --ilus-mar-1: #d3e8e2;
+  --ilus-mar-2: #bfded8;
+  --ilus-mar-3: #a9d3cc;
+  --ilus-sombra: rgb(15 77 58 / 14%);
+  --ilus-chao-sombra: rgb(80 60 30 / 14%);
+  --ilus-casa-fundo-1: #efdcd2;
+  --ilus-casa-fundo-1-telhado: #e6c9bb;
+  --ilus-casa-fundo-2: #f1e7c4;
+  --ilus-casa-fundo-2-telhado: #e7d8a6;
+  --ilus-casa-fundo-3: #d8e5df;
+  --ilus-casa-fundo-3-telhado: #c5d8cf;
+  --ilus-casa-fundo-4: #dfe5ef;
+  --ilus-casa-fundo-4-telhado: #cbd5e5;
+  --ilus-casa-fundo-5: #e9dfec;
+  --ilus-casa-fundo-5-telhado: #dacde0;
+  --ilus-casa-frente-1: #f3c9b8;
+  --ilus-casa-frente-1-telhado: #e5ae98;
+  --ilus-casa-frente-2: #f1dc9c;
+  --ilus-casa-frente-2-telhado: #e3c872;
+  --ilus-casa-frente-3: #bfdccf;
+  --ilus-casa-frente-3-telhado: #a2c9b8;
+  --ilus-casa-frente-4: #c5d8ea;
+  --ilus-casa-frente-4-telhado: #a8c3dc;
+  --ilus-casa-frente-5: #dcc9e4;
+  --ilus-casa-frente-5-telhado: #c6aed2;
+  --ilus-pele-1: #f0c4a0;
+  --ilus-pele-2: #c68d62;
+  --ilus-pele-3: #8a5a3b;
+  --ilus-cabelo-1: #2a1b14;
+  --ilus-cabelo-2: #4b2e20;
+  --ilus-cabelo-3: #161616;
+  --ilus-calca: #33403a;
+  --ilus-rosto: #2a1a15;
+  --ilus-bochecha: #e08278;
+  --ilus-boca: #3a1f1a;
+  --ilus-lingua: #e58a86;
+
   /* Texto/Botão e Rótulo/Selo, copiados do Figma */
   --tamanho-botao: 16px;
   --altura-linha-botao: 20px;

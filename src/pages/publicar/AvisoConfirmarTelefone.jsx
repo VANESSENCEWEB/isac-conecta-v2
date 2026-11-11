@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { IconeConversa } from '../../components/Icones.jsx'
-import CelularConfirmacao from './CelularConfirmacao.jsx'
+import FluxoConfirmacao from '../../components/motion/FluxoConfirmacao.jsx'
 
 // Os três passos, em "pílulas", para a pessoa ver que é rápido.
 const PASSOS = ['Gere o código', 'Envie pelo WhatsApp', 'Pronto para anunciar']
@@ -8,8 +8,8 @@ const PASSOS = ['Gere o código', 'Envie pelo WhatsApp', 'Pronto para anunciar']
 // Aviso no começo do Publicar para quem ainda não confirmou o WhatsApp (D24, opção B).
 // Aparece ANTES de a pessoa colar o texto, para ela não fazer o anúncio todo e
 // só descobrir no fim que precisa confirmar. O banco barra de qualquer jeito (migration 017).
-// Computador: o cartão (como um modal) de um lado e a animação do celular do outro.
-// Celular: o cartão primeiro, a animação logo abaixo.
+// Computador: o cartão (como um modal) de um lado e o motion do outro.
+// Celular: o cartão primeiro, o motion logo abaixo (11/nov: o motion novo, em canvas, responsivo).
 // Não recebe propriedades.
 // Devolve a seção com o cartão e a animação.
 export default function AvisoConfirmarTelefone() {
@@ -50,7 +50,7 @@ export default function AvisoConfirmarTelefone() {
       </div>
 
       <div className="publicar-confirmar__animacao">
-        <CelularConfirmacao />
+        <FluxoConfirmacao />
       </div>
     </section>
   )

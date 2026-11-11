@@ -1,0 +1,68 @@
+/* =============================================================================
+   Motion "Confirmar o WhatsApp" (aviso do /publicar).
+   O palco tem proporção fixa 9:10, então o desenho nunca é cortado nem esticado:
+   • celular: ocupa a largura do cartão (até 520 px);
+   • computador: ocupa a coluna da direita (até 520 px).
+   Só cores dos tokens. O desenho em si é feito no canvas (veja FluxoConfirmacao.jsx).
+   ============================================================================= */
+
+.fluxo-conf {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-pagina);
+  box-shadow: var(--sombra-destaque);
+  aspect-ratio: 9 / 10;
+}
+
+/* Resumo só para leitor de tela: escondido da vista, mas lido em voz alta. */
+.fluxo-conf__resumo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.fluxo-conf__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Botão de pausar: alvo de toque de 44 px, no canto de baixo. */
+.fluxo-conf__pausar {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: 50%;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-acao-principal);
+  cursor: pointer;
+  box-shadow: var(--sombra-card);
+}
+
+.fluxo-conf__pausar svg {
+  width: 20px;
+  height: 20px;
+}
+
+.fluxo-conf__pausar:hover {
+  background: var(--cor-fundo-pagina);
+}
+
+.fluxo-conf__pausar:focus-visible {
+  outline: 3px solid var(--cor-acao-publicar);
+  outline-offset: 2px;
+}
