@@ -4,7 +4,7 @@ import Alerta from '../components/Alerta.jsx'
 import Botao from '../components/Botao.jsx'
 import { Campo, CampoSenha } from '../components/Campo.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
-import { IconeCadeado } from '../components/Icones.jsx'
+import { IconeCadeado, IconeCoracao, IconeEscudo, IconeEstrela, IconeMais } from '../components/Icones.jsx'
 import { cadastrar } from '../services/auth.js'
 import {
   cadastroEstaValido,
@@ -20,7 +20,32 @@ import {
   senhasIguais,
 } from '../utils/validarCadastro.js'
 import './Conta.css'
+import PainelConta from './conta/PainelConta.jsx'
 import { destinoSeguro, linkComVolta } from '../utils/destinoSeguro.js'
+
+// O que a pessoa ganha criando a conta (painel verde, só no computador).
+const VANTAGENS = [
+  {
+    Icone: IconeMais,
+    titulo: 'Anuncie de graça.',
+    texto: 'Produtos, serviços, vagas e eventos para o bairro inteiro, sem pagar nada.',
+  },
+  {
+    Icone: IconeEstrela,
+    titulo: 'A IA monta o anúncio.',
+    texto: 'Cole o texto que você já manda no WhatsApp e confira antes de publicar.',
+  },
+  {
+    Icone: IconeCoracao,
+    titulo: 'Guarde o que gostou.',
+    texto: 'Salve anúncios da vitrine para achar de novo quando quiser.',
+  },
+  {
+    Icone: IconeEscudo,
+    titulo: 'Conferido pela equipe.',
+    texto: 'Todo anúncio passa pelo ISAC antes de aparecer na vitrine.',
+  },
+]
 
 const ITENS_SENHA = [
   { id: 'caracteres', texto: '8 caracteres' },
@@ -68,7 +93,14 @@ export default function Cadastro() {
   const [erroServidor, setErroServidor] = useState('')
   const [enviando, setEnviando] = useState(false)
 
-  const podeCriar = cadastroEstaValido({ nome, telefone, bairro, senha, confirmacao, aceitou })
+  const podeCriar = cadastroEstaValido({
+    nome,
+    telefone,
+    bairro,
+    senha,
+    confirmacao,
+    aceitou,
+  })
 
   // Marca que a pessoa já saiu daquele campo, para o erro poder aparecer.
   // Recebe o nome do campo.
@@ -117,14 +149,16 @@ export default function Cadastro() {
     setNome(nomeFormatado)
     setTentouEnviar(true)
 
-    if (!cadastroEstaValido({
-      nome: nomeFormatado,
-      telefone,
-      bairro,
-      senha,
-      confirmacao,
-      aceitou,
-    })) {
+    if (
+      !cadastroEstaValido({
+        nome: nomeFormatado,
+        telefone,
+        bairro,
+        senha,
+        confirmacao,
+        aceitou,
+      })
+    ) {
       return
     }
 
@@ -155,138 +189,155 @@ export default function Cadastro() {
 
   return (
     <CascaPagina>
-      <main className="conta">
-        <header className="conta__faixa">
-          <p className="conta__olho">FAÇA PARTE DA COMUNIDADE</p>
-          <h1>Crie sua conta grátis</h1>
-          <p className="conta__resumo">Publique para o bairro e acompanhe seus anúncios.</p>
-        </header>
+      {/* "conta--duas-colunas": no computador, formulário à esquerda e painel verde à direita.
+          No celular continua igual: faixa verde com o título e o formulário embaixo. */}
+      <main className="conta conta--duas-colunas conta--cadastro">
+        <div className="conta__coluna">
+          <header className="conta__faixa">
+            <p className="conta__olho">FAÇA PARTE DA COMUNIDADE</p>
+            <h1>Crie sua conta grátis</h1>
+            <p className="conta__resumo">Publique para o bairro e acompanhe seus anúncios.</p>
+          </header>
 
-        <form className="conta__formulario" onSubmit={aoEnviar} noValidate>
-          {erroServidor ? (
-            <Alerta tipo="erro" titulo="Não deu para criar a conta">
-              {erroServidor}
-            </Alerta>
-          ) : null}
+          <form className="conta__formulario" onSubmit={aoEnviar} noValidate>
+            {erroServidor ? (
+              <Alerta tipo="erro" titulo="Não deu para criar a conta">
+                {erroServidor}
+              </Alerta>
+            ) : null}
 
-          <Campo
-            id="nome"
-            rotulo="Nome completo"
-            valor={nome}
-            onChange={aoMudarNome}
-            onBlur={aoSairDoNome}
-            placeholder="Seu nome completo"
-            autoComplete="name"
-            erro={erroNome}
-          />
+            {/* Nome e telefone lado a lado no computador (no celular, um embaixo do outro). */}
+            <div className="conta__par">
+              <Campo
+                id="nome"
+                rotulo="Nome completo"
+                valor={nome}
+                onChange={aoMudarNome}
+                onBlur={aoSairDoNome}
+                placeholder="Seu nome completo"
+                autoComplete="name"
+                erro={erroNome}
+              />
 
-          <Campo
-            id="telefone"
-            rotulo="Telefone com DDD"
-            tipo="tel"
-            valor={telefone}
-            onChange={aoMudarTelefone}
-            onBlur={() => marcarTocado('telefone')}
-            placeholder="(81) 9 9999-9999"
-            ajuda="Você vai usar este telefone para entrar."
-            autoComplete="tel"
-            inputMode="numeric"
-            erro={erroTelefone}
-          />
+              <Campo
+                id="telefone"
+                rotulo="Telefone com DDD"
+                tipo="tel"
+                valor={telefone}
+                onChange={aoMudarTelefone}
+                onBlur={() => marcarTocado('telefone')}
+                placeholder="(81) 9 9999-9999"
+                ajuda="Você vai usar este telefone para entrar."
+                autoComplete="tel"
+                inputMode="numeric"
+                erro={erroTelefone}
+              />
+            </div>
 
-          <Campo
-            id="bairro"
-            rotulo="Bairro"
-            valor={bairro}
-            onChange={(valor) => {
-              setBairro(valor)
-              setErroServidor('')
-            }}
-            onBlur={() => marcarTocado('bairro')}
-            placeholder="Seu bairro"
-            ajuda="O bairro aparece no seu perfil e ajuda a vizinhança a te encontrar."
-            maxLength={60}
-            erro={erroBairro}
-          />
-
-          <CampoSenha
-            id="senha"
-            rotulo="Senha"
-            valor={senha}
-            onChange={(valor) => {
-              setSenha(valor)
-              setErroServidor('')
-            }}
-            onBlur={() => marcarTocado('senha')}
-            placeholder="Crie uma senha"
-            autoComplete="new-password"
-            extra={<ChecklistSenha senha={senha} />}
-          />
-
-          <CampoSenha
-            id="confirmacao"
-            rotulo="Confirmar senha"
-            valor={confirmacao}
-            onChange={(valor) => {
-              setConfirmacao(valor)
-              setErroServidor('')
-            }}
-            onBlur={() => marcarTocado('confirmacao')}
-            placeholder="Repita a senha"
-            autoComplete="new-password"
-            erro={iguais ? '' : erroConfirmacao}
-            extra={(
-              <p className="conta__iguais" aria-live="polite">
-                {iguais ? 'As senhas são iguais ✓' : ''}
-              </p>
-            )}
-          />
-
-          <aside className="conta__responsabilidade">
-            <p>
-              Este é um espaço comunitário do Instituto Social e Ambiental do Cabo. Os anúncios são de
-              responsabilidade exclusiva de quem publica.
-            </p>
-          </aside>
-
-          <div className="conta__aceite">
-            <input
-              id="termos"
-              type="checkbox"
-              checked={aceitou}
-              aria-invalid={erroTermos ? 'true' : undefined}
-              aria-describedby={erroTermos ? 'termos-erro' : undefined}
-              onBlur={() => marcarTocado('termos')}
-              onChange={(evento) => setAceitou(evento.target.checked)}
+            <Campo
+              id="bairro"
+              rotulo="Bairro"
+              valor={bairro}
+              onChange={(valor) => {
+                setBairro(valor)
+                setErroServidor('')
+              }}
+              onBlur={() => marcarTocado('bairro')}
+              placeholder="Seu bairro"
+              ajuda="O bairro aparece no seu perfil e ajuda a vizinhança a te encontrar."
+              maxLength={60}
+              erro={erroBairro}
             />
-            <label htmlFor="termos">
-              Li e aceito os <Link to="/termos">Termos de uso</Link> e a <Link to="/privacidade">Política de privacidade</Link>.
-            </label>
-          </div>
-          {erroTermos ? <p className="campo__erro" id="termos-erro">{erroTermos}</p> : null}
 
-          <Botao
-            tipo="primario"
-            icone
-            className="botao--largo"
-            type="submit"
-            desabilitado={!podeCriar || enviando}
-          >
-            {enviando ? 'Criando conta…' : 'Criar conta'}
-          </Botao>
+            {/* Senha e confirmação lado a lado no computador. */}
+            <div className="conta__par">
+              <CampoSenha
+                id="senha"
+                rotulo="Senha"
+                valor={senha}
+                onChange={(valor) => {
+                  setSenha(valor)
+                  setErroServidor('')
+                }}
+                onBlur={() => marcarTocado('senha')}
+                placeholder="Crie uma senha"
+                autoComplete="new-password"
+                extra={<ChecklistSenha senha={senha} />}
+              />
 
-          <aside className="conta__cadeado">
-            <IconeCadeado />
-            <p>
-              Seu telefone não aparece para ninguém: ele só vira o botão de WhatsApp nos seus anúncios. Guardamos apenas nome, telefone e bairro.{' '}
-              <Link to="/privacidade">Política de privacidade</Link>
+              <CampoSenha
+                id="confirmacao"
+                rotulo="Confirmar senha"
+                valor={confirmacao}
+                onChange={(valor) => {
+                  setConfirmacao(valor)
+                  setErroServidor('')
+                }}
+                onBlur={() => marcarTocado('confirmacao')}
+                placeholder="Repita a senha"
+                autoComplete="new-password"
+                erro={iguais ? '' : erroConfirmacao}
+                extra={
+                  <p className="conta__iguais" aria-live="polite">
+                    {iguais ? 'As senhas são iguais ✓' : ''}
+                  </p>
+                }
+              />
+            </div>
+
+            <aside className="conta__responsabilidade">
+              <p>
+                Este é um espaço comunitário do Instituto Social e Ambiental do Cabo. Os anúncios são de
+                responsabilidade exclusiva de quem publica.
+              </p>
+            </aside>
+
+            <div className="conta__aceite">
+              <input
+                id="termos"
+                type="checkbox"
+                checked={aceitou}
+                aria-invalid={erroTermos ? 'true' : undefined}
+                aria-describedby={erroTermos ? 'termos-erro' : undefined}
+                onBlur={() => marcarTocado('termos')}
+                onChange={(evento) => setAceitou(evento.target.checked)}
+              />
+              <label htmlFor="termos">
+                Li e aceito os <Link to="/termos">Termos de uso</Link> e a{' '}
+                <Link to="/privacidade">Política de privacidade</Link>.
+              </label>
+            </div>
+            {erroTermos ? (
+              <p className="campo__erro" id="termos-erro">
+                {erroTermos}
+              </p>
+            ) : null}
+
+            <Botao tipo="primario" icone className="botao--largo" type="submit" desabilitado={!podeCriar || enviando}>
+              {enviando ? 'Criando conta…' : 'Criar conta'}
+            </Botao>
+
+            <aside className="conta__cadeado">
+              <IconeCadeado />
+              <p>
+                Seu telefone não aparece para ninguém: ele só vira o botão de WhatsApp nos seus anúncios. Guardamos
+                apenas nome, telefone e bairro. <Link to="/privacidade">Política de privacidade</Link>
+              </p>
+            </aside>
+
+            <p className="conta__troca">
+              Já tem conta? <Link to={linkComVolta('/entrar', voltar)}>Entrar</Link>
             </p>
-          </aside>
+          </form>
+        </div>
 
-          <p className="conta__troca">
-            Já tem conta? <Link to={linkComVolta('/entrar', voltar)}>Entrar</Link>
-          </p>
-        </form>
+        <PainelConta
+          olho="Por que criar a conta"
+          titulo="O seu lugar na vitrine do bairro."
+          itens={VANTAGENS}
+          rodape="Sem e-mail e sem CPF: só nome, telefone, bairro e senha."
+          IconeRodape={IconeCadeado}
+        />
       </main>
     </CascaPagina>
   )
