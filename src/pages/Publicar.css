@@ -861,7 +861,7 @@
 /* -----------------------------------------------------------------------------
    Aviso "Antes do primeiro anúncio, confirme seu WhatsApp" (D24).
    Celular: o cartão primeiro e a animação embaixo.
-   Computador (900 px ou mais): cartão de um lado, animação do outro, centralizados.
+   Computador (900 px ou mais): motion largo em cima e um bloco curto embaixo.
    ----------------------------------------------------------------------------- */
 .publicar-confirmar {
   display: flex;
@@ -987,20 +987,33 @@
   }
 }
 
+/* Computador: o motion largo vai para cima (order) e o cartão vira só um bloco curto embaixo. */
 @media (min-width: 900px) {
   .publicar-confirmar {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    align-items: center;
-    gap: 48px;
-    min-height: calc(100svh - 160px);
+    gap: 28px;
+    max-width: 1120px;
     margin-top: 8px;
   }
 
+  .publicar-confirmar__animacao {
+    order: -1;
+  }
+
   .publicar-confirmar__cartao {
-    gap: 14px;
-    padding: 40px;
-    border-radius: 28px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
+  }
+
+  /* Aqui o motion já conta a história: sem ícone, sem "olho" e sem nota. */
+  .publicar-confirmar__icone,
+  .publicar-confirmar__olho,
+  .publicar-confirmar__nota {
+    display: none;
   }
 
   .publicar-confirmar h1 {
@@ -1009,8 +1022,13 @@
   }
 
   .publicar-confirmar__texto {
+    max-width: 640px;
     font-size: 16px;
     line-height: 25px;
+  }
+
+  .publicar-confirmar__passos {
+    justify-content: center;
   }
 }
 

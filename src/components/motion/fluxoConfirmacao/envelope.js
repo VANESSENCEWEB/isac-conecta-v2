@@ -1,15 +1,14 @@
 // =============================================================================
 // CENAS 2 e 3 (2 a 7 s): a mensagem vira um envelope com o ícone do WhatsApp,
 // sai voando do celular com um rastro e viaja por um caminho pontilhado que passa
-// pelas casinhas do bairro. Aos 7 s ele chega na equipe e se abre.
+// pelas casinhas do bairro. Aos 7 s ele chega no cartão do Instituto ISAC, se abre
+// e cai na caixa de entrada (vira a mensagem que o Instituto recebeu).
 // =============================================================================
 
 import { BALAO, desenharBalaoEnviado } from './celular.js'
-import { circuloComCheck, crescerDe, iconeWhatsapp, misturarCores, retangulo } from './desenhosBase.js'
+import { iconeWhatsapp, misturarCores, retangulo } from './desenhosBase.js'
+import { CAIXA, CARTAO } from './instituto.js'
 import {
-  DISTANCIA_CAMERA,
-  ESTACOES,
-  LARGURA,
   alturaDoCaminho,
   degrau,
   interpolar,
@@ -25,9 +24,9 @@ const ENVELOPE = { largura: 230, altura: 160 }
 // Desenha o envelope (corpo, aba e ícone), centrado na origem.
 // Recebe o ctx, a paleta, a largura e a altura, a cor do corpo, a escala do texto do balão
 // (1 = ainda é o balão, 0 = já é só o envelope), a escala do ícone, a aba
-// (1 = fechada, -1 = aberta para cima) e se a aba já deve ser desenhada.
+// (1 = fechada, -1 = aberta para cima), se a aba já deve ser desenhada e onde fica o ícone (opcional).
 // Não devolve valor.
-function desenharCorpoDoEnvelope(ctx, paleta, { largura, altura, fundo, escalaDoTexto, escalaDoIcone, aba, mostrarAba }) {
+function desenharCorpoDoEnvelope(ctx, paleta, { largura, altura, fundo, escalaDoTexto, escalaDoIcone, aba, mostrarAba, iconeX = 0, iconeY = altura * 0.1 }) {
   desenharBalaoEnviado(ctx, paleta, largura, altura, fundo, escalaDoTexto)
   ctx.strokeStyle = paleta.areiaEscura
   ctx.lineWidth = 4
@@ -52,21 +51,21 @@ function desenharCorpoDoEnvelope(ctx, paleta, { largura, altura, fundo, escalaDo
   }
 
   if (escalaDoIcone > 0.01) {
-    iconeWhatsapp(ctx, 0, altura * 0.1, 44 * escalaDoIcone, paleta.whatsapp, paleta.textoInverso)
+    iconeWhatsapp(ctx, iconeX, iconeY, 44 * escalaDoIcone, paleta.whatsapp, paleta.textoInverso)
   }
 }
 
 // Calcula como o envelope está em cada instante antes de sair voando (2 s a 3 s):
 // o balão levanta, encolhe virando envelope, a aba fecha e o ícone aparece.
-// Recebe o segundo t e a paleta.
+// Recebe o segundo t, a paleta e o formato.
 // Devolve { x, y, escala, giro, ...opções do corpo }.
-function envelopeSendoEmpacotado(t, paleta) {
+function envelopeSendoEmpacotado(t, paleta, formato) {
   const levanta = suaveNosDois(progresso(t, 2.0, 2.35))
   const vira = suaveNosDois(progresso(t, 2.35, 2.7))
   const aperto = 1 + 0.07 * Math.sin(Math.PI * progresso(t, 2.8, 3.0))
 
   return {
-    x: interpolar(BALAO.x, 450, levanta),
+    x: interpolar(BALAO.x + formato.deslocamento, formato.centroX, levanta),
     y: interpolar(BALAO.y, 400, levanta),
     escala: interpolar(1, 1.08, levanta) * aperto,
     giro: -0.1 * Math.sin(Math.PI * levanta),
@@ -81,11 +80,11 @@ function envelopeSendoEmpacotado(t, paleta) {
 }
 
 // O envelope já voando (a partir de 3 s): segue o caminho e inclina junto com a curva.
-// Recebe o segundo t. Devolve { x, y, escala, giro, ...opções do corpo }.
-function envelopeVoando(t, paleta) {
-  const agora = posicaoDoEnvelope(t)
-  const depois = posicaoDoEnvelope(t + 0.02)
-  const antes = posicaoDoEnvelope(t - 0.02)
+// Recebe o segundo t, a paleta e o formato. Devolve { x, y, escala, giro, ...opções do corpo }.
+function envelopeVoando(t, paleta, formato) {
+  const agora = posicaoDoEnvelope(t, formato)
+  const depois = posicaoDoEnvelope(t + 0.02, formato)
+  const antes = posicaoDoEnvelope(t - 0.02, formato)
   const dx = depois.mundoX - antes.mundoX
   const dy = depois.y - antes.y
   // Perto do fim o envelope quase não anda: o fator abaixo evita um giro doido.
@@ -101,44 +100,66 @@ function envelopeVoando(t, paleta) {
     fundo: paleta.superficie,
     escalaDoTexto: 0,
     escalaDoIcone: 1,
-    // A aba abre quando o envelope chega na equipe (7,1 s a 7,4 s).
+    // A aba abre quando o envelope chega no cartão do Instituto (7,1 s a 7,4 s).
     aba: 1 - 2 * suaveNosDois(progresso(t, 7.1, 7.4)),
     mostrarAba: true,
   }
 }
 
+// O envelope caindo na caixa de entrada do Instituto (7,4 s a 7,8 s): desce, se estica
+// até virar a mensagem (o balão verde) e o ícone vai para o cantinho dela.
+// Recebe o segundo t, a paleta e o formato. Devolve { x, y, escala, giro, ...opções do corpo }.
+function envelopeEntrando(t, paleta, formato) {
+  const p = suaveNosDois(progresso(t, 7.4, 7.8))
+  const yInicial = posicaoDoEnvelope(7.4, formato).y
+  const centroDaCaixa = CARTAO.topo + CAIXA.y + CAIXA.altura / 2
+
+  return {
+    x: formato.centroX,
+    y: interpolar(yInicial, centroDaCaixa, p),
+    escala: 1,
+    giro: 0,
+    largura: interpolar(ENVELOPE.largura, CAIXA.largura, p),
+    altura: interpolar(ENVELOPE.altura, CAIXA.altura, p),
+    fundo: misturarCores(paleta.superficie, paleta.balaoWhatsapp, p),
+    escalaDoTexto: 0,
+    escalaDoIcone: interpolar(1, CAIXA.iconeRaio / 44, p),
+    iconeX: interpolar(0, CAIXA.iconeX - CAIXA.largura / 2, p),
+    iconeY: interpolar(ENVELOPE.altura * 0.1, CAIXA.iconeY - CAIXA.altura / 2, p),
+    aba: -(1 - p),
+    mostrarAba: p < 0.97,
+  }
+}
+
 // Desenha o envelope no palco (em coordenadas de tela, não do mundo).
-// Recebe o ctx, o segundo t e a paleta. Não devolve valor.
-export function desenharEnvelope(ctx, t, paleta) {
-  if (t < 2.0) {
+// Some em 7,8 s: dali em diante a mensagem é desenhada pelo cartão do Instituto.
+// Recebe o ctx, o segundo t, a paleta e o formato. Não devolve valor.
+export function desenharEnvelope(ctx, t, paleta, formato) {
+  if (t < 2.0 || t >= 7.8) {
     return
   }
 
-  const estado = t < 3.0 ? envelopeSendoEmpacotado(t, paleta) : envelopeVoando(t, paleta)
+  let estado
+  if (t < 3.0) {
+    estado = envelopeSendoEmpacotado(t, paleta, formato)
+  } else if (t < 7.4) {
+    estado = envelopeVoando(t, paleta, formato)
+  } else {
+    estado = envelopeEntrando(t, paleta, formato)
+  }
 
   ctx.save()
   ctx.translate(estado.x, estado.y)
   ctx.rotate(estado.giro)
   ctx.scale(estado.escala, estado.escala)
   desenharCorpoDoEnvelope(ctx, paleta, estado)
-
-  // Ao abrir, um check salta de dentro do envelope.
-  if (t > 7.3) {
-    const tamanho = pop(progresso(t, 7.3, 7.6))
-    ctx.save()
-    ctx.translate(0, -estado.altura / 2 - 82 - (t > 7.6 ? 5 * Math.sin((t - 7.6) * 5) : 0))
-    crescerDe(ctx, tamanho, 0, 0)
-    circuloComCheck(ctx, 0, 0, 40, paleta.verde, paleta.textoInverso, 1)
-    ctx.restore()
-  }
-
   ctx.restore()
 }
 
 // O rastro: uma fita fina, verde clara, que acompanha as posições recentes do envelope.
 // Como a fita usa as posições do mundo, ela se estica sozinha quando a câmera acelera.
-// Recebe o ctx, o segundo t, a câmera e a paleta. Não devolve valor.
-export function desenharRastro(ctx, t, camera, paleta) {
+// Recebe o ctx, o segundo t, a câmera, a paleta e o formato. Não devolve valor.
+export function desenharRastro(ctx, t, camera, paleta, formato) {
   if (t < 3.0) {
     return
   }
@@ -148,7 +169,7 @@ export function desenharRastro(ctx, t, camera, paleta) {
   const pontos = []
 
   for (let k = 0; k <= PONTOS; k++) {
-    const antes = posicaoDoEnvelope(Math.max(0, t - k * INTERVALO))
+    const antes = posicaoDoEnvelope(Math.max(0, t - k * INTERVALO), formato)
     pontos.push({ x: antes.mundoX - camera, y: antes.y })
   }
 
@@ -174,28 +195,29 @@ export function desenharRastro(ctx, t, camera, paleta) {
 
 // O caminho pontilhado e as casinhas (estações) por onde o envelope passa.
 // Os pontos que ficaram para trás ficam verdes; cada estação acende e solta um anel.
-// Recebe o ctx, o segundo t, a câmera e a paleta. Não devolve valor.
-export function desenharCaminho(ctx, t, camera, paleta) {
+// Recebe o ctx, o segundo t, a câmera, a paleta e o formato. Não devolve valor.
+export function desenharCaminho(ctx, t, camera, paleta, formato) {
   if (t < 2.8 || t > 9.0) {
     return
   }
 
-  const envelope = posicaoDoEnvelope(t)
+  const envelope = posicaoDoEnvelope(t, formato)
+  const largura = formato.largura
 
-  for (let mundoX = 950; mundoX <= DISTANCIA_CAMERA + 520; mundoX += 24) {
+  for (let mundoX = formato.inicioDoCaminho; mundoX <= formato.destino + 70; mundoX += 24) {
     const x = mundoX - camera
-    if (x < -20 || x > LARGURA + 20) continue
+    if (x < -20 || x > largura + 20) continue
     ctx.fillStyle = mundoX < envelope.mundoX ? paleta.whatsapp : paleta.areiaEscura
     ctx.beginPath()
-    ctx.arc(x, alturaDoCaminho(mundoX), 4, 0, Math.PI * 2)
+    ctx.arc(x, alturaDoCaminho(mundoX, formato), 4, 0, Math.PI * 2)
     ctx.fill()
   }
 
-  for (const mundoX of ESTACOES) {
+  for (const mundoX of formato.estacoes) {
     const x = mundoX - camera
-    if (x < -100 || x > LARGURA + 100) continue
+    if (x < -100 || x > largura + 100) continue
 
-    const y = alturaDoCaminho(mundoX)
+    const y = alturaDoCaminho(mundoX, formato)
     const distancia = envelope.mundoX - mundoX
     const passou = distancia > 0
 

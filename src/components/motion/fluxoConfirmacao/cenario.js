@@ -7,7 +7,7 @@
 // As casas são sorteadas com SEMENTE FIXA: sempre as mesmas, em todo quadro.
 // =============================================================================
 
-import { LARGURA, ALTURA, geradorComSemente } from './linhaDoTempo.js'
+import { ALTURA, geradorComSemente } from './linhaDoTempo.js'
 
 // Sorteia uma fileira de casas (feito uma vez só, quando o arquivo carrega).
 // Recebe a semente, onde a fileira começa e termina (x do mundo), os limites de
@@ -36,9 +36,23 @@ function criarCasas(semente, inicio, fim, largura, altura, folgaMaxima) {
   return casas
 }
 
+// As fileiras de casas de cada formato (sorteadas uma vez e guardadas, sempre iguais).
 // As casas ficam fora do palco no começo (x maior que a largura) e entram com a câmera.
-const CASAS_DE_FUNDO = criarCasas(11, 1000, 3100, [80, 140], [90, 180], 28)
-const CASAS_DA_FRENTE = criarCasas(29, 950, 3950, [112, 170], [130, 230], 40)
+const CASAS_POR_FORMATO = new Map()
+
+// Devolve as casas de fundo e da frente do formato (cria na primeira vez).
+// Recebe o formato. Devolve { fundo, frente }.
+function casasDoFormato(formato) {
+  if (!CASAS_POR_FORMATO.has(formato.nome)) {
+    const { largura, distancia } = formato
+    CASAS_POR_FORMATO.set(formato.nome, {
+      fundo: criarCasas(11, largura + 100, 0.55 * distancia + largura + 220, [80, 140], [90, 180], 28),
+      frente: criarCasas(29, largura + 50, 0.8 * distancia + largura + 170, [112, 170], [130, 230], 40),
+    })
+  }
+
+  return CASAS_POR_FORMATO.get(formato.nome)
+}
 
 // Desenha uma casinha: corpo, telhado (4 formatos), janelas e porta.
 // Recebe o ctx, a casa sorteada, o x na tela, a linha do chão, as cores (corpo e telhado)
@@ -97,22 +111,18 @@ function desenharCasa(ctx, casa, xTela, chao, cores, janelasClaras, paleta) {
 }
 
 // Sol, nuvens e as duas fileiras de casas, cada uma com sua paralaxe.
-// Recebe o ctx, o segundo t, a posição da câmera e a paleta.
+// Recebe o ctx, o segundo t, a posição da câmera, a paleta e o formato.
 // Não devolve valor.
-export function desenharFundo(ctx, t, camera, paleta) {
+export function desenharFundo(ctx, t, camera, paleta, formato) {
   // Sol (anda bem devagar: está longe).
   ctx.fillStyle = paleta.sol
   ctx.beginPath()
-  ctx.arc(1420 - 0.2 * camera, 150, 85, 0, Math.PI * 2)
+  ctx.arc(formato.solX - 0.2 * camera, 150, 85, 0, Math.PI * 2)
   ctx.fill()
 
   // Nuvens (derivam um pouquinho com o tempo, mesmo com a câmera parada).
   ctx.fillStyle = paleta.nuvem
-  for (const [p, y, s] of [
-    [1500, 120, 0.7],
-    [2000, 230, 0.55],
-    [2700, 110, 0.8],
-  ]) {
+  for (const [p, y, s] of formato.nuvens) {
     const x = p - 0.35 * camera + t * 10
     ctx.beginPath()
     ctx.roundRect(x, y, 170 * s, 42 * s, 21 * s)
@@ -123,30 +133,32 @@ export function desenharFundo(ctx, t, camera, paleta) {
   }
 
   // Casas do fundo (paralaxe .55) e da frente (paralaxe .8): só desenha as que aparecem.
-  for (const casa of CASAS_DE_FUNDO) {
+  const casas = casasDoFormato(formato)
+
+  for (const casa of casas.fundo) {
     const x = casa.x - 0.55 * camera
-    if (x < LARGURA + 20 && x + casa.largura > -20) {
+    if (x < formato.largura + 20 && x + casa.largura > -20) {
       desenharCasa(ctx, casa, x, 640, paleta.casasFundo[casa.cor], false, paleta)
     }
   }
 
-  for (const casa of CASAS_DA_FRENTE) {
+  for (const casa of casas.frente) {
     const x = casa.x - 0.8 * camera
-    if (x < LARGURA + 20 && x + casa.largura > -20) {
+    if (x < formato.largura + 20 && x + casa.largura > -20) {
       desenharCasa(ctx, casa, x, 722, paleta.casasFrente[casa.cor], true, paleta)
     }
   }
 }
 
 // Uma faixa de onda: preenche do alto da onda até o fim do palco.
-// Recebe o ctx, o x da câmera, o tempo, a altura média, as duas ondulações
+// Recebe o ctx, a largura do palco, o x da câmera, o tempo, a altura média, as duas ondulações
 // (amplitude, comprimento, velocidade) e a cor.
 // Não devolve valor.
-function faixaDeOnda(ctx, camera, t, alturaMedia, onda1, onda2, cor) {
+function faixaDeOnda(ctx, largura, camera, t, alturaMedia, onda1, onda2, cor) {
   ctx.fillStyle = cor
   ctx.beginPath()
   ctx.moveTo(-30, ALTURA)
-  for (let x = -30; x <= LARGURA + 40; x += 14) {
+  for (let x = -30; x <= largura + 40; x += 14) {
     const mundoX = x + camera
     const y =
       alturaMedia +
@@ -154,19 +166,20 @@ function faixaDeOnda(ctx, camera, t, alturaMedia, onda1, onda2, cor) {
       onda2.amplitude * Math.sin(mundoX / onda2.comprimento - t * onda2.velocidade)
     ctx.lineTo(x, y)
   }
-  ctx.lineTo(LARGURA + 40, ALTURA)
+  ctx.lineTo(largura + 40, ALTURA)
   ctx.closePath()
   ctx.fill()
 }
 
 // Mar (três faixas de onda), areia e a linha de espuma.
 // O mar "entra" pela direita com uma borda ondulada quando a câmera avança.
-// Recebe o ctx, o segundo t, a posição da câmera e a paleta.
+// Recebe o ctx, o segundo t, a posição da câmera, a paleta e o formato.
 // Não devolve valor.
-export function desenharChao(ctx, t, camera, paleta) {
-  const borda = (y) => 960 + 30 * Math.sin(y / 110) - camera
+export function desenharChao(ctx, t, camera, paleta, formato) {
+  const largura = formato.largura
+  const borda = (y) => formato.bordaDoMar + 30 * Math.sin(y / 110) - camera
 
-  if (borda(0) > LARGURA + 60) {
+  if (borda(0) > largura + 60) {
     return
   }
 
@@ -176,22 +189,22 @@ export function desenharChao(ctx, t, camera, paleta) {
     if (y === 0) ctx.moveTo(borda(y), y)
     else ctx.lineTo(borda(y), y)
   }
-  ctx.lineTo(LARGURA + 60, ALTURA)
-  ctx.lineTo(LARGURA + 60, 0)
+  ctx.lineTo(largura + 60, ALTURA)
+  ctx.lineTo(largura + 60, 0)
   ctx.closePath()
   ctx.clip()
 
-  faixaDeOnda(ctx, camera, t, 742, { amplitude: 9, comprimento: 120, velocidade: 1.3 }, { amplitude: 4, comprimento: 56, velocidade: 1.9 }, paleta.mar1)
-  faixaDeOnda(ctx, camera, t, 778, { amplitude: 10, comprimento: 150, velocidade: -1.1 }, { amplitude: 5, comprimento: 72, velocidade: 1.6 }, paleta.mar2)
-  faixaDeOnda(ctx, camera, t, 814, { amplitude: 9, comprimento: 110, velocidade: 1.5 }, { amplitude: 4, comprimento: 50, velocidade: -2.1 }, paleta.mar3)
+  faixaDeOnda(ctx, largura, camera, t, 742, { amplitude: 9, comprimento: 120, velocidade: 1.3 }, { amplitude: 4, comprimento: 56, velocidade: 1.9 }, paleta.mar1)
+  faixaDeOnda(ctx, largura, camera, t, 778, { amplitude: 10, comprimento: 150, velocidade: -1.1 }, { amplitude: 5, comprimento: 72, velocidade: 1.6 }, paleta.mar2)
+  faixaDeOnda(ctx, largura, camera, t, 814, { amplitude: 9, comprimento: 110, velocidade: 1.5 }, { amplitude: 4, comprimento: 50, velocidade: -2.1 }, paleta.mar3)
 
   // Areia: o topo ondula devagar, como a água indo e vindo.
   const topoDaAreia = (x) => 858 + 8 * Math.sin((x + camera) / 170 + t * 0.9) + 4 * Math.sin((x + camera) / 66 - t * 1.4)
   ctx.fillStyle = paleta.areia
   ctx.beginPath()
   ctx.moveTo(-30, ALTURA)
-  for (let x = -30; x <= LARGURA + 40; x += 14) ctx.lineTo(x, topoDaAreia(x))
-  ctx.lineTo(LARGURA + 40, ALTURA)
+  for (let x = -30; x <= largura + 40; x += 14) ctx.lineTo(x, topoDaAreia(x))
+  ctx.lineTo(largura + 40, ALTURA)
   ctx.closePath()
   ctx.fill()
 
@@ -200,7 +213,7 @@ export function desenharChao(ctx, t, camera, paleta) {
   ctx.lineWidth = 9
   ctx.lineJoin = 'round'
   ctx.beginPath()
-  for (let x = -30; x <= LARGURA + 40; x += 14) {
+  for (let x = -30; x <= largura + 40; x += 14) {
     const y = topoDaAreia(x) - 2
     if (x === -30) ctx.moveTo(x, y)
     else ctx.lineTo(x, y)

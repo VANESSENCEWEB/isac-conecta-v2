@@ -1,8 +1,8 @@
 /* =============================================================================
    Motion "Confirmar o WhatsApp" (aviso do /publicar).
-   O palco tem proporção fixa 9:10, então o desenho nunca é cortado nem esticado:
-   • celular: ocupa a largura do cartão (até 520 px);
-   • computador: ocupa a coluna da direita (até 520 px).
+   O palco tem proporção fixa (o desenho nunca é cortado nem esticado):
+   • celular (retrato, 9:10): ocupa a largura do cartão (até 520 px);
+   • computador (largo, 2,2:1): banner de ponta a ponta no alto da página.
    Só cores dos tokens. O desenho em si é feito no canvas (veja FluxoConfirmacao.jsx).
    ============================================================================= */
 
@@ -17,6 +17,12 @@
   background: var(--cor-fundo-pagina);
   box-shadow: var(--sombra-destaque);
   aspect-ratio: 9 / 10;
+}
+
+/* Computador: banner largo, ocupa toda a largura disponível. */
+.fluxo-conf--largo {
+  max-width: none;
+  aspect-ratio: 2.2 / 1;
 }
 
 /* Resumo só para leitor de tela: escondido da vista, mas lido em voz alta. */

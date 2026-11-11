@@ -11,36 +11,36 @@
 import { desenharFundo, desenharChao } from './cenario.js'
 import { desenharCelular } from './celular.js'
 import { desenharCaminho, desenharEnvelope, desenharRastro } from './envelope.js'
-import { desenharEquipe } from './equipe.js'
+import { desenharInstituto } from './instituto.js'
 import { desenharSucesso } from './sucesso.js'
-import { ALTURA, LARGURA, posicaoDaCamera } from './linhaDoTempo.js'
+import { ALTURA, FORMATO_RETRATO, posicaoDaCamera } from './linhaDoTempo.js'
 
 // Pinta o quadro do segundo t.
-// Recebe o ctx (já escalado para a medida lógica 900 × 1000), o segundo da história (0 a 10)
-// e a paleta de cores (veja paleta.js).
+// Recebe o ctx (já escalado para a medida lógica do formato), o segundo da história (0 a 11,2),
+// a paleta de cores (veja paleta.js) e o formato (retrato ou largo, veja linhaDoTempo.js).
 // Não devolve valor: o resultado aparece no canvas.
-export function desenharQuadro(ctx, t, paleta) {
-  const camera = posicaoDaCamera(t)
+export function desenharQuadro(ctx, t, paleta, formato = FORMATO_RETRATO) {
+  const camera = posicaoDaCamera(t, formato)
 
   // Começa sempre do zero: limpa o palco e repõe os padrões do canvas.
   ctx.globalAlpha = 1
   ctx.fillStyle = paleta.fundo
-  ctx.fillRect(0, 0, LARGURA, ALTURA)
+  ctx.fillRect(0, 0, formato.largura, ALTURA)
 
-  desenharFundo(ctx, t, camera, paleta)
-  desenharChao(ctx, t, camera, paleta)
+  desenharFundo(ctx, t, camera, paleta, formato)
+  desenharChao(ctx, t, camera, paleta, formato)
 
   // O celular vive no "mundo": sai pela esquerda quando a câmera avança.
-  if (camera < LARGURA) {
+  if (camera < formato.largura + formato.deslocamento) {
     ctx.save()
-    ctx.translate(-camera, 0)
+    ctx.translate(formato.deslocamento - camera, 0)
     desenharCelular(ctx, t, paleta)
     ctx.restore()
   }
 
-  desenharCaminho(ctx, t, camera, paleta)
-  desenharEquipe(ctx, t, camera, paleta)
-  desenharRastro(ctx, t, camera, paleta)
-  desenharEnvelope(ctx, t, paleta)
-  desenharSucesso(ctx, t, paleta)
+  desenharCaminho(ctx, t, camera, paleta, formato)
+  desenharInstituto(ctx, t, camera, paleta, formato)
+  desenharRastro(ctx, t, camera, paleta, formato)
+  desenharEnvelope(ctx, t, paleta, formato)
+  desenharSucesso(ctx, t, paleta, formato)
 }

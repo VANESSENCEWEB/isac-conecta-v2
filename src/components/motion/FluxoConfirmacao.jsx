@@ -1,20 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { desenharQuadro } from './fluxoConfirmacao/desenharQuadro.js'
-import { ALTURA, CICLO, DURACAO, LARGURA, tempoDoCiclo } from './fluxoConfirmacao/linhaDoTempo.js'
+import { useTelaLarga } from '../../hooks/useTelaLarga.js'
+import { ALTURA, CICLO, DURACAO, FORMATO_LARGO, FORMATO_RETRATO, tempoDoCiclo } from './fluxoConfirmacao/linhaDoTempo.js'
 import { lerPaleta } from './fluxoConfirmacao/paleta.js'
 import usePrefereMenosMovimento from './usePrefereMenosMovimento.js'
 import './FluxoConfirmacao.css'
 
 // =============================================================================
 // MOTION "CONFIRMAR O WHATSAPP" (aviso do /publicar)
-// Mostra em 10 s como funciona: a pessoa manda o código pelo WhatsApp, a mensagem
-// vira um envelope, viaja pelo bairro, chega na equipe do ISAC ("Confirmado!") e
-// aparece "WhatsApp confirmado · Pronto para anunciar". Depois recomeça.
+// Mostra em ~11 s como funciona: a pessoa manda o código pelo WhatsApp, a mensagem
+// vira um envelope, viaja pelo bairro e chega no cartão do Instituto ISAC, que confere
+// o código ("Código conferido · Verificado pelo ISAC"). Aí aparece "WhatsApp confirmado ·
+// Pronto para anunciar". Depois recomeça.
+//
+// Dois formatos (o componente escolhe sozinho pela largura da tela):
+//   • celular: palco quase quadrado (900 × 1000);
+//   • computador (900 px ou mais): banner largo (2200 × 1000), para ficar no alto da página.
 //
 // Como funciona por dentro (resumo):
 //   • O desenho é um <canvas>. Cada quadro é uma função do tempo (desenharQuadro.js).
 //   • Este componente só cuida do RELÓGIO: avança o tempo, pausa, recomeça e
-//     ajusta o tamanho do canvas (celular ou computador).
+//     ajusta o tamanho do canvas e o formato (celular ou computador).
 //   • As cores vêm dos tokens do design system (paleta.js).
 //
 // Acessibilidade:
@@ -32,9 +38,9 @@ const FONTES = ['800 40px "Bricolage Grotesque"', '500 20px "DM Sans"', '700 20p
 
 // Pinta um quadro no canvas, já no tamanho certo da tela.
 // Recebe o canvas, a referência da paleta (para reaproveitar as cores já lidas),
-// o segundo da história e se deve reler as cores agora.
+// o segundo da história, o formato (retrato ou largo) e se deve reler as cores agora.
 // Não devolve valor.
-function pintar(canvas, paletaRef, segundo, reler) {
+function pintar(canvas, paletaRef, segundo, formato, reler) {
   const ctx = canvas.getContext('2d')
 
   if (!ctx || canvas.clientWidth === 0) {
@@ -44,7 +50,7 @@ function pintar(canvas, paletaRef, segundo, reler) {
   // Telas "retina" têm mais pontos por pixel: usamos até 2x para ficar nítido sem pesar.
   const densidade = Math.min(window.devicePixelRatio || 1, 2)
   const largura = Math.round(canvas.clientWidth * densidade)
-  const altura = Math.round((canvas.clientWidth * ALTURA * densidade) / LARGURA)
+  const altura = Math.round((canvas.clientWidth * ALTURA * densidade) / formato.largura)
 
   if (canvas.width !== largura || canvas.height !== altura) {
     canvas.width = largura
@@ -55,9 +61,9 @@ function pintar(canvas, paletaRef, segundo, reler) {
     paletaRef.current = lerPaleta(canvas)
   }
 
-  // Escala o desenho (medida lógica 900 × 1000) para o tamanho real do canvas.
-  ctx.setTransform(largura / LARGURA, 0, 0, largura / LARGURA, 0, 0)
-  desenharQuadro(ctx, segundo, paletaRef.current)
+  // Escala o desenho (medida lógica do formato) para o tamanho real do canvas.
+  ctx.setTransform(largura / formato.largura, 0, 0, largura / formato.largura, 0, 0)
+  desenharQuadro(ctx, segundo, paletaRef.current, formato)
 }
 
 // Hook: diz se o elemento está aparecendo na tela.
@@ -85,6 +91,7 @@ function useVisivel(elementoRef) {
 // Devolve a figura com o canvas animado e o botão de pausar.
 export default function FluxoConfirmacao() {
   const parado = usePrefereMenosMovimento()
+  const formato = useTelaLarga() ? FORMATO_LARGO : FORMATO_RETRATO
   const [pausado, setPausado] = useState(false)
   const figuraRef = useRef(null)
   const canvasRef = useRef(null)
@@ -98,9 +105,9 @@ export default function FluxoConfirmacao() {
     const canvas = canvasRef.current
     if (canvas) {
       const segundo = parado ? DURACAO - 0.0001 : tempoDoCiclo(relogioRef.current)
-      pintar(canvas, paletaRef, segundo, true)
+      pintar(canvas, paletaRef, segundo, formato, true)
     }
-  }, [parado])
+  }, [parado, formato])
 
   // O relógio: a cada quadro do navegador, avança o tempo e pinta.
   // Só roda quando está visível, sem pausa e sem pedido de "menos movimento".
@@ -120,7 +127,7 @@ export default function FluxoConfirmacao() {
       quadros += 1
 
       if (canvasRef.current) {
-        pintar(canvasRef.current, paletaRef, tempoDoCiclo(relogioRef.current), quadros % QUADROS_ENTRE_LEITURAS_DA_PALETA === 0)
+        pintar(canvasRef.current, paletaRef, tempoDoCiclo(relogioRef.current), formato, quadros % QUADROS_ENTRE_LEITURAS_DA_PALETA === 0)
       }
 
       pedido = window.requestAnimationFrame(aCadaQuadro)
@@ -128,7 +135,7 @@ export default function FluxoConfirmacao() {
 
     pedido = window.requestAnimationFrame(aCadaQuadro)
     return () => window.cancelAnimationFrame(pedido)
-  }, [parado, pausado, visivel])
+  }, [parado, pausado, visivel, formato])
 
   // Quando o tamanho da tela muda (girar o celular, redimensionar a janela), repinta.
   useEffect(() => {
@@ -166,10 +173,10 @@ export default function FluxoConfirmacao() {
   }, [repintar])
 
   return (
-    <figure className="fluxo-conf" ref={figuraRef}>
+    <figure className={`fluxo-conf fluxo-conf--${formato.nome}`} ref={figuraRef}>
       <figcaption className="fluxo-conf__resumo">
-        Você manda o código pelo WhatsApp para o ISAC. A mensagem viaja até a equipe, que confere e confirma. Pronto: o seu
-        número fica confirmado e você já pode anunciar.
+        Você manda o código pelo WhatsApp para o ISAC. A mensagem viaja até o Instituto ISAC, que confere o código e verifica. Pronto:
+        o seu número fica confirmado e você já pode anunciar.
       </figcaption>
 
       <canvas ref={canvasRef} className="fluxo-conf__canvas" aria-hidden="true" />
