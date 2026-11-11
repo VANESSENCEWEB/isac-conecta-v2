@@ -5,7 +5,7 @@ import Botao from '../components/Botao.jsx'
 import { Campo, CampoSenha } from '../components/Campo.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
 import CodigoDeRecuperacao from '../components/CodigoDeRecuperacao.jsx'
-import { IconeEscudo } from '../components/Icones.jsx'
+import { IconeCadeado, IconeEscudo } from '../components/Icones.jsx'
 import { CONTATO_ISAC } from '../dados/contatoIsac.js'
 import { recuperarSenha } from '../services/auth.js'
 import { codigoCompleto, erroDoCodigo, mascararCodigo } from '../utils/codigoRecuperacao.js'
@@ -18,6 +18,8 @@ import {
   regrasDaSenha,
   senhasIguais,
 } from '../utils/validarCadastro.js'
+import PainelConta from './conta/PainelConta.jsx'
+import { ITENS_ANOTAR_CODIGO, ITENS_RECUPERAR_SENHA } from './conta/itensDosPaineis.js'
 import './Conta.css'
 
 const ITENS_SENHA = [
@@ -128,7 +130,7 @@ export default function RecuperarSenha() {
   if (codigoNovo) {
     return (
       <CascaPagina>
-        <main className="conta">
+        <main className="conta conta--duas-colunas conta--codigo">
           <div className="conta__coluna">
             <header className="conta__faixa">
               <p className="conta__olho">SENHA TROCADA</p>
@@ -155,6 +157,14 @@ export default function RecuperarSenha() {
               </Botao>
             </div>
           </div>
+
+          <PainelConta
+            olho="Último passo"
+            titulo="Troque o código antigo pelo novo."
+            itens={ITENS_ANOTAR_CODIGO}
+            rodape="O código antigo já foi usado e não vale mais."
+            IconeRodape={IconeCadeado}
+          />
         </main>
       </CascaPagina>
     )
@@ -167,7 +177,7 @@ export default function RecuperarSenha() {
 
   return (
     <CascaPagina>
-      <main className="conta">
+      <main className="conta conta--duas-colunas conta--recuperar">
         <div className="conta__coluna">
           <header className="conta__faixa">
             <p className="conta__olho">RECUPERAR O ACESSO</p>
@@ -182,73 +192,79 @@ export default function RecuperarSenha() {
               </Alerta>
             ) : null}
 
-            <Campo
-              id="telefone"
-              rotulo="Telefone com DDD"
-              tipo="tel"
-              valor={telefone}
-              onChange={(valor) => {
-                setTelefone(mascararTelefone(valor))
-                setErroServidor('')
-              }}
-              onBlur={() => marcarTocado('telefone')}
-              placeholder="(81) 9 9999-9999"
-              autoComplete="tel"
-              inputMode="numeric"
-              erro={erroTelefone}
-            />
+            {/* Telefone e código lado a lado no computador (no celular, um embaixo do outro). */}
+            <div className="conta__par">
+              <Campo
+                id="telefone"
+                rotulo="Telefone com DDD"
+                tipo="tel"
+                valor={telefone}
+                onChange={(valor) => {
+                  setTelefone(mascararTelefone(valor))
+                  setErroServidor('')
+                }}
+                onBlur={() => marcarTocado('telefone')}
+                placeholder="(81) 9 9999-9999"
+                autoComplete="tel"
+                inputMode="numeric"
+                erro={erroTelefone}
+              />
 
-            <Campo
-              id="codigo"
-              className="campo--codigo"
-              rotulo="Código de recuperação"
-              valor={codigo}
-              onChange={(valor) => {
-                setCodigo(mascararCodigo(valor))
-                setErroServidor('')
-              }}
-              onBlur={() => marcarTocado('codigo')}
-              placeholder="XXXX-XXXX-XXXX"
-              ajuda="São 12 letras e números. Pode digitar com ou sem os traços."
-              autoComplete="off"
-              maxLength={14}
-              erro={erroCodigo}
-            />
+              <Campo
+                id="codigo"
+                className="campo--codigo"
+                rotulo="Código de recuperação"
+                valor={codigo}
+                onChange={(valor) => {
+                  setCodigo(mascararCodigo(valor))
+                  setErroServidor('')
+                }}
+                onBlur={() => marcarTocado('codigo')}
+                placeholder="XXXX-XXXX-XXXX"
+                ajuda="São 12 letras e números. Pode digitar com ou sem os traços."
+                autoComplete="off"
+                maxLength={14}
+                erro={erroCodigo}
+              />
+            </div>
 
-            <CampoSenha
-              id="senha"
-              rotulo="Senha nova"
-              valor={senha}
-              onChange={(valor) => {
-                setSenha(valor)
-                setErroServidor('')
-              }}
-              onBlur={() => marcarTocado('senha')}
-              placeholder="Crie uma senha nova"
-              autoComplete="new-password"
-              erro={erroSenha}
-              extra={<ChecklistSenha senha={senha} />}
-            />
+            {/* Senha nova e confirmação lado a lado no computador. */}
+            <div className="conta__par">
+              <CampoSenha
+                id="senha"
+                rotulo="Senha nova"
+                valor={senha}
+                onChange={(valor) => {
+                  setSenha(valor)
+                  setErroServidor('')
+                }}
+                onBlur={() => marcarTocado('senha')}
+                placeholder="Crie uma senha nova"
+                autoComplete="new-password"
+                erro={erroSenha}
+                extra={<ChecklistSenha senha={senha} />}
+              />
 
-            <CampoSenha
-              id="confirmacao"
-              rotulo="Repita a senha nova"
-              valor={confirmacao}
-              onChange={(valor) => {
-                setConfirmacao(valor)
-                setErroServidor('')
-              }}
-              onBlur={() => marcarTocado('confirmacao')}
-              placeholder="Repita a senha"
-              autoComplete="new-password"
-              erro={erroConfirmacao}
-            />
+              <CampoSenha
+                id="confirmacao"
+                rotulo="Repita a senha nova"
+                valor={confirmacao}
+                onChange={(valor) => {
+                  setConfirmacao(valor)
+                  setErroServidor('')
+                }}
+                onBlur={() => marcarTocado('confirmacao')}
+                placeholder="Repita a senha"
+                autoComplete="new-password"
+                erro={erroConfirmacao}
+              />
+            </div>
 
             <Botao tipo="primario" icone className="botao--largo" type="submit" desabilitado={!podeEnviar || enviando}>
               {enviando ? 'Trocando…' : 'Trocar minha senha'}
             </Botao>
 
-            <aside className="conta__nota">
+            <aside className="conta__nota conta__nota--lado">
               <IconeEscudo />
               <p>
                 <strong>Sem o código?</strong>
@@ -271,6 +287,14 @@ export default function RecuperarSenha() {
             </p>
           </form>
         </div>
+
+        <PainelConta
+          olho="Como funciona"
+          titulo="Sua conta de volta em poucos minutos."
+          itens={ITENS_RECUPERAR_SENHA}
+          rodape="Sem e-mail e sem SMS: só o telefone e o código."
+          IconeRodape={IconeCadeado}
+        />
       </main>
     </CascaPagina>
   )

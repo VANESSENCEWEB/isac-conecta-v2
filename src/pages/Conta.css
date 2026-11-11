@@ -708,3 +708,54 @@
     letter-spacing: 1px;
   }
 }
+
+/* =============================================================================
+   Recuperar a senha e anotar o código no COMPUTADOR (11/nov)
+   Mesmo padrão do Cadastro: coluna da esquerda + painel verde (PainelConta).
+   No celular nada muda.
+   ============================================================================= */
+
+/* Caixinha verde de aviso com o ícone AO LADO do texto, centralizado na vertical.
+   O ícone vai num círculo branco, para ficar leve e alinhado com o bloco de texto. */
+.conta__nota--lado {
+  align-items: center;
+  gap: 14px;
+}
+
+.conta__nota--lado svg {
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--cor-fundo-superficie);
+}
+
+.conta__nota--lado p {
+  margin: 0;
+}
+
+@media (min-width: 960px) {
+  /* Telas curtas (anotar o código): a coluna da esquerda fica centralizada na altura do painel. */
+  .conta--codigo {
+    align-items: center;
+    min-height: calc(100svh - 92px);
+  }
+
+  .conta--codigo .conta__coluna {
+    max-width: 560px;
+  }
+
+  /* O código fica maior e mais fácil de ler e de anotar no computador. */
+  .conta--codigo .codigo__valor {
+    padding: 26px 16px;
+    font-size: 40px;
+    letter-spacing: 4px;
+    line-height: 44px;
+  }
+
+  /* Cabeçalho e formulário da recuperação: o formulário é mais longo, então a coluna alinha pelo topo. */
+  .conta--recuperar .conta__coluna {
+    max-width: 600px;
+  }
+}

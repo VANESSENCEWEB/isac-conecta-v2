@@ -23,6 +23,7 @@ import {
 } from '../utils/validarCadastro.js'
 import './Conta.css'
 import PainelConta from './conta/PainelConta.jsx'
+import { ITENS_ANOTAR_CODIGO } from './conta/itensDosPaineis.js'
 import { destinoSeguro, linkComVolta } from '../utils/destinoSeguro.js'
 
 // O que a pessoa ganha criando a conta (painel verde, só no computador).
@@ -217,7 +218,8 @@ export default function Cadastro() {
   if (contaCriada) {
     return (
       <CascaPagina>
-        <main className="conta">
+        {/* No computador: código à esquerda e painel verde à direita, como no cadastro. */}
+        <main className="conta conta--duas-colunas conta--codigo">
           <div className="conta__coluna">
             <header className="conta__faixa">
               <p className="conta__olho">CONTA CRIADA</p>
@@ -257,6 +259,14 @@ export default function Cadastro() {
               </Botao>
             </div>
           </div>
+
+          <PainelConta
+            olho="Antes de continuar"
+            titulo="Anote o código. Ele só aparece agora."
+            itens={ITENS_ANOTAR_CODIGO}
+            rodape="Anote num papel ou no bloco de notas do celular."
+            IconeRodape={IconeCadeado}
+          />
         </main>
       </CascaPagina>
     )
