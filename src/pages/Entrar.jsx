@@ -27,7 +27,6 @@ export default function Entrar() {
   const [tocados, setTocados] = useState({})
   const [tentouEnviar, setTentouEnviar] = useState(false)
   const [erroServidor, setErroServidor] = useState('')
-  const [lembrete, setLembrete] = useState(false)
   const [enviando, setEnviando] = useState(false)
 
   const erroTelefoneCampo = erroDoTelefone(telefone)
@@ -132,16 +131,8 @@ export default function Entrar() {
 
             <div className="conta__linha">
               <span>Problemas para entrar?</span>
-              <button type="button" onClick={() => setLembrete(true)}>
-                Esqueci minha senha
-              </button>
+              <Link to={linkComVolta('/recuperar-senha', voltar)}>Esqueci minha senha</Link>
             </div>
-
-            {lembrete ? (
-              <p className="conta__lembrete">
-                Nesta versão o aplicativo não envia uma senha nova. Fale com o ISAC para recuperar o acesso.
-              </p>
-            ) : null}
 
             <Botao tipo="primario" icone className="botao--largo" type="submit" desabilitado={!podeEntrar || enviando}>
               {enviando ? 'Entrando…' : 'Entrar'}

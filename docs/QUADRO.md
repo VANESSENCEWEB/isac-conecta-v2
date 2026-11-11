@@ -55,7 +55,7 @@ Para não haver conflito, cada um mexe só nas suas pastas. Precisa mexer na pas
 | — | Como funciona em passos, perguntas frequentes, rodapé em todas as páginas e sem perfil de teste | Claude | `claude/home-passos-rodape` | Pronta · Vanessa testa |
 | — | Páginas legais desktop (Termos, Política e Termo de Destaque v1.1), igual ao Figma de 07/nov | Claude | `claude/paginas-legais-desktop` | Pronta · Vanessa testa |
 | — | Motion "Confirmar o WhatsApp" no aviso do `/publicar` (canvas responsivo: celular → envelope → bairro → cartão do Instituto ISAC → sucesso; formato largo no computador) | Claude | `claude/motion-confirmar-whatsapp` | Pronta · Vanessa testa em `/demo-confirmacao.html` |
-| — | Recuperar a senha, etapas 1 e 2 de 3: banco do código de recuperação (migration 018, D25) e Edge Function `recuperar-senha` | Claude | `claude/recuperar-senha-etapa1` (PR #79) e `claude/recuperar-senha-etapa2` | 018 rodada e testada · etapa 2 pronta, Vanessa faz o deploy da função |
+| — | Recuperar a senha, etapas 1 a 3 (D25): banco (018), Edge Function `recuperar-senha` e as telas (código no cadastro e no Meus dados, tela "Esqueci minha senha"). Falta só a camada 2: senha provisória da equipe | Claude | PR #79, PR #80 e `claude/recuperar-senha-etapa3` | Etapas 1 e 2 no `main` (018 rodada, função no ar) · etapa 3 pronta, Vanessa testa |
 
 ## Combinados entre as frentes
 

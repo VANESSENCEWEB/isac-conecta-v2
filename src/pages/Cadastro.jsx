@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import Botao from '../components/Botao.jsx'
 import { Campo, CampoSenha } from '../components/Campo.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
 import { IconeCadeado, IconeCoracao, IconeEscudo, IconeEstrela, IconeMais } from '../components/Icones.jsx'
-import { cadastrar } from '../services/auth.js'
+import CodigoDeRecuperacao from '../components/CodigoDeRecuperacao.jsx'
+import { cadastrar, gerarCodigoDeRecuperacao } from '../services/auth.js'
+import { marcarCadastroEmAndamento } from '../utils/cadastroEmAndamento.js'
 import {
   cadastroEstaValido,
   digitosDoTelefone,
@@ -92,6 +94,14 @@ export default function Cadastro() {
   const [tentouEnviar, setTentouEnviar] = useState(false)
   const [erroServidor, setErroServidor] = useState('')
   const [enviando, setEnviando] = useState(false)
+  // Depois de criar a conta, a tela troca o formulário pelo código de recuperação.
+  const [contaCriada, setContaCriada] = useState(false)
+  const [codigoNovo, setCodigoNovo] = useState('')
+  const [erroCodigo, setErroCodigo] = useState('')
+  const [anotou, setAnotou] = useState(false)
+
+  // Ao sair desta tela, o aviso de "cadastro em andamento" sempre desliga.
+  useEffect(() => () => marcarCadastroEmAndamento(false), [])
 
   const podeCriar = cadastroEstaValido({
     nome,
@@ -164,19 +174,36 @@ export default function Cadastro() {
 
     setEnviando(true)
     setErroServidor('')
+    // A conta nasce já logada; este aviso segura a pessoa aqui até ela anotar o código.
+    marcarCadastroEmAndamento(true)
     const resultado = await cadastrar({
       nome: nomeFormatado,
       telefone: digitosDoTelefone(telefone),
       bairro: bairro.trim(),
       senha,
     })
-    setEnviando(false)
 
     if (resultado.erro) {
+      marcarCadastroEmAndamento(false)
+      setEnviando(false)
       setErroServidor(resultado.erro)
       return
     }
 
+    // Conta criada: gera o código de recuperação (aparece só esta vez).
+    // Se falhar, a pessoa segue e gera depois em Perfil → Meus dados.
+    const codigo = await gerarCodigoDeRecuperacao()
+    setEnviando(false)
+    setCodigoNovo(codigo.codigo)
+    setErroCodigo(codigo.erro)
+    setContaCriada(true)
+  }
+
+  // Termina o cadastro depois que a pessoa anotou o código.
+  // Não recebe argumentos.
+  // Não devolve valor. Abre a vitrine (ou o convite de onde a pessoa veio).
+  function continuar() {
+    marcarCadastroEmAndamento(false)
     navigate(voltar)
   }
 
@@ -186,6 +213,54 @@ export default function Cadastro() {
   const erroConfirmacao = mostrarErro('confirmacao') ? erroDaConfirmacao(senha, confirmacao) : ''
   const erroTermos = mostrarErro('termos') && !aceitou ? 'É preciso aceitar os Termos de uso.' : ''
   const iguais = senhasIguais(senha, confirmacao)
+
+  if (contaCriada) {
+    return (
+      <CascaPagina>
+        <main className="conta">
+          <div className="conta__coluna">
+            <header className="conta__faixa">
+              <p className="conta__olho">CONTA CRIADA</p>
+              <h1>Anote seu código</h1>
+              <p className="conta__resumo">Ele salva você se esquecer a senha.</p>
+            </header>
+
+            <div className="conta__formulario">
+              {codigoNovo ? (
+                <>
+                  <CodigoDeRecuperacao codigo={codigoNovo} />
+
+                  <div className="conta__aceite">
+                    <input
+                      id="anotei"
+                      type="checkbox"
+                      checked={anotou}
+                      onChange={(evento) => setAnotou(evento.target.checked)}
+                    />
+                    <label htmlFor="anotei">Já anotei meu código em um lugar seguro.</label>
+                  </div>
+                </>
+              ) : (
+                <Alerta tipo="atencao" titulo="Não deu para gerar o código agora">
+                  {erroCodigo} Sua conta já está pronta. Gere o código depois em Perfil, na aba Meus dados.
+                </Alerta>
+              )}
+
+              <Botao
+                tipo="primario"
+                icone
+                className="botao--largo"
+                desabilitado={Boolean(codigoNovo) && !anotou}
+                onClick={continuar}
+              >
+                Continuar
+              </Botao>
+            </div>
+          </div>
+        </main>
+      </CascaPagina>
+    )
+  }
 
   return (
     <CascaPagina>

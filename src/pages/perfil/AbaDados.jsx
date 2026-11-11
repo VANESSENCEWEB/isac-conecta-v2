@@ -5,6 +5,7 @@ import { Campo } from '../../components/Campo.jsx'
 import { useSessao } from '../../hooks/useSessao.js'
 import { salvarMeusDados } from '../../services/perfil.js'
 import { mascararWhatsapp } from '../../utils/rascunhoAnuncio.js'
+import CodigoNoPerfil from './CodigoNoPerfil.jsx'
 import FotoDePerfil from './FotoDePerfil.jsx'
 
 // Aba "Meus dados": a foto de perfil, o nome e o bairro. O telefone só aparece (mascarado).
@@ -55,6 +56,7 @@ export default function AbaDados({ conta, onSalvou }) {
         <Botao tipo="primario" type="submit" desabilitado={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</Botao>
       </form>
     </section>
+    <CodigoNoPerfil />
     </>
   )
 }
