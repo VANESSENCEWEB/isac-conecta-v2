@@ -10,7 +10,7 @@ const PASSOS = ['Gere o código', 'Envie pelo WhatsApp', 'Pronto para anunciar']
 // só descobrir no fim que precisa confirmar. O banco barra de qualquer jeito (migration 017).
 // Computador: o motion largo em cima (de ponta a ponta) e, embaixo, só o título, uma frase,
 // os 3 passos e o botão.
-// Celular: o cartão primeiro, o motion logo abaixo (o motion é um canvas responsivo).
+// Celular: o motion primeiro e o cartão logo abaixo (o motion é um canvas responsivo).
 // Não recebe propriedades.
 // Devolve a seção com o cartão e a animação.
 export default function AvisoConfirmarTelefone() {
