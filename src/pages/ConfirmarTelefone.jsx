@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import Botao from '../components/Botao.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
-import { IconeCadeado, IconeEscudo, IconeRelogio, IconeVerificado } from '../components/Icones.jsx'
+import { IconeCadeado, IconeConversa, IconeEscudo, IconeRelogio, IconeVerificado } from '../components/Icones.jsx'
 import { CONTATO_ISAC } from '../dados/contatoIsac.js'
 import { useConfirmacaoTelefone } from '../hooks/useConfirmacaoTelefone.js'
 import { gerarCodigoDoTelefone } from '../services/telefone.js'
@@ -179,7 +179,8 @@ export default function ConfirmarTelefone() {
                 <PassosDoCodigo final={final} />
 
                 {/* Link do WhatsApp com o texto codificado (montarLinkDeConfirmacao). Abre em outra aba. */}
-                <a className="botao botao--destaque botao--largo" href={linkWhatsApp} target="_blank" rel="noopener noreferrer">
+                <a className="botao botao--whatsapp botao--largo" href={linkWhatsApp} target="_blank" rel="noopener noreferrer">
+                  <IconeConversa />
                   Enviar pelo WhatsApp
                 </a>
 
