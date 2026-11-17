@@ -6,6 +6,7 @@ import { IconeConversa } from '../../components/Icones.jsx'
 import { linkDoAviso, textoDaSuspensao } from '../../utils/contas.js'
 import { mascararWhatsapp } from '../../utils/rascunhoAnuncio.js'
 import FolhaSuspensao from './FolhaSuspensao.jsx'
+import SenhaProvisoria from './SenhaProvisoria.jsx'
 
 const NOMES_DOS_PAPEIS = { morador: 'Morador', comercio: 'Comércio', moderador: 'Equipe ISAC' }
 
@@ -82,6 +83,9 @@ export default function CartaoConta({ conta, comLink = true, folhaAberta, envian
           )}
         </div>
       )}
+
+      {/* Para quem perdeu a senha e o código de recuperação (D25, camada 2). Some para a equipe. */}
+      {folhaAberta ? null : <SenhaProvisoria conta={conta} />}
 
       {!folhaAberta && erroServidor ? (
         <Alerta tipo="erro" titulo="Não deu certo">{erroServidor}</Alerta>

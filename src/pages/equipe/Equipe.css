@@ -1433,3 +1433,23 @@ a.painel-numero:focus-visible {
   font-size: 0.8125rem;
   font-weight: 700;
 }
+
+/* Senha provisória (D25): a senha que a equipe manda pelo WhatsApp. Só aparece uma vez. */
+.senha-provisoria__valor {
+  margin: 0;
+  padding: 18px 12px;
+  border: 1.5px dashed var(--cor-acao-principal);
+  border-radius: var(--raio-campo);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  line-height: 2rem;
+  text-align: center;
+  /* Pode ser selecionada e copiada à mão. */
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
