@@ -164,3 +164,14 @@ export function limparTextoDaBusca(texto) {
     .trim()
     .slice(0, 60)
 }
+
+// Tira os acentos e deixa em minúsculas, igual ao que o banco faz na coluna busca_texto (migration 019).
+// Assim "Fogão", "FOGÃO" e "fogao" viram todos "fogao".
+// Recebe o texto da busca (já limpo por limparTextoDaBusca).
+// Devolve o texto sem acento e em minúsculas.
+export function tirarAcentos(texto) {
+  return String(texto || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+}

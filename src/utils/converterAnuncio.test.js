@@ -11,6 +11,7 @@ import {
   horasDesde,
   limparTextoDaBusca,
   mesEAno,
+  tirarAcentos,
 } from './converterAnuncio.js'
 
 const AGORA = new Date('2026-10-23T12:00:00Z')
@@ -92,4 +93,11 @@ test('busca sem os caracteres que mudam o filtro do Supabase', () => {
   assert.equal(limparTextoDaBusca('a,status.eq.pendente'), 'a status eq pendente')
   assert.equal(limparTextoDaBusca('100% (novo)'), '100 novo')
   assert.equal(limparTextoDaBusca('x'.repeat(80)).length, 60)
+})
+
+test('a busca ignora acento e maiúscula, igual à coluna busca_texto do banco', () => {
+  assert.equal(tirarAcentos('Fogão'), 'fogao')
+  assert.equal(tirarAcentos('PÃO Côncavo ÇÁ'), 'pao concavo ca')
+  assert.equal(tirarAcentos('fogao'), 'fogao')
+  assert.equal(tirarAcentos(null), '')
 })

@@ -1,5 +1,5 @@
 import { baseDasFotos, obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
-import { converterAnuncio, limparTextoDaBusca } from '../utils/converterAnuncio.js'
+import { converterAnuncio, limparTextoDaBusca, tirarAcentos } from '../utils/converterAnuncio.js'
 import { enviarFotos } from './fotos.js'
 import { tipoDoErro } from '../utils/erroDoBanco.js'
 import {
@@ -280,7 +280,9 @@ function aplicarFiltros(consulta, { busca = '', categoria = 'todos', bairro = ''
   }
 
   if (texto) {
-    resultado = resultado.or(`titulo.ilike.%${texto}%,descricao.ilike.%${texto}%`)
+    // Procura na coluna busca_texto (título + descrição sem acento, migration 019).
+    // O texto digitado também perde o acento: "fogao" acha "Fogão".
+    resultado = resultado.ilike('busca_texto', `%${tirarAcentos(texto)}%`)
   }
 
   return resultado
