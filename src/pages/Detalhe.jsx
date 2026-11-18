@@ -206,6 +206,19 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
   const categoria = buscarCategoria(anuncio.categoria)
   const preco = formatarPreco(anuncio)
   const link = montarLinkWhatsApp(anuncio.whatsapp, anuncio.titulo)
+  // O mesmo botão aparece em dois lugares: embaixo do preço (computador) e na barra fixa (celular).
+  // O CSS esconde um dos dois, então nunca aparecem juntos.
+  const botaoWhatsApp = (
+    <a
+      className="botao botao--primario detalhe__whatsapp"
+      href={link}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => registrarNoHistorico('contatos', anuncio)}
+    >
+      Chamar no WhatsApp
+    </a>
+  )
   // Abre o formulário de denúncia dentro da página (sem trocar de tela).
   const [denunciando, setDenunciando] = useState(false)
 
@@ -226,7 +239,7 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
       <div className="detalhe__coluna-foto">
       <section className="detalhe__galeria">
         {anuncio.fotos.length ? (
-          <GaleriaFotos fotos={anuncio.fotos} titulo={`de ${anuncio.titulo}`} />
+          <GaleriaFotos fotos={anuncio.fotos} titulo={`de ${anuncio.titulo}`} miniaturas />
         ) : (
           <span className={`detalhe__sem-foto detalhe__sem-foto--${categoria.circulo}`}>
             <img src={categoria.icone} alt="" width="72" height="72" />
@@ -275,6 +288,8 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
             <IconePessoa />
             Anunciado por {anuncio.apelido} · {anuncio.bairro}
           </p>
+          {/* Só no computador: o contato fica à vista, junto do preço, sem precisar rolar */}
+          <div className="detalhe__contato-topo">{botaoWhatsApp}</div>
         </section>
 
         <section className="detalhe__bloco">
@@ -323,15 +338,7 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
             {preco.sufixo}
           </strong>
         </p>
-        <a
-          className="botao botao--primario detalhe__whatsapp"
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => registrarNoHistorico('contatos', anuncio)}
-        >
-          Chamar no WhatsApp
-        </a>
+        {botaoWhatsApp}
       </section>
     </main>
   )

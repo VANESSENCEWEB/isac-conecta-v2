@@ -42,7 +42,7 @@
 
 .detalhe__galeria {
   position: relative;
-  height: 300px;
+  height: 240px; /* celular: foto menor para o título, o preço e o contato caberem na primeira tela */
   background: var(--cor-borda-padrao);
 }
 
@@ -137,10 +137,10 @@
 .detalhe h1 {
   margin: 8px 0 0;
   font-family: var(--fonte-titulo);
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 800;
-  line-height: 33px;
-  letter-spacing: -0.9px;
+  line-height: 29px;
+  letter-spacing: -0.8px;
 }
 
 .detalhe__preco {
@@ -363,11 +363,17 @@
 }
 
 .detalhe__contato {
+  position: sticky;
+  z-index: 4;
+  bottom: calc(88px + var(--espaco-2)); /* acima da barra de baixo do app (72px + folga) */
+  margin: var(--espaco-4) var(--espaco-3) 0;
+  border-radius: 24px;
+  box-shadow: var(--sombra-nav);
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 14px var(--lado, var(--espaco-5));
-  border-top: 1px solid var(--cor-borda-padrao);
+  border: 1px solid var(--cor-borda-padrao);
   background: var(--cor-fundo-superficie);
 }
 
@@ -424,12 +430,22 @@
   outline-offset: 3px;
 }
 
+/* O botão de contato dentro do resumo só existe no computador */
+.detalhe__contato-topo {
+  display: none;
+}
+
+/* A tira de miniaturas só cabe no computador */
+.detalhe__galeria .galeria-fotos__tira {
+  display: none;
+}
+
 /* No desktop a foto fica ao lado do texto e acompanha a rolagem. */
 @media (min-width: 900px) {
   .detalhe {
     display: grid;
     grid-template-columns: minmax(320px, 1.1fr) minmax(320px, 0.9fr);
-    column-gap: 32px;
+    column-gap: 40px;
     align-items: start;
     padding: 8px var(--lado, 32px) 32px;
   }
@@ -437,20 +453,28 @@
   /* O botão Voltar ocupa a linha inteira, acima da foto e do texto. */
   .detalhe__topo-voltar {
     grid-column: 1 / -1;
-    padding: 0 0 var(--espaco-4);
+    padding: 0 0 var(--espaco-3);
   }
 
-  /* A coluna estica até a altura do texto ao lado (align-self: stretch).
-     A foto presa (sticky) não sai dela: para antes da barra de preço. */
   .detalhe__coluna-foto {
     align-self: stretch;
   }
 
+  /* A foto grande + as miniaturas cabem na altura da tela, sem rolar para ver o anúncio */
   .detalhe__galeria {
     position: sticky;
     top: 96px;
-    height: min(460px, 70vh);
-    overflow: hidden;
+    height: min(560px, calc(100vh - 220px));
+    min-height: 380px;
+    border-radius: 26px;
+    background: none;
+  }
+
+  .detalhe__galeria .galeria-fotos__tira {
+    display: grid;
+  }
+
+  .detalhe__galeria .galeria-fotos__palco {
     border-radius: 26px;
   }
 
@@ -465,17 +489,33 @@
     padding-left: 0;
   }
 
-  .detalhe__contato {
-    grid-column: 1 / -1;
-    margin-top: 8px;
-    border: 1px solid var(--cor-borda-padrao);
-    border-radius: 24px;
+  /* Blocos mais juntos: título, preço e contato na primeira tela */
+  .detalhe__texto .detalhe__bloco {
+    padding-top: var(--espaco-4);
   }
 
-  .detalhe__whatsapp {
-    flex: 0 1 420px;
-    max-width: 420px;
-    margin-left: auto;
+  .detalhe h1 {
+    font-size: 28px;
+    line-height: 31px;
+  }
+
+  .detalhe__preco {
+    margin-top: 6px;
+  }
+
+  .detalhe__contato-topo {
+    display: block;
+    margin-top: var(--espaco-4);
+  }
+
+  .detalhe__contato-topo .detalhe__whatsapp {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* No computador a barra de baixo some: o botão já está junto do preço */
+  .detalhe__contato {
+    display: none;
   }
 }
 
