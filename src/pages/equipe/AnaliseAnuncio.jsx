@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
+import GaleriaFotos from '../../components/GaleriaFotos.jsx'
 import { IconeAviso, IconeCamadas, IconeVoltar } from '../../components/Icones.jsx'
 import SeloStatus from '../../components/SeloStatus.jsx'
 import { buscarCategoria } from '../../dados/categorias.js'
@@ -35,11 +36,13 @@ function CardMontado({ anuncio }) {
       <div className="analise__card">
         {anuncio.fotos.length ? (
           <div className="analise__galeria">
-            {anuncio.fotos.map((url, posicao) => (
-              <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir a foto ${posicao + 1} em tamanho grande`}>
-                <img className={posicao === 0 ? 'analise__foto' : 'analise__miniatura'} src={url} alt={`Foto ${posicao + 1} do anúncio`} />
-              </a>
-            ))}
+            {/* Setas, contador e miniaturas: a equipe vê todas as fotos. Tocar na foto abre em tamanho grande. */}
+            <GaleriaFotos
+              fotos={anuncio.fotos}
+              titulo={`de ${anuncio.titulo}`}
+              miniaturas
+              aoAbrir={(url) => window.open(url, '_blank', 'noopener,noreferrer')}
+            />
           </div>
         ) : (
           <p className="analise__sem-foto">Sem foto{['produtos', 'imoveis'].includes(anuncio.categoria) ? ': produto e imóvel precisam de foto para aprovar (D19).' : '.'}</p>
@@ -187,40 +190,47 @@ export default function AnaliseAnuncio() {
               </p>
             ) : null}
 
+            {/* Esquerda: o que a pessoa escreveu e, logo abaixo, as decisões (ficam à vista ao rolar).
+                Direita: o card como vai aparecer. No celular: texto, card e decisões, nessa ordem. */}
             <div className="analise__lado-a-lado">
-              <section className="analise__bloco" aria-labelledby="titulo-original">
+              <section className="analise__bloco analise__original-bloco" aria-labelledby="titulo-original">
                 <h2 id="titulo-original" className="analise__rotulo">O que a pessoa escreveu</h2>
                 <blockquote className="analise__original">
                   {anuncio.textoOriginal || 'O texto original não foi guardado.'}
                 </blockquote>
               </section>
-              <CardMontado anuncio={anuncio} />
+
+              <div className="analise__card-bloco">
+                <CardMontado anuncio={anuncio} />
+              </div>
+
+              <div className="analise__acoes">
+                {anuncio.status === 'pendente' && !acao ? (
+                  <div className="analise__decisoes">
+                    <Botao tipo="primario" onClick={() => abrirFolha('aprovar')}>Aprovar</Botao>
+                    <Botao tipo="secundario" onClick={() => abrirFolha('ajuste')}>Pedir ajuste</Botao>
+                    <Botao tipo="perigo-contorno" onClick={() => abrirFolha('recusar')}>Recusar</Botao>
+                  </div>
+                ) : null}
+
+                {acao ? (
+                  <FolhaDecisao
+                    key={acao}
+                    acao={acao}
+                    enviando={enviando}
+                    erroServidor={erroServidor}
+                    onConfirmar={confirmar}
+                    onCancelar={() => setAcao('')}
+                  />
+                ) : null}
+
+                {anuncio.status !== 'pendente' ? (
+                  <div className="analise__decisoes">
+                    <Botao tipo="primario" icone onClick={irParaOProximo}>Próximo da fila</Botao>
+                  </div>
+                ) : null}
+              </div>
             </div>
-
-            {anuncio.status === 'pendente' && !acao ? (
-              <div className="analise__decisoes">
-                <Botao tipo="primario" onClick={() => abrirFolha('aprovar')}>Aprovar</Botao>
-                <Botao tipo="secundario" onClick={() => abrirFolha('ajuste')}>Pedir ajuste</Botao>
-                <Botao tipo="perigo-contorno" onClick={() => abrirFolha('recusar')}>Recusar</Botao>
-              </div>
-            ) : null}
-
-            {acao ? (
-              <FolhaDecisao
-                key={acao}
-                acao={acao}
-                enviando={enviando}
-                erroServidor={erroServidor}
-                onConfirmar={confirmar}
-                onCancelar={() => setAcao('')}
-              />
-            ) : null}
-
-            {anuncio.status !== 'pendente' ? (
-              <div className="analise__decisoes">
-                <Botao tipo="primario" icone onClick={irParaOProximo}>Próximo da fila</Botao>
-              </div>
-            ) : null}
 
             {carga.historico.length > 0 ? (
               <section className="analise__bloco" aria-labelledby="titulo-historico">

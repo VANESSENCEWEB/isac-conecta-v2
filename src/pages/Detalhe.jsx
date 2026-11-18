@@ -1,3 +1,4 @@
+import GaleriaFotos from '../components/GaleriaFotos.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
@@ -204,7 +205,6 @@ export default function Detalhe() {
 function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, copia }) {
   const categoria = buscarCategoria(anuncio.categoria)
   const preco = formatarPreco(anuncio)
-  const foto = anuncio.fotos[0]
   const link = montarLinkWhatsApp(anuncio.whatsapp, anuncio.titulo)
   // Abre o formulário de denúncia dentro da página (sem trocar de tela).
   const [denunciando, setDenunciando] = useState(false)
@@ -225,8 +225,8 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
           antes da barra de preço, em vez de descer por cima dela. */}
       <div className="detalhe__coluna-foto">
       <section className="detalhe__galeria">
-        {foto ? (
-          <img src={foto} alt="" />
+        {anuncio.fotos.length ? (
+          <GaleriaFotos fotos={anuncio.fotos} titulo={`de ${anuncio.titulo}`} />
         ) : (
           <span className={`detalhe__sem-foto detalhe__sem-foto--${categoria.circulo}`}>
             <img src={categoria.icone} alt="" width="72" height="72" />
@@ -244,7 +244,6 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
         >
           <IconeCoracao preenchido={favorito} />
         </button>
-        <span className="detalhe__contador">1 / {Math.max(anuncio.fotos.length, 1)}</span>
       </section>
       </div>
       {/* No desktop este bloco fica na coluna da direita, ao lado da foto. */}
