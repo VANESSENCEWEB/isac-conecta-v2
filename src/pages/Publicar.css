@@ -13,7 +13,7 @@
   margin-inline: auto;
 }
 
-/* Passo 1: no celular, uma coluna (guia, campo, avisos, botão). */
+/* Passo 1: no celular, uma coluna (campo, botão, importar, avisos, guia). */
 .publicar__entrada-grade,
 .publicar__entrada-principal,
 .publicar__entrada-avisos {
@@ -191,6 +191,26 @@
 
 .publicar__importar {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+/* "ou, se preferir": linha fina com o texto no meio, separa o botão principal do importar */
+.publicar__ou {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+.publicar__ou::before,
+.publicar__ou::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--cor-borda-padrao);
 }
 
 .publicar__arquivo {
@@ -715,11 +735,6 @@
     grid-row: 1 / span 2;
   }
 
-  .publicar__entrada-grade > .publicar__acao {
-    grid-column: 1;
-    grid-row: 3;
-  }
-
   .publicar__entrada-guia {
     grid-column: 2;
     grid-row: 1;
@@ -727,7 +742,7 @@
 
   .publicar__entrada-avisos {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 2;
   }
 
   /* O campo de texto fica bem maior no computador */
@@ -735,8 +750,9 @@
     min-height: 260px;
   }
 
-  .publicar--entrada .publicar__acao {
-    align-items: flex-start;
+  /* Processar com IA e Importar ocupam a mesma largura do campo */
+  .publicar--entrada .publicar__acao .botao {
+    max-width: none;
   }
 
   .publicar--confirmacao .publicar__acao,
