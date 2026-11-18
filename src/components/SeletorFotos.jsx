@@ -1,3 +1,4 @@
+import Botao from './Botao.jsx'
 import { useRef } from 'react'
 import { FOTOS_POR_ANUNCIO, textoDoTamanho } from '../utils/otimizarFoto.js'
 import './SeletorFotos.css'
@@ -39,6 +40,7 @@ export default function SeletorFotos({ id, fotos, obrigatoria = false, otimizand
         Fotos {obrigatoria ? <span>(obrigatória: pelo menos 1)</span> : <span>(opcional)</span>}
       </p>
 
+      {fotos.length > 0 ? (
       <ul className="seletor-fotos__lista" aria-labelledby={`${id}-rotulo`}>
         {fotos.map((foto, posicao) => (
           <li key={foto.chave} className="seletor-fotos__item">
@@ -49,16 +51,20 @@ export default function SeletorFotos({ id, fotos, obrigatoria = false, otimizand
             </button>
           </li>
         ))}
-
-        {cabeMais ? (
-          <li>
-            <button type="button" className="seletor-fotos__adicionar" disabled={otimizando} onClick={() => campoRef.current?.click()}>
-              <span aria-hidden="true">+</span>
-              {otimizando ? 'Otimizando…' : 'Adicionar foto'}
-            </button>
-          </li>
-        ) : null}
       </ul>
+      ) : null}
+
+      {/* Botão padrão do app (mesmo tamanho e fonte dos outros), embaixo das miniaturas */}
+      {cabeMais ? (
+        <Botao
+          tipo="secundario"
+          className="botao--largo"
+          desabilitado={otimizando}
+          onClick={() => campoRef.current?.click()}
+        >
+          {otimizando ? 'Otimizando…' : fotos.length === 0 ? 'Adicionar foto' : 'Adicionar mais fotos'}
+        </Botao>
+      ) : null}
 
       <input
         ref={campoRef}

@@ -145,7 +145,7 @@ function PainelDaFolha({ valores, bairros, onAplicar, onFechar }) {
         </div>
 
         <footer className="folha-filtros__rodape">
-          <button type="button" className="folha-filtros__limpar" onClick={() => setRascunho(PADRAO)}>
+          <button type="button" className="botao botao--secundario folha-filtros__limpar" onClick={() => setRascunho(PADRAO)}>
             Limpar
           </button>
           <button type="button" className="botao botao--destaque folha-filtros__aplicar" onClick={() => onAplicar(rascunho)}>

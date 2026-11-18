@@ -94,9 +94,9 @@ export default function FolhaDecisao({ acao, enviando, erroServidor, onConfirmar
               {mensagem.length} / {LIMITE_MENSAGEM} · A pessoa vai ler esta mensagem.
             </p>
             {editouOModelo ? (
-              <button type="button" className="folha__modelo" onClick={() => setMensagem(modelo)}>
+              <Botao tipo="secundario" className="botao--largo" onClick={() => setMensagem(modelo)}>
                 Voltar para a mensagem pronta
-              </button>
+              </Botao>
             ) : null}
           </div>
         </>
