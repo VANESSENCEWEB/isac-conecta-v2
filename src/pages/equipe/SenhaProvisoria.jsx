@@ -159,7 +159,7 @@ export default function SenhaProvisoria({ conta }) {
   if (!aberta) {
     return (
       <div className="analise__decisoes">
-        <Botao tipo="secundario" type="button" onClick={() => setAberta(true)}>Gerar senha provisória</Botao>
+        <Botao tipo="secundario" type="button" onClick={() => setAberta(true)} rotuloAcessivel="Gerar senha provisória">Gerar senha</Botao>
       </div>
     )
   }

@@ -77,7 +77,7 @@ export default function CartaoConta({ conta, comLink = true, folhaAberta, envian
             <Botao tipo="perigo-contorno" onClick={onRemoverFoto} desabilitado={enviando}>Remover foto</Botao>
           ) : null}
           {daEquipe ? null : conta.suspensa ? (
-            <Botao tipo="destaque" onClick={onReativar} desabilitado={enviando}>{enviando ? 'Salvando…' : 'Reativar conta'}</Botao>
+            <Botao tipo="destaque" onClick={onReativar} desabilitado={enviando} rotuloAcessivel="Reativar conta">{enviando ? 'Salvando…' : 'Reativar'}</Botao>
           ) : (
             <Botao tipo="perigo-contorno" onClick={onAbrirSuspender} desabilitado={enviando}>Suspender</Botao>
           )}
