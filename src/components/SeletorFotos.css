@@ -81,11 +81,70 @@
   font-size: 0.8125rem;
 }
 
-.seletor-fotos__erro {
-  margin: 0;
-  color: var(--cor-status-recusado-texto);
+/* Área tracejada de adicionar foto: câmera no meio e as instruções dentro */
+.seletor-fotos__area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 140px;
+  padding: var(--espaco-5, 20px) var(--espaco-4);
+  border: 2px dashed color-mix(in srgb, var(--cor-texto-secundario) 55%, white);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-pagina);
+  color: var(--cor-texto-principal);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.seletor-fotos__area:hover:not(:disabled) {
+  border-color: var(--cor-acao-principal);
+  background: var(--cor-fundo-superficie);
+}
+
+.seletor-fotos__area:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.seletor-fotos__area:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.seletor-fotos--invalido .seletor-fotos__area {
+  border-color: var(--cor-status-recusado-texto);
+}
+
+.seletor-fotos__camera {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--cor-fundo-superficie);
+  border: 1px solid var(--cor-borda-padrao);
+  color: var(--cor-acao-principal);
+}
+
+.seletor-fotos__area-titulo {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.seletor-fotos__area-texto {
+  max-width: 34ch;
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+/* O texto do aviso herda a cor da caixa (amarelo ou vermelho) */
+.seletor-fotos .alerta__corpo {
+  color: inherit;
   font-size: 0.875rem;
-  font-weight: 600;
 }
 
 .seletor-fotos__tirar:focus-visible {
