@@ -168,6 +168,18 @@ export function atalhosDaConta(papel) {
   return ATALHOS_POR_PERFIL[papel] || []
 }
 
+// Atalhos do submenu da conta, no cabeçalho do computador: os mesmos de atalhosDaConta,
+// sem os itens que já são links no próprio cabeçalho (nada aparece duas vezes no topo).
+// Recebe o papel.
+// Devolve os grupos que sobraram (grupo vazio some).
+export function atalhosDoSubmenu(papel) {
+  const noTopo = new Set(itensDoCabecalho(papel).map((item) => item.para))
+
+  return atalhosDaConta(papel)
+    .map((grupo) => ({ ...grupo, itens: grupo.itens.filter((item) => !noTopo.has(item.para)) }))
+    .filter((grupo) => grupo.itens.length > 0)
+}
+
 // Nome curto do perfil, para mostrar no menu da conta e no rodapé.
 // Recebe o papel. Devolve o texto.
 export function nomeDoPerfil(papel) {

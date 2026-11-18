@@ -27,16 +27,24 @@ function ItemDaFila({ anuncio }) {
 
   return (
     <li>
-      <Link className={anuncio.alertaIa ? 'fila__item fila__item--alerta' : 'fila__item'} to={`/equipe/anuncio/${anuncio.id}`}>
-        <span className="fila__topo">
-          <span className={`fila__selo fila__selo--${categoria.circulo}`}>{categoria.selo}</span>
-          <span className="fila__tempo">{tempoNaFila(anuncio.criadoEm)}</span>
+      <Link className={anuncio.alertaIa ? 'fila__item fila__item--alerta fila__card' : 'fila__item fila__card'} to={`/equipe/anuncio/${anuncio.id}`}>
+        <span className="fila__miniatura">
+          {anuncio.fotos[0] ? <img src={anuncio.fotos[0]} alt="" loading="lazy" /> : <span className="fila__sem-foto">Sem foto</span>}
         </span>
-        <span className="fila__titulo">{anuncio.titulo}</span>
-        <span className="fila__linha">
-          {preco.principal}
-          {preco.sufixo} · {anuncio.bairro} · por {anuncio.nomeAnunciante}
-          {anuncio.origem === 'importado' ? ' · do grupo' : ''}
+        <span className="fila__corpo">
+          <span className="fila__topo">
+            <span className={`fila__selo fila__selo--${categoria.circulo}`}>{categoria.selo}</span>
+            <span className="fila__tempo">{tempoNaFila(anuncio.criadoEm)}</span>
+          </span>
+          <span className="fila__titulo">{anuncio.titulo}</span>
+          <span className="fila__preco">
+            {preco.principal}
+            {preco.sufixo}
+          </span>
+          <span className="fila__linha">
+            {anuncio.bairro} · por {anuncio.nomeAnunciante}
+            {anuncio.origem === 'importado' ? ' · do grupo' : ''}
+          </span>
         </span>
         {anuncio.alertaIa ? (
           <span className="fila__aviso fila__aviso--golpe">
