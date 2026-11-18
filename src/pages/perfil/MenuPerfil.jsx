@@ -2,7 +2,10 @@ import { Link } from 'react-router-dom'
 import { IconeMais, IconeSair } from '../../components/Icones.jsx'
 import { MENU_POR_PAPEL } from './itensDoPerfil.js'
 
-// O menu: no computador fica na lateral; no celular vira uma faixa que rola para o lado.
+// Cor do ícone de cada item (só para ajudar o olho a achar o que procura).
+const TONS = { resumo: 'verde', anuncios: 'laranja', negocio: 'laranja', salvos: 'vermelho', historico: 'azul', dados: 'roxo', senha: 'dourado', ajuda: 'verde', selo: 'azul' }
+
+// O menu: no computador fica na lateral; no celular vira uma grade de atalhos (ícone colorido com o nome embaixo).
 // Recebe o papel, a aba aberta, a troca de aba, o sair e se está saindo.
 // Devolve a navegação.
 export default function MenuPerfil({ papel, aba, onAba, onSair, saindo }) {
@@ -19,11 +22,13 @@ export default function MenuPerfil({ papel, aba, onAba, onSair, saindo }) {
         </li>
         {itens.map((item) => {
           const ativo = item.aba === aba
-          const classe = ativo ? 'perfil-menu__item perfil-menu__item--ativo' : 'perfil-menu__item'
+          const classe = `perfil-menu__item perfil-menu__item--${TONS[item.id] || 'verde'}${ativo ? ' perfil-menu__item--ativo' : ''}`
           const conteudo = (
             <>
-              <item.Icone />
-              <span>{item.rotulo}</span>
+              <span className="perfil-menu__icone" aria-hidden="true">
+                <item.Icone />
+              </span>
+              <span className="perfil-menu__nome">{item.rotulo}</span>
             </>
           )
 
@@ -41,8 +46,10 @@ export default function MenuPerfil({ papel, aba, onAba, onSair, saindo }) {
         })}
         <li>
           <button type="button" className="perfil-menu__item perfil-menu__item--sair" onClick={onSair} disabled={saindo}>
-            <IconeSair />
-            <span>{saindo ? 'Saindo…' : 'Sair'}</span>
+            <span className="perfil-menu__icone" aria-hidden="true">
+              <IconeSair />
+            </span>
+            <span className="perfil-menu__nome">{saindo ? 'Saindo…' : 'Sair'}</span>
           </button>
         </li>
       </ul>

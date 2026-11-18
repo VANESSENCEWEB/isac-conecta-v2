@@ -201,13 +201,6 @@ export default function MenuLateral({ aberto, onFechar }) {
                 </span>
                 Meu perfil
               </Link>
-              <button type="button" className="botao botao--secundario" onClick={aoSair} disabled={saindo}>
-                <span className="menu-lateral__icone-botao" aria-hidden="true">
-                  <IconeSair />
-                </span>
-                {saindo ? 'Saindo…' : 'Sair'}
-              </button>
-              {erroAoSair ? <p className="menu-lateral__erro" role="alert">{erroAoSair}</p> : null}
             </div>
           ) : (
             <div className="menu-lateral__acesso">
@@ -238,6 +231,17 @@ export default function MenuLateral({ aberto, onFechar }) {
             </div>
           </section>
 
+          {logado ? (
+            <div className="menu-lateral__sair">
+              <button type="button" className="botao botao--perigo-contorno botao--largo" onClick={aoSair} disabled={saindo}>
+                <span className="menu-lateral__icone-botao" aria-hidden="true">
+                  <IconeSair />
+                </span>
+                {saindo ? 'Saindo…' : 'Sair da conta'}
+              </button>
+              {erroAoSair ? <p className="menu-lateral__erro" role="alert">{erroAoSair}</p> : null}
+            </div>
+          ) : null}
         </div>
 
         <footer className="menu-lateral__rodape">

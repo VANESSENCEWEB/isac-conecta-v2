@@ -139,68 +139,110 @@
 }
 
 /* --- Menu ------------------------------------------------------------------ */
+/* Celular: grade de atalhos (3 por linha), ícone colorido em cima e o nome embaixo.
+   Computador: lista na lateral, ícone e nome na mesma linha. */
 .perfil-menu ul {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espaco-2);
   margin: 0;
-  padding: 0 0 4px;
-  overflow-x: auto;
+  padding: 0;
   list-style: none;
-  scrollbar-width: thin;
 }
 
 .perfil-menu__item {
+  --tom: var(--cor-acao-principal);
   display: flex;
-  flex-shrink: 0;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 14px;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-height: 92px;
+  padding: 12px 6px 10px;
   border: 1.5px solid var(--cor-borda-padrao);
-  border-radius: var(--raio-pilula);
+  border-radius: var(--raio-card);
   background: var(--cor-fundo-superficie);
   color: var(--cor-texto-principal);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
-.perfil-menu__item svg {
-  width: 18px;
-  height: 18px;
+.perfil-menu__icone {
+  display: grid;
   flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tom) 14%, var(--cor-fundo-superficie));
+  color: var(--tom);
 }
+
+.perfil-menu__icone svg {
+  width: 22px;
+  height: 22px;
+}
+
+.perfil-menu__item--verde { --tom: var(--cor-acao-principal); }
+.perfil-menu__item--laranja { --tom: var(--cor-botao-laranja); }
+.perfil-menu__item--vermelho { --tom: #b3261e; }
+.perfil-menu__item--azul { --tom: #2457a6; }
+.perfil-menu__item--roxo { --tom: #6b3fa0; }
+.perfil-menu__item--dourado { --tom: #8a5a00; }
 
 .perfil-menu__item--ativo {
   border-color: var(--cor-acao-principal);
   background: var(--cor-status-ativo-fundo);
-  color: var(--cor-acao-principal);
 }
 
 .perfil-menu__item--sair {
+  --tom: var(--cor-status-recusado-texto);
   color: var(--cor-status-recusado-texto);
+}
+
+/* O botão Publicar anúncio ocupa a linha toda, acima dos atalhos. */
+.perfil-menu__publicar {
+  grid-column: 1 / -1;
 }
 
 @media (min-width: 900px) {
   .perfil-menu ul {
+    display: flex;
     flex-direction: column;
     gap: 2px;
     padding: var(--espaco-2);
-    overflow: visible;
     border: 1.5px solid var(--cor-borda-padrao);
     border-radius: var(--raio-card);
     background: var(--cor-fundo-superficie);
   }
 
   .perfil-menu__item {
-    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 10px;
     border-color: transparent;
     border-radius: var(--raio-medio);
     background: transparent;
+    font-size: 0.9375rem;
     text-align: left;
+  }
+
+  .perfil-menu__icone {
+    width: 32px;
+    height: 32px;
+  }
+
+  .perfil-menu__icone svg {
+    width: 18px;
+    height: 18px;
   }
 
   .perfil-menu__item:hover {
