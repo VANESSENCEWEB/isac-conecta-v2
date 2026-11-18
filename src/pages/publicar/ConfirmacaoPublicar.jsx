@@ -72,6 +72,9 @@ export default function ConfirmacaoPublicar({
         >
           {enviando ? 'Enviando…' : 'Enviar para a moderação'}
         </Botao>
+        <Botao tipo="secundario" className="botao--largo" desabilitado={enviando} onClick={onVoltar}>
+          Voltar
+        </Botao>
       </div>
     </section>
   )

@@ -39,6 +39,12 @@
   letter-spacing: -0.9px;
 }
 
+.publicar__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* título e frase não ficam mais colados */
+}
+
 .publicar__intro p,
 .publicar-enviado > p,
 .publicar__nota,
@@ -104,7 +110,6 @@
 
 .publicar__voltar:focus-visible,
 .publicar__arquivo-escolhido > button:focus-visible,
-.publicar-card__editar:focus-visible,
 .publicar__proibido-topo:focus-visible,
 .publicar__aceite input:focus-visible,
 .publicar .campo input:focus-visible,
@@ -580,18 +585,6 @@
   max-width: none;
 }
 
-.publicar-card__editar {
-  min-height: 48px;
-  padding: 0 12px;
-  border: 0;
-  background: transparent;
-  color: var(--cor-texto-link);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .publicar__aceite {
   display: flex;
   align-items: flex-start;
@@ -1051,6 +1044,102 @@
 
 @media (prefers-reduced-motion: reduce) {
   .publicar-confirmar__cartao {
+    animation: none;
+  }
+}
+
+
+/* --- Fala da IA: balão com a frase digitada (FalaDaIA.jsx) ----------------- */
+.fala-ia {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in oklch, var(--cor-acao-principal) 18%, var(--cor-fundo-pagina));
+  border-radius: var(--raio-card);
+  background: color-mix(in oklch, var(--cor-acao-principal) 7%, var(--cor-fundo-superficie));
+}
+
+.fala-ia__selo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.fala-ia__selo svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.fala-ia__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fala-ia__nome {
+  margin: 0;
+  color: var(--cor-acao-principal);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Três camadas no mesmo lugar: a frase para o leitor de tela, a frase invisível que reserva o
+   tamanho (o balão não pula enquanto digita) e a frase digitada. */
+.fala-ia__texto {
+  display: grid;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.fala-ia__reserva,
+.fala-ia__digitado {
+  grid-area: 1 / 1;
+}
+
+.fala-ia__reserva {
+  visibility: hidden;
+}
+
+.fala-ia__leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fala-ia__cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--cor-acao-principal);
+  animation: fala-ia-piscar 0.8s steps(1) infinite;
+}
+
+@keyframes fala-ia-piscar {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fala-ia__cursor {
     animation: none;
   }
 }

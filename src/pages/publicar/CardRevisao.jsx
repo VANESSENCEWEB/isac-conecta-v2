@@ -191,9 +191,9 @@ export default function CardRevisao({
         <div className="publicar-card__acoes">
           <Botao tipo="perigo-contorno" onClick={onDescartar}>Descartar</Botao>
           {errosDeTexto.length === 0 ? (
-            <button type="button" className="publicar-card__editar" onClick={() => setEditando((atual) => !atual)}>
-              {editando ? 'Fechar edição' : 'Editar'}
-            </button>
+            <Botao tipo="secundario" onClick={() => setEditando((atual) => !atual)}>
+              {editando ? 'Fechar' : 'Editar'}
+            </Botao>
           ) : null}
         </div>
       </div>
