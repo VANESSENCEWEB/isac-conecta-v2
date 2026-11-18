@@ -177,5 +177,38 @@ export function sugerirAutor(autores, { nome = '', telefone = '' } = {}) {
     }
   }
 
+  // 3. O primeiro nome da conta igual ao primeiro nome de um autor só.
+  //    Ex.: conta "Vanessa Rafaella" e autor "Vanessa Lima 🌸". É só uma sugestão: a pessoa confirma.
+  const primeiroNome = meuNome.split(' ')[0]
+
+  if (primeiroNome.length >= 3) {
+    const peloPrimeiroNome = autores.filter((autor) => nomeComparavel(autor.nome).split(' ')[0] === primeiroNome)
+
+    if (peloPrimeiroNome.length === 1) {
+      return peloPrimeiroNome[0].nome
+    }
+  }
+
   return ''
+}
+
+// Filtra a lista de autores pelo que a pessoa digitou na busca.
+// Acha por pedaço do nome ou apelido (sem acento, sem emoji, sem diferença de maiúscula)
+// e por pedaço do número (só os números digitados, a partir de 3).
+// Recebe a lista de autores e o texto da busca.
+// Devolve a lista filtrada na mesma ordem (a lista inteira se a busca estiver vazia).
+export function filtrarAutores(autores, busca = '') {
+  const termo = nomeComparavel(busca)
+  const digitos = String(busca).replace(/\D/g, '')
+
+  if (!termo && !digitos) {
+    return autores
+  }
+
+  return autores.filter((autor) => {
+    const achouNome = termo.length > 0 && nomeComparavel(autor.nome).includes(termo)
+    const achouNumero = digitos.length >= 3 && String(autor.nome).replace(/\D/g, '').includes(digitos)
+
+    return achouNome || achouNumero
+  })
 }

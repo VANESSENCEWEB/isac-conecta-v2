@@ -807,9 +807,39 @@
   border-color: var(--cor-acao-principal);
 }
 
-.publicar__autor--sugerido {
-  border-color: var(--cor-acao-principal);
+/* A sugestão em destaque: nome, quantas mensagens e o botão "Sim, sou eu" */
+.publicar__autor-sugestao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 2px solid var(--cor-acao-principal);
+  border-radius: var(--raio-medio);
   background: var(--cor-status-ativo-fundo);
+}
+
+.publicar__autores .publicar__autor-sugestao-nome {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--cor-status-ativo-texto);
+}
+
+.publicar__autor-sugestao-nome strong {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.publicar__autor-sugestao-nome span {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.publicar__autores-subtitulo {
+  margin: var(--espaco-2) 0 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  color: var(--cor-texto-principal);
 }
 
 .publicar__autor-nome {
@@ -823,10 +853,6 @@
   font-size: 0.875rem;
 }
 
-.publicar__autor--sugerido .publicar__autor-qtd {
-  color: var(--cor-status-ativo-texto);
-  font-weight: 600;
-}
 
 .publicar__autores-cancelar,
 .publicar__trocar-autor {
