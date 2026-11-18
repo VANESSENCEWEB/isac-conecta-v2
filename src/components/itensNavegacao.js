@@ -98,7 +98,7 @@ const ATALHOS_POR_PERFIL = {
     {
       titulo: 'Minha conta',
       itens: [
-        { id: 'perfil', rotulo: 'Meu perfil', para: '/perfil' },
+        { id: 'perfil', rotulo: 'Minha área', para: '/perfil' },
         { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
         { id: 'salvos', rotulo: 'Salvos', para: LINK_DOS_SALVOS },
         { id: 'historico', rotulo: 'Vistos e contatos', para: '/perfil?aba=historico' },
@@ -122,7 +122,7 @@ const ATALHOS_POR_PERFIL = {
     {
       titulo: 'Minha conta',
       itens: [
-        { id: 'perfil', rotulo: 'Meu perfil', para: '/perfil' },
+        { id: 'perfil', rotulo: 'Minha área', para: '/perfil' },
         { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
         { id: 'salvos', rotulo: 'Salvos', para: LINK_DOS_SALVOS },
         { id: 'dados', rotulo: 'Meus dados', para: '/perfil?aba=dados' },

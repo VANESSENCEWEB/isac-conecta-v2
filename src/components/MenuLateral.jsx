@@ -199,7 +199,7 @@ export default function MenuLateral({ aberto, onFechar }) {
                 <span className="menu-lateral__icone-botao" aria-hidden="true">
                   <IconePessoa />
                 </span>
-                Meu perfil
+                Minha área
               </Link>
             </div>
           ) : (
