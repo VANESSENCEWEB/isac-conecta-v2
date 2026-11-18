@@ -1,4 +1,7 @@
+import { Link } from 'react-router-dom'
 import Avatar from '../../components/Avatar.jsx'
+import SeloWhatsapp from '../../components/SeloWhatsapp.jsx'
+import { useConfirmacaoTelefone } from '../../hooks/useConfirmacaoTelefone.js'
 import { mesEAno } from '../../utils/converterAnuncio.js'
 
 const NOMES_DOS_PAPEIS = { morador: 'Morador', comercio: 'Comércio', moderador: 'Equipe ISAC' }
@@ -9,6 +12,9 @@ const NOMES_DOS_PAPEIS = { morador: 'Morador', comercio: 'Comércio', moderador:
 // Devolve o cartão.
 export default function CartaoPerfil({ conta }) {
   const papel = NOMES_DOS_PAPEIS[conta.papel] || 'Morador'
+  // O WhatsApp desta conta já foi confirmado pela equipe? (mesma regra do banco)
+  const { carregando, confirmado, erro } = useConfirmacaoTelefone()
+  const naoConfirmado = !carregando && !erro && !confirmado
 
   return (
     <section className="perfil-cartao" aria-label="Sua conta">
@@ -18,7 +24,13 @@ export default function CartaoPerfil({ conta }) {
         <p className="perfil-cartao__selos">
           <span className={`perfil-cartao__papel perfil-cartao__papel--${conta.papel}`}>{papel}</span>
           {conta.verificado ? <span className="perfil-cartao__papel perfil-cartao__papel--verificado">✓ Verificado</span> : null}
+          {!carregando && confirmado ? <SeloWhatsapp tamanho="pequeno" /> : null}
         </p>
+        {naoConfirmado ? (
+          <p className="perfil-cartao__confirmar">
+            <Link to="/confirmar-telefone">Confirmar meu WhatsApp</Link>
+          </p>
+        ) : null}
         <p className="perfil-cartao__linha">
           {conta.bairro || 'Bairro não informado'}
           {conta.desde ? ` · no app desde ${mesEAno(conta.desde)}` : ''}

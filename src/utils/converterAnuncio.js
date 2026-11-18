@@ -126,6 +126,8 @@ export function converterAnuncio(linha, agora = new Date(), baseDasFotos = '') {
 
   return {
     id: linha.id,
+    // Quem anunciou: só serve para perguntar ao banco o sim/não "WhatsApp confirmado".
+    autorId: linha.autor_id || '',
     titulo: linha.titulo || '',
     descricao: linha.descricao || '',
     categoria: linha.categorias?.slug || 'produtos',

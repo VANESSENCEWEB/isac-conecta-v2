@@ -5,6 +5,7 @@ import Alerta from '../components/Alerta.jsx'
 import Avatar from '../components/Avatar.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
+import CardAnuncio from '../components/CardAnuncio.jsx'
 import FormDenuncia from '../components/FormDenuncia.jsx'
 import {
   IconeAviso,
@@ -17,13 +18,15 @@ import {
   IconeVerificado,
   IconeVoltar,
 } from '../components/Icones.jsx'
+import SeloWhatsapp from '../components/SeloWhatsapp.jsx'
 import NavegacaoInferior from '../components/NavegacaoInferior.jsx'
 import { LINK_DOS_SALVOS } from '../components/itensNavegacao.js'
 import Rodape from '../components/Rodape.jsx'
 import { useFavoritos } from '../contexto/favoritos.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { buscarCategoria } from '../dados/categorias.js'
-import { buscarAnuncio } from '../services/anuncios.js'
+import { buscarAnuncio, buscarSemelhantes } from '../services/anuncios.js'
+import { buscarWhatsappConfirmadoDoAutor } from '../services/telefone.js'
 import { EXPLICACOES } from '../utils/erroDoBanco.js'
 import { registrarNoHistorico } from '../utils/historicoLocal.js'
 import { formatarPreco } from '../utils/formatarPreco.js'
@@ -86,11 +89,11 @@ export default function Detalhe() {
   }, [busca, navigate])
 
 
-  // Salva o anúncio, ou pede login quando a pessoa ainda é visitante.
-  // Não recebe argumentos.
+  // Salva um anúncio (o aberto ou um dos "semelhantes"), ou pede login quando a pessoa é visitante.
+  // Recebe o id do anúncio.
   // Não devolve valor.
-  function aoFavoritar() {
-    if (!anuncio) {
+  function aoFavoritar(idDoAnuncio) {
+    if (!idDoAnuncio) {
       return
     }
 
@@ -100,7 +103,7 @@ export default function Detalhe() {
       return
     }
 
-    alternarFavorito(anuncio.id)
+    alternarFavorito(idDoAnuncio)
   }
 
   // Volta para a tela de onde a pessoa veio (vitrine, busca, salvos...).
@@ -181,7 +184,9 @@ export default function Detalhe() {
           key={anuncio.id}
           anuncio={anuncio}
           favorito={estaFavorito(anuncio.id)}
-          onFavoritar={aoFavoritar}
+          onFavoritar={() => aoFavoritar(anuncio.id)}
+          estaFavorito={estaFavorito}
+          onFavoritarOutro={aoFavoritar}
           onVoltar={voltar}
           onCompartilhar={compartilhar}
           copia={copia}
@@ -202,7 +207,7 @@ export default function Detalhe() {
 // Miolo do detalhe: foto, preço, quem anunciou, descrição e WhatsApp.
 // Recebe o anúncio e as ações da foto e do coração.
 // Devolve o conteúdo.
-function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, copia }) {
+function Conteudo({ anuncio, favorito, onFavoritar, estaFavorito, onFavoritarOutro, onVoltar, onCompartilhar, copia }) {
   const categoria = buscarCategoria(anuncio.categoria)
   const preco = formatarPreco(anuncio)
   const link = montarLinkWhatsApp(anuncio.whatsapp, anuncio.titulo)
@@ -221,6 +226,23 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
   )
   // Abre o formulário de denúncia dentro da página (sem trocar de tela).
   const [denunciando, setDenunciando] = useState(false)
+  // Sim/não público "WhatsApp confirmado" de quem anunciou. null = ainda não sabemos
+  // (carregando ou banco sem a migration 021): nesse caso o selo não aparece.
+  const [whatsappConfirmado, setWhatsappConfirmado] = useState(null)
+
+  useEffect(() => {
+    let viva = true
+
+    buscarWhatsappConfirmadoDoAutor(anuncio.autorId).then((resposta) => {
+      if (viva) {
+        setWhatsappConfirmado(resposta)
+      }
+    })
+
+    return () => {
+      viva = false
+    }
+  }, [anuncio.autorId])
 
   return (
     <main className="detalhe">
@@ -286,8 +308,14 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
           </p>
           <p className="detalhe__meta">
             <IconePessoa />
-            Anunciado por {anuncio.apelido} · {anuncio.bairro}
+            <span>Anunciado por {anuncio.apelido} · {anuncio.bairro}</span>
           </p>
+          {/* Só aparece quando a equipe já confirmou o WhatsApp de quem anunciou. */}
+          {whatsappConfirmado ? (
+            <p className="detalhe__selos-autor">
+              <SeloWhatsapp />
+            </p>
+          ) : null}
           {/* Só no computador: o contato fica à vista, junto do preço, sem precisar rolar */}
           <div className="detalhe__contato-topo">{botaoWhatsApp}</div>
         </section>
@@ -330,6 +358,8 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
         </section>
       </div>
 
+      <Semelhantes anuncio={anuncio} estaFavorito={estaFavorito} onFavoritar={onFavoritarOutro} />
+
       <section className="detalhe__contato">
         <p>
           <span>Preço</span>
@@ -341,6 +371,49 @@ function Conteudo({ anuncio, favorito, onFavoritar, onVoltar, onCompartilhar, co
         {botaoWhatsApp}
       </section>
     </main>
+  )
+}
+
+// Seção "Anúncios parecidos" no fim do detalhe: mesma categoria, mesmo bairro primeiro.
+// Busca sozinha quando o anúncio muda; se não houver nenhum (ou der erro), some sem barulho,
+// porque a pessoa não pediu isso e o anúncio principal continua completo.
+// Recebe o anúncio aberto, a função que diz se um id está salvo e a função do coração.
+// Devolve a seção, ou nada.
+function Semelhantes({ anuncio, estaFavorito, onFavoritar }) {
+  const [estado, setEstado] = useState({ id: null, lista: [] })
+
+  useEffect(() => {
+    let viva = true
+
+    buscarSemelhantes(anuncio).then((resultado) => {
+      if (viva) {
+        setEstado({ id: anuncio.id, lista: resultado.anuncios })
+      }
+    })
+
+    return () => {
+      viva = false
+    }
+  }, [anuncio])
+
+  if (estado.id !== anuncio.id || estado.lista.length === 0) {
+    return null
+  }
+
+  return (
+    <section className="detalhe__semelhantes" aria-labelledby="titulo-semelhantes">
+      <div className="detalhe__semelhantes-topo">
+        <h2 id="titulo-semelhantes">Você também pode gostar</h2>
+        <Link className="detalhe__semelhantes-ver" to={`/vitrine?categoria=${encodeURIComponent(anuncio.categoria)}`}>
+          Ver mais
+        </Link>
+      </div>
+      <div className="detalhe__semelhantes-lista">
+        {estado.lista.map((outro) => (
+          <CardAnuncio key={outro.id} anuncio={outro} favorito={estaFavorito(outro.id)} onFavoritar={onFavoritar} />
+        ))}
+      </div>
+    </section>
   )
 }
 

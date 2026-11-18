@@ -1,7 +1,10 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
 import { Campo } from '../../components/Campo.jsx'
+import SeloWhatsapp from '../../components/SeloWhatsapp.jsx'
+import { useConfirmacaoTelefone } from '../../hooks/useConfirmacaoTelefone.js'
 import { useSessao } from '../../hooks/useSessao.js'
 import { salvarMeusDados } from '../../services/perfil.js'
 import { mascararWhatsapp } from '../../utils/rascunhoAnuncio.js'
@@ -13,6 +16,9 @@ import FotoDePerfil from './FotoDePerfil.jsx'
 // Devolve o formulário.
 export default function AbaDados({ conta, onSalvou }) {
   const { atualizarConta } = useSessao()
+  const navigate = useNavigate()
+  // O telefone desta conta já foi confirmado pela equipe?
+  const { carregando: conferindo, confirmado, erro: erroConfirmacao } = useConfirmacaoTelefone()
   const [nome, setNome] = useState(conta.nome)
   const [bairro, setBairro] = useState(conta.bairro)
   const [salvando, setSalvando] = useState(false)
@@ -51,6 +57,22 @@ export default function AbaDados({ conta, onSalvou }) {
           <strong>{mascararWhatsapp(conta.telefone) || '—'}</strong>
           <span>Para trocar o telefone, fale com o ISAC.</span>
         </p>
+        {!conferindo && !erroConfirmacao && confirmado ? (
+          <p className="perfil-dado perfil-dado--confirmado">
+            <SeloWhatsapp />
+            <span>A equipe do ISAC já confirmou que este WhatsApp é seu. O selo aparece nos seus anúncios.</span>
+          </p>
+        ) : null}
+        {!conferindo && !erroConfirmacao && !confirmado ? (
+          <Alerta tipo="atencao" titulo="WhatsApp ainda não confirmado">
+            Confirme para poder publicar e para o selo &ldquo;WhatsApp confirmado&rdquo; aparecer nos seus anúncios.
+            <div className="perfil-alerta-acao">
+              <Botao tipo="secundario" className="botao--largo" onClick={() => navigate('/confirmar-telefone')}>
+                Confirmar meu WhatsApp
+              </Botao>
+            </div>
+          </Alerta>
+        ) : null}
         {resultado.erro ? <Alerta tipo="erro" titulo="Não foi possível salvar">{resultado.erro}</Alerta> : null}
         {resultado.ok ? <Alerta tipo="informacao" titulo="Dados salvos">Seu nome e bairro foram atualizados.</Alerta> : null}
         <Botao tipo="primario" type="submit" desabilitado={salvando}>{salvando ? 'Salvando…' : 'Salvar'}</Botao>

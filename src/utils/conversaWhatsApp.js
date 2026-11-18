@@ -141,7 +141,7 @@ export function filtrarPorAutor(texto, nome) {
 // Deixa um nome comparável: sem acento, sem emoji, minúsculo e com um espaço só.
 // Recebe o nome.
 // Devolve o texto simplificado, por exemplo "Jéssica 🌸" vira "jessica".
-function nomeComparavel(nome) {
+export function nomeComparavel(nome) {
   return nomeParaMostrar(nome)
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')

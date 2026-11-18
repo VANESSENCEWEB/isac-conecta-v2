@@ -132,6 +132,25 @@
   color: var(--cor-verificado);
 }
 
+/* "Confirmar meu WhatsApp": link com área de toque de 44 px */
+.perfil-cartao__confirmar {
+  margin: 0;
+}
+
+.perfil-cartao__confirmar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cor-texto-link);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.perfil-cartao__confirmar a:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
 .perfil-cartao__linha {
   margin: 0;
   color: var(--cor-texto-secundario);
@@ -480,6 +499,17 @@
 .perfil-dado span {
   color: var(--cor-texto-secundario);
   font-size: 0.8125rem;
+}
+
+/* Botão dentro do aviso, com respiro em cima */
+.perfil-alerta-acao {
+  margin-top: var(--espaco-3);
+}
+
+/* Bloco "WhatsApp confirmado" em Meus dados */
+.perfil-dado--confirmado {
+  align-items: flex-start;
+  gap: 6px;
 }
 
 /* --- Foco visível ---------------------------------------------------------- */

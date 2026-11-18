@@ -163,6 +163,10 @@
   line-height: 18px;
 }
 
+.detalhe__selos-autor {
+  margin: 8px 0 0;
+}
+
 .detalhe__meta svg {
   width: 16px;
   height: 16px;
@@ -489,6 +493,12 @@
     padding-left: 0;
   }
 
+  /* O topo do texto (selo da categoria) começa na mesma linha do topo da foto.
+     Sem padding em cima, as duas colunas partem da mesma linha da grade. */
+  .detalhe__texto .detalhe__resumo {
+    padding-top: 0;
+  }
+
   /* Blocos mais juntos: título, preço e contato na primeira tela */
   .detalhe__texto .detalhe__bloco {
     padding-top: var(--espaco-4);
@@ -536,4 +546,52 @@
 .detalhe__selo-destaque svg {
   width: 12px;
   height: 12px;
+}
+
+/* "Você também pode gostar": ocupa a largura toda, abaixo da foto e do texto. */
+.detalhe__semelhantes {
+  grid-column: 1 / -1;
+  padding: var(--espaco-6) var(--lado, var(--espaco-5)) 0;
+}
+
+.detalhe__semelhantes-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-3);
+}
+
+.detalhe__semelhantes-ver {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--cor-texto-link);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.detalhe__semelhantes-ver:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.detalhe__semelhantes-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+}
+
+@media (min-width: 768px) {
+  .detalhe__semelhantes-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-4);
+  }
+}
+
+@media (min-width: 900px) {
+  .detalhe__semelhantes {
+    padding: var(--espaco-8) 0 0;
+  }
 }
