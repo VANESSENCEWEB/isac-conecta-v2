@@ -1167,7 +1167,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: var(--cor-status-pendente-texto);
+  color: var(--cor-texto-principal);
   font-size: 0.8125rem;
   font-weight: 700;
 }
@@ -1177,7 +1177,7 @@
   width: 8px;
   height: 8px;
   border-radius: var(--raio-pilula);
-  background: currentColor;
+  background: var(--cor-selo-pendente-faixa);
 }
 
 /* O card da vitrine aqui é só uma prévia: sem pulo ao passar o mouse */
