@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { linksDeContato } from '../dados/contatosIsac.js'
+import useSairDaConta from '../hooks/useSairDaConta.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { atalhosDaConta, nomeDoPerfil } from './itensNavegacao.js'
 import './Rodape.css'
@@ -104,6 +105,7 @@ function colunasDoRodape(logado, papel) {
 export default function Rodape() {
   const { logado, papel } = useSessao()
   const contatos = linksDeContato()
+  const { saindo, aoSair, erro: erroAoSair } = useSairDaConta()
 
   return (
     <footer className="rodape">
@@ -144,6 +146,15 @@ export default function Rodape() {
             </div>
           ))}
         </nav>
+
+        {logado ? (
+          <div className="rodape__sair">
+            <button type="button" className="rodape__botao-sair" onClick={aoSair} disabled={saindo}>
+              {saindo ? 'Saindo…' : 'Sair da conta'}
+            </button>
+            {erroAoSair ? <p role="alert">{erroAoSair}</p> : null}
+          </div>
+        ) : null}
 
         <div className="rodape__base">
           <p>Os anúncios são de responsabilidade de quem publica. Todo anúncio passa pela equipe do ISAC antes de aparecer.</p>

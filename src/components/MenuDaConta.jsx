@@ -69,7 +69,7 @@ export default function MenuDaConta() {
     }
   }
 
-  if (!logado || !grupos.length) {
+  if (!logado) {
     return null
   }
 

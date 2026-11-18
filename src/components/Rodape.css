@@ -163,3 +163,38 @@
     justify-content: space-between;
   }
 }
+
+/* Botão "Sair da conta" para quem está logado: claro, sem precisar procurar no menu. */
+.rodape__sair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.rodape__botao-sair {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rodape__botao-sair:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.rodape__botao-sair:focus-visible {
+  outline: 3px solid var(--cor-destaque-selo);
+  outline-offset: 2px;
+}
+
+.rodape__sair p {
+  margin: 0;
+  font-size: 0.875rem;
+}
