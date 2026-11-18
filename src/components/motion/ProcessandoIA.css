@@ -31,6 +31,7 @@
 .processando__palco,
 .processando__cards {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a coluna nunca passa da largura do painel */
   gap: var(--espaco-4);
   align-content: start;
   min-width: 0;
@@ -701,8 +702,8 @@
   position: relative;
   overflow: hidden;
   display: flex;
-  align-items: center;
-  gap: var(--espaco-3);
+  flex-direction: column;
+  gap: var(--espaco-2);
   min-height: 62px;
   padding: var(--espaco-2) var(--espaco-3);
   border-radius: 16px;
@@ -710,6 +711,45 @@
   border: 1px solid var(--cor-borda-padrao);
   box-shadow: var(--sombra-card);
   animation: card-nasce 450ms var(--mola) both;
+}
+
+.card-montado__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.card-montado__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Etiqueta de foto obrigatória (imóveis e produtos) */
+.card-montado__exige {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-status-pendente-fundo);
+  color: var(--cor-status-pendente-texto);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card-montado__exige svg {
+  flex: none;
+}
+
+.card-montado__categoria {
+  margin-right: 8px;
+  font-family: var(--fonte-texto);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
 }
 
 .card-montado--alerta {
@@ -829,19 +869,48 @@
   width: 100%;
 }
 
-/* Pronto: o botão "Revisar e publicar" fica grudado no pé da tela, acima da
-   barra de baixo (72px de altura + 16px de margem), para ninguém precisar
-   rolar a lista inteira para achar o próximo passo. */
-.processando__publicar {
-  position: sticky;
-  z-index: 4;
-  bottom: calc(88px + var(--espaco-3));
-  border-radius: var(--raio-pilula);
-  box-shadow: var(--sombra-nav);
+.processando__proximo {
+  padding: var(--espaco-4);
+  border-radius: 14px;
+  background: var(--cor-fundo-pagina);
+  border: 1px solid var(--cor-borda-padrao);
+  animation: processando-entra 300ms ease-out both;
 }
 
-.processando__publicar .botao {
-  width: 100%;
+.processando__proximo h3 {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-titulo);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.processando__proximo ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--cor-texto-principal);
+}
+
+.processando__proximo--foto {
+  color: var(--cor-status-pendente-texto);
+}
+
+/* "Analisar de novo": explicação curta + link */
+.processando__refazer {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.processando__refazer p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--cor-texto-secundario);
 }
 
 .processando__pular {
@@ -880,7 +949,6 @@
   .processando__contadores { order: 7; }
   .etapas-ia { order: 8; }
   .processando__cards { order: 9; }
-  .processando__publicar { order: 10; }
 
   /* O robô fica menor no celular, para a conversa aparecer sem rolar */
   .processando__robo .robo {
@@ -929,25 +997,27 @@
   }
 
   .processando__acoes {
-    grid-template-columns: auto auto 1fr;
-    justify-content: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    max-width: 560px;
+  }
+
+  .processando__refazer {
+    grid-column: 1 / -1;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .processando__pular {
+    justify-self: start;
+    padding-left: 0;
   }
 
   .processando__acoes .botao {
-    width: auto;
+    width: 100%;
   }
 
   /* No computador não há barra de baixo */
-  .processando__publicar {
-    grid-area: auto;
-    grid-column: 2; /* embaixo da coluna dos cards */
-    bottom: var(--espaco-4);
-    justify-self: start;
-  }
 
-  .processando__publicar .botao {
-    width: auto;
-  }
 }
 
 /* ---------- Computador grande: três colunas que ocupam a altura da tela ----------
@@ -987,15 +1057,12 @@
     align-content: start;
   }
 
-  .processando__publicar {
-    grid-column: 3;
+  /* Coluna estreita: os cards ficam um embaixo do outro, sem estourar */
+  .processando__lista {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* No fim, o botão "Revisar e publicar" fica grudado embaixo: guarda espaço
-     para ele não cobrir o Cancelar e o "Analisar de novo". */
-  .processando--pronto .processando__cards {
-    padding-bottom: 96px;
-  }
+
 }
 
 /* ---------- Keyframes ---------- */

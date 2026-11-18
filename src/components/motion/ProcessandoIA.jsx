@@ -12,6 +12,7 @@ import {
   juntarIncluidos, mascararTelefone, proximoQuadro, textoDoMotivo, tituloDaFase,
 } from './roteiro.js'
 import { classificarTexto } from '../../services/ia.js'
+import { precisaDeFoto } from '../../utils/rascunhoAnuncio.js'
 import { formatarPreco } from '../../utils/formatarPreco.js'
 import { categorias } from '../../dados/categorias.js'
 import './ProcessandoIA.css'
@@ -121,12 +122,27 @@ function fraseDoLog(fase, estado, resultado, erro) {
   if (fase === 'checando') return 'Conferindo repetidos e possíveis golpes…'
 
   const lidas = (resultado?.resumo?.mensagens_lidas ?? 0).toLocaleString('pt-BR')
-  return `${lidas} ${lidas === '1' ? 'mensagem lida' : 'mensagens lidas'}. Tudo pronto para você revisar.`
+  const lidasTexto = `${lidas} ${lidas === '1' ? 'mensagem lida' : 'mensagens lidas'}`
+
+  // Sem anúncios, não faz sentido dizer que há algo para revisar
+  if ((resultado?.resumo?.anuncios ?? 0) === 0) {
+    return `${lidasTexto}. Nenhuma parece um anúncio.`
+  }
+
+  return `${lidasTexto}. Tudo pronto para você revisar.`
 }
 
 // Pede para a IA montar o card de uma mensagem que a pessoa marcou como anúncio.
 // Recebe o texto da mensagem.
 // Devolve { resultado, erro }, igual ao classificarTexto.
+// Nomes dos tipos de anúncio que exigem foto, para a frase do próximo passo.
+// Recebe a lista de ids ("imoveis", "produtos").
+// Devolve "imóveis", "produtos" ou "imóveis e produtos".
+function nomesDosTipos(ids) {
+  const nomes = ids.map((id) => (id === 'imoveis' ? 'imóveis' : 'produtos'))
+  return nomes.join(' e ')
+}
+
 function conferirComAIA(texto) {
   return classificarTexto(texto, { forcarAnuncio: true })
 }
@@ -269,6 +285,13 @@ export default function ProcessandoIA({
 
   const totalAnuncios = resumo?.anuncios ?? 0
   const repetidos = (resultado?.itens ?? []).filter((item) => item.repetido_na_conversa).length
+  // Anúncios que só seguem com foto (imóveis e produtos), sem contar os repetidos agrupados
+  const tiposComFoto = [...new Set(cards
+    .filter((item) => !item.repetido_na_conversa && precisaDeFoto(item.categoria))
+    .map((item) => item.categoria))]
+  const totalComFoto = cards.filter((item) => !item.repetido_na_conversa && precisaDeFoto(item.categoria)).length
+  // A IA leu tudo e não achou nenhum anúncio: em vez de uma lista vazia, damos dicas
+  const semAnuncios = fase === 'pronto' && totalAnuncios === 0
   const mostrarPainel = fase !== 'erro' // no erro, só a mensagem e os botões (sem painel vazio)
   // Só dá para conferir se a função mandou a lista (versões antigas mandavam só o número)
   const podeConferir = fase === 'pronto' && Array.isArray(resultado?.ignoradas) && (resumo?.ignoradas ?? 0) + conferencia.incluidos.length > 0
@@ -410,7 +433,7 @@ export default function ProcessandoIA({
 
       {/* ---------------- COLUNA DOS CARDS ---------------- */}
       <div className="processando__cards">
-        {mostrarPainel ? (
+        {mostrarPainel && !semAnuncios ? (
         <>
         <p className="processando__ponte" aria-hidden="true">
           <span>↓</span> {fase === 'pronto' ? 'Tudo organizado em cards' : 'Cada mensagem vira um card'}
@@ -439,13 +462,37 @@ export default function ProcessandoIA({
         </>
         ) : null}
 
+        {/* Sem anúncios: explica como escrever para a IA entender */}
+        {semAnuncios ? (
+          <div className="processando__proximo">
+            <h3>Como ajudar a IA a entender</h3>
+            <ul>
+              <li>Diga <strong>o que é</strong>: o que você vende, oferece ou procura.</li>
+              <li>Coloque o <strong>preço</strong> (ou escreva "a combinar").</li>
+              <li>Para <strong>imóveis</strong>: tipo, bairro e valor. A foto é obrigatória e você adiciona na revisão.</li>
+              <li>Um anúncio por mensagem. Pode colar a conversa inteira do grupo.</li>
+            </ul>
+          </div>
+        ) : null}
+
+        {/* Próximo passo: diz o que a pessoa vai fazer na revisão, antes dos botões */}
         {fase === 'pronto' && totalAnuncios > 0 ? (
-          <p className="processando__aviso">
-            {resumo.para_revisar > 0
-              ? `${resumo.para_revisar} ${resumo.para_revisar === 1 ? 'anúncio ficou' : 'anúncios ficaram'} para você conferir com atenção. `
-              : ''}
-            Nada vai para a vitrine sem a sua revisão e a da moderação.
-          </p>
+          <div className="processando__proximo">
+            <h3>Próximo passo: revisar</h3>
+            <ul>
+              <li>Confira título, categoria, preço e descrição de cada anúncio.</li>
+              {totalComFoto > 0 ? (
+                <li className="processando__proximo--foto">
+                  <strong>Foto obrigatória</strong> para {nomesDosTipos(tiposComFoto)}: adicione na revisão
+                  {totalComFoto === 1 ? ' (1 anúncio).' : ` (${totalComFoto} anúncios).`}
+                </li>
+              ) : null}
+              {resumo.para_revisar > 0 ? (
+                <li>{resumo.para_revisar} {resumo.para_revisar === 1 ? 'anúncio pede' : 'anúncios pedem'} atenção extra.</li>
+              ) : null}
+              <li>Nada vai para a vitrine sem a sua revisão e a da moderação.</li>
+            </ul>
+          </div>
         ) : null}
 
         {fase === 'pronto' && resultado?.fonte === 'local' ? (
@@ -456,22 +503,45 @@ export default function ProcessandoIA({
           </p>
         ) : null}
 
-        {/* ---------------- AÇÕES ---------------- */}
+        {/* ---------------- AÇÕES ----------------
+            Ordem: 1º o que a pessoa mais quer (revisar), 2º voltar e editar o texto,
+            3º analisar de novo (com a explicação do que isso faz). */}
         <div className="processando__acoes">
+
+          {fase === 'pronto' && totalAnuncios > 0 ? (
+            <>
+              <Botao tipo="primario" icone onClick={() => onRevisar?.(final)}>
+                {totalAnuncios === 1 ? 'Revisar o anúncio' : `Revisar os ${totalAnuncios} anúncios`}
+              </Botao>
+              <Botao tipo="secundario" onClick={() => onCancelar?.()}>Voltar e editar o texto</Botao>
+              <div className="processando__refazer">
+                <p>
+                  {resultado?.fonte === 'local' && !limiteDaIA
+                    ? 'Estes anúncios vieram das regras do app. Dá para pedir a análise com a IA de novo.'
+                    : 'Algo não saiu como esperado? A IA lê o mesmo texto outra vez e monta os anúncios de novo.'}
+                </p>
+                <button type="button" className="processando__pular" onClick={() => onTentarDeNovo?.()}>
+                  {resultado?.fonte === 'local' && !limiteDaIA ? 'Tentar de novo com a IA' : 'Analisar o mesmo texto de novo'}
+                </button>
+              </div>
+            </>
+          ) : null}
 
           {fase === 'erro' ? (
             <Botao tipo="primario" onClick={() => onTentarDeNovo?.()}>Tentar de novo</Botao>
           ) : null}
 
           {fase === 'pronto' && totalAnuncios === 0 ? (
-            <Botao tipo="primario" onClick={() => onCancelar?.()}>Voltar e tentar de novo</Botao>
-          ) : (
-            <Botao tipo="cancelar" onClick={() => onCancelar?.()}>Cancelar</Botao>
-          )}
+            <Botao tipo="primario" onClick={() => onCancelar?.()}>Voltar e editar o texto</Botao>
+          ) : null}
 
-          {fase === 'pronto' ? (
+          {fase === 'erro' || fase === 'reproduzindo' || fase === 'checando' || (fase === 'esperando') ? (
+            <Botao tipo="cancelar" onClick={() => onCancelar?.()}>Cancelar</Botao>
+          ) : null}
+
+          {fase === 'pronto' && totalAnuncios === 0 ? (
             <button type="button" className="processando__pular" onClick={() => onTentarDeNovo?.()}>
-              {resultado?.fonte === 'local' && !limiteDaIA ? 'Tentar de novo com a IA' : 'Analisar de novo'}
+              Analisar de novo
             </button>
           ) : null}
 
@@ -482,16 +552,6 @@ export default function ProcessandoIA({
           ) : null}
         </div>
       </div>
-
-      {/* O próximo passo fica grudado no pé da tela do começo ao fim da página
-          (fora dos cards, para aparecer já no topo, junto do "Pronto!") */}
-      {fase === 'pronto' && totalAnuncios > 0 ? (
-        <div className="processando__publicar">
-          <Botao tipo="primario" icone onClick={() => onRevisar?.(final)}>
-            {totalAnuncios === 1 ? 'Revisar e publicar 1 anúncio' : `Revisar e publicar ${totalAnuncios} anúncios`}
-          </Botao>
-        </div>
-      ) : null}
     </section>
   )
 }
