@@ -1143,3 +1143,138 @@
     animation: none;
   }
 }
+
+
+/* --- Confirmar envio: prévia dos anúncios e declaração --------------------- */
+.publicar__previas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.previa-anuncio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: color-mix(in oklch, var(--cor-acao-principal) 4%, var(--cor-fundo-superficie));
+}
+
+.previa-anuncio__etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--cor-status-pendente-texto);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.previa-anuncio__ponto {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--raio-pilula);
+  background: currentColor;
+}
+
+/* O card da vitrine aqui é só uma prévia: sem pulo ao passar o mouse */
+.previa-anuncio__card {
+  transform: none;
+}
+
+.previa-anuncio__link {
+  padding-right: 12px;
+}
+
+.previa-anuncio__miniaturas {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.previa-anuncio__miniaturas li {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--cor-fundo-pagina);
+}
+
+.previa-anuncio__miniaturas img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.previa-anuncio__mais {
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.previa-anuncio__detalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.previa-anuncio__detalhes div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.previa-anuncio__detalhes dt {
+  color: var(--cor-texto-secundario);
+  font-weight: 600;
+}
+
+.previa-anuncio__detalhes dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.publicar__declaracao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.publicar__declaracao h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.0625rem;
+}
+
+.publicar__declaracao > p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.publicar__declaracao .publicar__aceite {
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+.publicar__aceite label a {
+  color: var(--cor-texto-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
