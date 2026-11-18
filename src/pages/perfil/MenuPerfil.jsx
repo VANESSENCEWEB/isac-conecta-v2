@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { IconeSair } from '../../components/Icones.jsx'
+import { IconeMais, IconeSair } from '../../components/Icones.jsx'
 import { MENU_POR_PAPEL } from './itensDoPerfil.js'
 
 // O menu: no computador fica na lateral; no celular vira uma faixa que rola para o lado.
@@ -11,6 +11,12 @@ export default function MenuPerfil({ papel, aba, onAba, onSair, saindo }) {
   return (
     <nav className="perfil-menu" aria-label="Menu do perfil">
       <ul>
+        <li className="perfil-menu__publicar">
+          <Link className="perfil-menu__cta" to="/publicar">
+            <IconeMais />
+            <span>Publicar anúncio</span>
+          </Link>
+        </li>
         {itens.map((item) => {
           const ativo = item.aba === aba
           const classe = ativo ? 'perfil-menu__item perfil-menu__item--ativo' : 'perfil-menu__item'

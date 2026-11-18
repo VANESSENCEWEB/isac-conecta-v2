@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { IconeMais } from '../../components/Icones.jsx'
 import SeloStatus from '../../components/SeloStatus.jsx'
 import { useFavoritos } from '../../contexto/favoritos.js'
 import { listarMeusAnuncios } from '../../services/meusAnuncios.js'
@@ -63,9 +64,14 @@ function ResumoDeQuemAnuncia({ papel }) {
         </div>
         {!carga.pronta ? <p aria-busy="true">Carregando…</p> : null}
         {carga.pronta && ultimos.length === 0 ? (
-          <p className="perfil-bloco__vazio">
-            Você ainda não publicou nada. <Link to="/publicar">Publicar meu primeiro anúncio</Link>
-          </p>
+          <div className="perfil-primeiro">
+            <p className="perfil-primeiro__titulo">Você ainda não publicou nada</p>
+            <p className="perfil-primeiro__texto">Anunciar é grátis e leva cerca de um minuto. A equipe confere e seu anúncio aparece para o bairro.</p>
+            <Link className="botao botao--destaque botao--pulsar perfil-primeiro__botao" to="/publicar">
+              <IconeMais />
+              Publicar meu anúncio
+            </Link>
+          </div>
         ) : null}
         <ul className="perfil-lista">
           {ultimos.map((anuncio) => {
