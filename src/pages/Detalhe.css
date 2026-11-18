@@ -475,7 +475,7 @@
   }
 
   .detalhe__galeria .galeria-fotos__tira {
-    display: grid;
+    display: flex;
   }
 
   .detalhe__galeria .galeria-fotos__palco {

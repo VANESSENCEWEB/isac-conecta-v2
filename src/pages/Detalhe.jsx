@@ -325,7 +325,9 @@ function Conteudo({ anuncio, favorito, onFavoritar, estaFavorito, onFavoritarOut
             <CartaoVerificado anuncio={anuncio} />
           ) : anuncio.origem === 'importado' ? (
             <CartaoGrupo anuncio={anuncio} />
-          ) : null}
+          ) : (
+            <CartaoMorador anuncio={anuncio} whatsappConfirmado={whatsappConfirmado} />
+          )}
         </section>
 
         <section className="detalhe__bloco">
@@ -414,6 +416,28 @@ function Semelhantes({ anuncio, estaFavorito, onFavoritar }) {
         ))}
       </div>
     </section>
+  )
+}
+
+// Cartão do morador que publicou direto no app (não é comércio verificado nem veio do grupo).
+// Diz com clareza o que o ISAC conferiu e o que não: o anúncio passou pela equipe,
+// e o WhatsApp está confirmado ou não. Assim qualquer pessoa entende em quem está confiando.
+// Recebe o anúncio e o sim/não do WhatsApp (null = não sabemos, aí não afirma nada).
+// Devolve o cartão.
+function CartaoMorador({ anuncio, whatsappConfirmado }) {
+  return (
+    <article className="detalhe__cartao">
+      <Avatar nome={anuncio.nomeAnunciante} foto="" className="detalhe__marca detalhe__marca--grupo" />
+      <div>
+        <h2>{anuncio.nomeAnunciante}</h2>
+        <p>Morador do bairro. Ainda não é um comércio verificado pelo ISAC.</p>
+        <p>
+          {whatsappConfirmado
+            ? 'A equipe do ISAC confirmou que o WhatsApp é desta pessoa e revisou este anúncio antes de ele aparecer.'
+            : 'A equipe do ISAC revisou este anúncio antes de ele aparecer.'}
+        </p>
+      </div>
+    </article>
   )
 }
 
