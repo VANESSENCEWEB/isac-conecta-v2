@@ -85,11 +85,8 @@ const CABECALHO_POR_PERFIL = {
     { id: 'negocio', rotulo: 'Meu negócio', para: '/negocio' },
     { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
   ],
+  // A equipe não tem links no topo: tudo fica no menu que abre no nome dela (sem item repetido).
   moderador: [
-    { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine' },
-    { id: 'fila', rotulo: 'Fila', para: '/equipe/fila' },
-    { id: 'denuncias', rotulo: 'Denúncias', para: '/equipe/denuncias' },
-    { id: 'painel', rotulo: 'Painel', para: '/equipe/painel' },
   ],
 }
 
@@ -174,8 +171,10 @@ export function atalhosDaConta(papel) {
 // Devolve os grupos que sobraram (grupo vazio some).
 export function atalhosDoSubmenu(papel) {
   const noTopo = new Set(itensDoCabecalho(papel).map((item) => item.para))
+  // A equipe não tem "Vitrine" no topo, então o submenu abre com ela.
+  const vitrine = papel === 'moderador' ? [{ titulo: 'Ver o app', itens: [{ id: 'vitrine', rotulo: 'Vitrine do bairro', para: '/vitrine' }] }] : []
 
-  return atalhosDaConta(papel)
+  return [...vitrine, ...atalhosDaConta(papel)]
     .map((grupo) => ({ ...grupo, itens: grupo.itens.filter((item) => !noTopo.has(item.para)) }))
     .filter((grupo) => grupo.itens.length > 0)
 }

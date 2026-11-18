@@ -1587,3 +1587,216 @@ a.painel-numero:focus-visible {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* --- Fila: resumo, filtros, autor (visual de painel) ------------------------- */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin: 0;
+}
+
+.resumo__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.resumo__item dt {
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.resumo__item dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.resumo__item--alerta {
+  border-color: var(--cor-status-recusado-texto);
+  background: var(--cor-status-recusado-fundo);
+  color: var(--cor-status-recusado-texto);
+}
+
+.resumo__item--alerta dt {
+  color: inherit;
+}
+
+@media (min-width: 720px) {
+  .resumo {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.barra-filtros {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.barra-filtros__chips,
+.barra-filtros__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.barra-filtros .equipe__filtro {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+}
+
+.barra-filtros__opcoes {
+  justify-content: space-between;
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+.barra-filtros__check,
+.barra-filtros__ordem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.barra-filtros__check input {
+  width: 20px;
+  height: 20px;
+}
+
+.barra-filtros__ordem select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-fundo-superficie);
+  color: inherit;
+  font: inherit;
+}
+
+.barra-filtros__opcoes .botao {
+  min-height: 40px;
+}
+
+/* Cartão da Fila: foto + dados em cima, autor embaixo, avisos por último. */
+.fila__card {
+  position: relative;
+  grid-template-columns: 88px minmax(0, 1fr);
+}
+
+.fila__corpo .fila__titulo,
+.fila__corpo .fila__preco,
+.fila__corpo .fila__linha {
+  margin: 0;
+}
+
+/* O link do título cobre o cartão inteiro; o autor fica por cima para continuar clicável. */
+.fila__abrir {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fila__abrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio-card);
+}
+
+.fila__abrir:focus-visible {
+  outline: none;
+}
+
+.fila__abrir:focus-visible::after {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.fila__card:hover {
+  border-color: var(--cor-acao-principal);
+}
+
+.fila__autor {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--cor-borda-padrao);
+}
+
+.fila__autor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--cor-texto-principal);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.fila__autor-link:hover .fila__autor-nome {
+  text-decoration: underline;
+}
+
+.fila__autor-link:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+  border-radius: var(--raio-pequeno);
+}
+
+.fila__autor-nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fila__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  font-size: 0.75rem;
+  font-weight: 700;
+  object-fit: cover;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+/* Ao passar o mouse (ou focar), a foto cresce para dar para ver quem é. */
+@media (hover: hover) and (pointer: fine) {
+  .fila__autor-link:hover .fila__avatar,
+  .fila__autor-link:focus-visible .fila__avatar {
+    transform: scale(2.4);
+    transform-origin: left center;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 25%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fila__avatar {
+    transition: none;
+  }
+}
