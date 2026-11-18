@@ -257,6 +257,11 @@
   color: var(--cor-acao-principal);
 }
 
+.conta__nota p,
+.conta__responsabilidade p {
+  margin: 0;
+}
+
 .conta__nota svg {
   width: 22px;
   height: 22px;
@@ -707,4 +712,51 @@
     font-size: 22px;
     letter-spacing: 1px;
   }
+}
+
+/* =============================================================================
+   Esqueci minha senha / senha trocada no computador (18/nov)
+   Uma coluna centralizada: título em cima, formulário num cartão embaixo.
+   No celular nada muda (faixa verde + formulário).
+   ============================================================================= */
+@media (min-width: 960px) {
+  .conta--recuperar {
+    max-width: 560px;
+    padding: 48px var(--lado, var(--espaco-5)) 72px;
+  }
+
+  .conta--recuperar .conta__faixa {
+    margin: 0 0 24px;
+    padding: 0;
+    background: none;
+    color: var(--cor-acao-principal);
+  }
+
+  .conta--recuperar .conta__olho {
+    color: var(--cor-texto-link);
+  }
+
+  .conta--recuperar .conta__faixa h1 {
+    font-size: 40px;
+    line-height: 44px;
+  }
+
+  .conta--recuperar .conta__resumo {
+    color: var(--cor-texto-secundario);
+    font-size: 17px;
+    line-height: 26px;
+  }
+
+  .conta--recuperar .conta__formulario {
+    padding: 32px;
+    border: 1.5px solid var(--cor-borda-padrao);
+    border-radius: 28px;
+    background: var(--cor-fundo-superficie);
+  }
+}
+
+/* Link do aviso (WhatsApp): na cor dos outros links do app, não no azul do navegador. */
+.conta__nota a {
+  color: var(--cor-texto-link);
+  font-weight: 700;
 }

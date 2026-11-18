@@ -128,7 +128,7 @@ export default function RecuperarSenha() {
   if (codigoNovo) {
     return (
       <CascaPagina>
-        <main className="conta">
+        <main className="conta conta--recuperar">
           <div className="conta__coluna">
             <header className="conta__faixa">
               <p className="conta__olho">SENHA TROCADA</p>
@@ -167,7 +167,7 @@ export default function RecuperarSenha() {
 
   return (
     <CascaPagina>
-      <main className="conta">
+      <main className="conta conta--recuperar">
         <div className="conta__coluna">
           <header className="conta__faixa">
             <p className="conta__olho">RECUPERAR O ACESSO</p>
