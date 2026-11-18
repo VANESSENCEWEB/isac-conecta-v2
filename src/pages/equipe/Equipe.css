@@ -1453,3 +1453,55 @@ a.painel-numero:focus-visible {
   overflow-wrap: anywhere;
 }
 
+
+/* =============================================================================
+   Acabamento da moderação (desktop e celular)
+   Botões de decisão compactos, lado a lado, e listas em colunas no computador.
+   ============================================================================= */
+
+/* Botões das telas da equipe: menores que o botão padrão do app (48px, 342px). */
+.equipe .botao {
+  width: auto;
+  max-width: none;
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9375rem;
+}
+
+/* Decisões: sempre lado a lado, mesma largura, sem sobrar um embaixo. */
+.analise__decisoes,
+.folha__acoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+}
+
+.analise__decisoes .botao,
+.folha__acoes .botao {
+  width: 100%;
+  flex: none;
+}
+
+/* Cartões respiram um pouco mais e cada dado fica separado por uma linha fina. */
+.cartao-conta {
+  gap: var(--espaco-3);
+}
+
+.cartao-conta .analise__dados div {
+  padding-block: 4px;
+  border-bottom: 1px solid var(--cor-borda-padrao);
+}
+
+.cartao-conta .analise__dados div:last-child {
+  border-bottom: none;
+}
+
+/* No computador, as listas viram duas colunas e aproveitam a largura. */
+@media (min-width: 900px) {
+  .equipe .fila {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
