@@ -1042,7 +1042,8 @@
   border-radius: var(--raio-pilula);
   background: var(--cor-destaque-selo);
   color: var(--cor-acao-principal);
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -1096,9 +1097,7 @@
 .perfil-primeiro__botao {
   align-self: center;
   width: 100%;
-  max-width: 420px;
-  min-height: 56px;
-  font-size: 1.0625rem;
+  max-width: 342px;
 }
 
 .perfil-primeiro__botao svg {
@@ -1132,6 +1131,6 @@
 .perfil-bloco a.botao.perfil-primeiro__botao {
   background: var(--cor-destaque-selo);
   color: var(--cor-acao-principal);
-  font-weight: 800;
+  font-weight: 600;
   text-decoration: none;
 }

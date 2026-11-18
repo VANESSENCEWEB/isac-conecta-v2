@@ -1459,14 +1459,7 @@ a.painel-numero:focus-visible {
    Botões de decisão compactos, lado a lado, e listas em colunas no computador.
    ============================================================================= */
 
-/* Botões das telas da equipe: menores que o botão padrão do app (48px, 342px). */
-.equipe .botao {
-  width: auto;
-  max-width: none;
-  min-height: 44px;
-  padding: 0.5rem 1.25rem;
-  font-size: 0.9375rem;
-}
+/* Os botões da equipe usam o tamanho padrão do app (48px, fonte 1rem): nada de tamanho próprio. */
 
 /* Decisões: sempre lado a lado, mesma largura, sem sobrar um embaixo. */
 .analise__decisoes,
@@ -1687,10 +1680,6 @@ a.painel-numero:focus-visible {
   background: var(--cor-fundo-superficie);
   color: inherit;
   font: inherit;
-}
-
-.barra-filtros__opcoes .botao {
-  min-height: 40px;
 }
 
 /* Cartão da Fila: foto + dados em cima, autor embaixo, avisos por último. */
@@ -1953,9 +1942,3 @@ a.painel-numero:focus-visible {
   }
 }
 
-@media (min-width: 900px) {
-  .confirmar-equipe__form .botao {
-    align-self: flex-start;
-    min-width: 240px;
-  }
-}

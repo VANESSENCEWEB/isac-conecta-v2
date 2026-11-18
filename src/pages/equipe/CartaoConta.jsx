@@ -69,8 +69,8 @@ export default function CartaoConta({ conta, comLink = true, folhaAberta, envian
       ) : (
         <div className="analise__decisoes">
           {aviso ? (
-            <a className="botao botao--secundario" href={aviso} target="_blank" rel="noopener noreferrer">
-              Avisar no WhatsApp
+            <a className="botao botao--secundario" href={aviso} target="_blank" rel="noopener noreferrer" aria-label="Avisar no WhatsApp">
+              Avisar
             </a>
           ) : null}
           {conta.foto ? (
