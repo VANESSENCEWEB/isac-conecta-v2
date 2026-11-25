@@ -98,6 +98,59 @@
   line-height: 18px;
 }
 
+/* Nome do campo com o "?" ao lado. A linha tem a mesma altura dos outros nomes. */
+.campo__rotulo-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bolinha pequena, que não aumenta a linha... */
+.campo__duvida {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: -2px 0;
+  padding: 0;
+  border: 1.5px solid var(--cor-texto-secundario);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ...mas com área de toque de 44 px (invisível, em volta dela). */
+.campo__duvida::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.campo__duvida[aria-expanded="true"] {
+  border-color: var(--cor-acao-principal);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.campo__duvida:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.campo__ajuda[hidden] {
+  display: none;
+}
+
 .campo__erro {
   margin: 0;
   color: var(--cor-status-recusado-texto);

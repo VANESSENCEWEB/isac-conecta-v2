@@ -223,6 +223,7 @@ export default function RecuperarSenha() {
                 onBlur={() => marcarTocado('codigo')}
                 placeholder="XXXX-XXXX-XXXX"
                 ajuda="São 12 letras e números. Pode digitar com ou sem os traços."
+                ajudaNoBotao
                 autoComplete="off"
                 maxLength={14}
                 erro={erroCodigo}

@@ -44,6 +44,7 @@ function IconeOlho({ aberto }) {
 // Campo de texto com rótulo, ajuda e, se já for hora, o erro.
 // Recebe o id, o rótulo, o valor, a mudança, o que fazer ao sair, o placeholder,
 // a ajuda, o erro, um miolo extra, o autocomplete, o teclado, o tamanho e o tipo.
+// Com "ajudaNoBotao", a ajuda fica escondida e só aparece ao tocar no "?" ao lado do nome.
 // Devolve o rótulo e o campo. O erro só aparece se quem chama já decidiu mostrar.
 export function Campo({
   id,
@@ -60,12 +61,37 @@ export function Campo({
   maxLength,
   tipo = 'text',
   className = '',
+  ajudaNoBotao = false,
 }) {
   const idErro = `${id}-erro`
+  const idAjuda = `${id}-ajuda`
+
+  // Guarda se a pessoa abriu a explicação do "?".
+  const [ajudaAberta, setAjudaAberta] = useState(false)
+
+  // Só existe o "?" quando há um texto de ajuda para mostrar.
+  const temBotao = ajudaNoBotao && Boolean(ajuda)
 
   return (
     <div className={['campo', erro ? 'campo--invalido' : '', className].filter(Boolean).join(' ')}>
-      <label htmlFor={id}>{rotulo}</label>
+      {temBotao ? (
+        // Nome do campo e o "?" na mesma linha (o botão fica fora do label).
+        <div className="campo__rotulo-linha">
+          <label htmlFor={id}>{rotulo}</label>
+          <button
+            type="button"
+            className="campo__duvida"
+            aria-label={`Ajuda sobre ${rotulo.toLowerCase()}`}
+            aria-expanded={ajudaAberta}
+            aria-controls={idAjuda}
+            onClick={() => setAjudaAberta((atual) => !atual)}
+          >
+            ?
+          </button>
+        </div>
+      ) : (
+        <label htmlFor={id}>{rotulo}</label>
+      )}
       <input
         id={id}
         type={tipo}
@@ -80,7 +106,11 @@ export function Campo({
         onChange={(evento) => onChange(evento.target.value)}
       />
       {erro ? <p className="campo__erro" id={idErro}>{erro}</p> : null}
-      {ajuda ? <p className="campo__ajuda">{ajuda}</p> : null}
+      {ajuda ? (
+        <p className="campo__ajuda" id={idAjuda} hidden={temBotao && !ajudaAberta}>
+          {ajuda}
+        </p>
+      ) : null}
       {extra}
     </div>
   )
