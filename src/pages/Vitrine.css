@@ -416,6 +416,11 @@
   line-height: 22px;
 }
 
+/* "Anunciar grátis" da lista vazia é um link com cara de botão: sem o sublinhado do link. */
+.estado__mensagem a.botao {
+  text-decoration: none;
+}
+
 .estado__icone {
   display: grid;
   place-items: center;
