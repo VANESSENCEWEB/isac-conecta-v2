@@ -47,7 +47,10 @@
     <style>
       .pre-carga { max-width: 640px; margin: 0 auto; padding: 48px 20px; font-family: 'DM Sans', system-ui, sans-serif; color: #14231d; line-height: 1.5; }
       .pre-carga h1 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 32px; line-height: 1.1; margin: 0 0 12px; }
-      .pre-carga a { color: #0f4d3a; font-weight: 600; margin-right: 16px; }
+      .pre-carga a { color: #0f4d3a; font-weight: 600; }
+      .pre-carga h2 { font-size: 18px; margin: 28px 0 4px; }
+      .pre-carga ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; }
+      .pre-carga li a { display: inline-block; padding: 10px 0; }
     </style>
   </head>
   <body>
@@ -57,12 +60,30 @@
       <main class="pre-carga">
         <h1>ISAC Conecta: a vitrine do bairro no Cabo de Santo Agostinho</h1>
         <p>No grupo, seu anúncio some. Aqui, ele fica. Produtos, serviços, vagas, imóveis e eventos do bairro num lugar só. Grátis e conferido pela equipe do Instituto ISAC.</p>
-        <p>
-          <a href="/vitrine">Ver a vitrine</a>
-          <a href="/entrar">Entrar</a>
-          <a href="/termos">Termos de uso</a>
-          <a href="/privacidade">Privacidade</a>
-        </p>
+        <p>Cole a mensagem que você mandou no grupo do WhatsApp e o anúncio fica pronto em menos de um minuto. A equipe do ISAC confere cada anúncio antes de ele aparecer.</p>
+        <ul>
+          <li><a href="/vitrine">Ver a vitrine</a></li>
+          <li><a href="/publicar">Anunciar grátis</a></li>
+          <li><a href="/entrar">Entrar</a></li>
+        </ul>
+
+        <h2>Categorias</h2>
+        <ul>
+          <li><a href="/vitrine?categoria=produtos">Produtos</a></li>
+          <li><a href="/vitrine?categoria=servicos">Serviços</a></li>
+          <li><a href="/vitrine?categoria=imoveis">Imóveis</a></li>
+          <li><a href="/vitrine?categoria=vagas">Vagas</a></li>
+          <li><a href="/vitrine?categoria=eventos">Eventos</a></li>
+          <li><a href="/vitrine?categoria=comunitario">Comunitário</a></li>
+        </ul>
+
+        <h2>Sobre</h2>
+        <ul>
+          <li><a href="/#como-funciona">Como funciona</a></li>
+          <li><a href="/termos">Termos de uso</a></li>
+          <li><a href="/privacidade">Privacidade</a></li>
+          <li><a href="/termo-destaque">Termo de Destaque</a></li>
+        </ul>
       </main>
     </div>
     <script type="module" src="/src/main.jsx"></script>

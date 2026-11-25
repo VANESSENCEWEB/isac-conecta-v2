@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Alerta from '../components/Alerta.jsx'
 import AlertaSeguranca from '../components/AlertaSeguranca.jsx'
 import Cabecalho from '../components/Cabecalho.jsx'
@@ -21,6 +21,7 @@ import { categorias, buscarCategoria } from '../dados/categorias.js'
 import { buscarAnuncios, buscarDestaques, listarBairros } from '../services/anuncios.js'
 import { filtrarLigadas } from '../utils/categoriasLigadas.js'
 import { EXPLICACOES } from '../utils/erroDoBanco.js'
+import { textoDaListaVazia } from '../utils/listaVazia.js'
 import { bairroLimpo } from '../utils/topoDoInicio.js'
 import './Vitrine.css'
 
@@ -404,6 +405,8 @@ export default function Vitrine() {
             situacao={situacao === 'pronto' ? 'vazio' : situacao}
             categoria={categoria}
             onCategoria={setCategoria}
+            busca={buscaAplicada}
+            bairro={bairro}
             onLimpar={limparFiltros}
             onTentar={tentarDeNovo}
             tipoErro={resposta.tipoErro}
@@ -616,11 +619,23 @@ function FaixaCategorias({ categoria, onCategoria }) {
 }
 
 // Carregando, nenhum resultado ou erro.
-// Recebe qual estado mostrar, a categoria ativa, as ações de limpar ou tentar de novo
+// Recebe qual estado mostrar, a categoria ativa, a busca e o bairro aplicados
+// (para escolher o texto da lista vazia), as ações de limpar ou tentar de novo
 // e, no erro, o tipo do problema (para explicar a causa) e o código do banco.
 // Devolve esse miolo no lugar da lista.
-function EstadoDaLista({ situacao, categoria, onCategoria, onLimpar, onTentar, tipoErro = '', codigoErro = '' }) {
+function EstadoDaLista({
+  situacao,
+  categoria,
+  onCategoria,
+  busca = '',
+  bairro = '',
+  onLimpar,
+  onTentar,
+  tipoErro = '',
+  codigoErro = '',
+}) {
   const explicacao = EXPLICACOES[tipoErro] || EXPLICACOES.desconhecido
+  const vazia = textoDaListaVazia({ busca, nomeCategoria: buscarCategoria(categoria).nome, bairro })
 
   return (
     <div className="estado">
@@ -632,9 +647,15 @@ function EstadoDaLista({ situacao, categoria, onCategoria, onLimpar, onTentar, t
           <span className="estado__icone estado__icone--vazio" aria-hidden="true">
             <IconeBusca />
           </span>
-          <h2>Nenhum anúncio encontrado</h2>
-          <p>Tente outra palavra ou tire alguns filtros para ver mais anúncios do bairro.</p>
-          <Botao tipo="secundario" className="botao--largo" onClick={onLimpar}>Limpar filtros</Botao>
+          <h2>{vazia.titulo}</h2>
+          <p>{vazia.texto}</p>
+          {/* Categoria vazia: convida a publicar. Quem não entrou é levado ao cadastro pela própria rota /publicar. */}
+          {vazia.convidaPublicar ? (
+            <Link className="botao botao--destaque botao--largo" to="/publicar">Anunciar grátis</Link>
+          ) : null}
+          {vazia.mostraLimpar ? (
+            <Botao tipo="secundario" className="botao--largo" onClick={onLimpar}>Limpar filtros</Botao>
+          ) : null}
         </div>
       ) : null}
       {situacao === 'erro' ? (
