@@ -20,7 +20,7 @@ Classificados com IA · Vitrine com busca · Moderação do ISAC · Renda recorr
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat&logo=supabase&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
 ![Deno](https://img.shields.io/badge/Edge_Functions-Deno-000000?style=flat&logo=deno&logoColor=white)
-![Groq](https://img.shields.io/badge/IA-Groq_·_Llama_3.3-F55036?style=flat)
+![Groq](https://img.shields.io/badge/IA-Groq_·_gpt--oss--120b-F55036?style=flat)
 ![Figma](https://img.shields.io/badge/Figma-F24E1E?style=flat&logo=figma&logoColor=white)
 
 <br />
@@ -47,7 +47,7 @@ O **ISAC Conecta** é o Projeto Integrador da Residência em Software e IA (**Gr
 
 **A solução.** O morador cola a mensagem dele (ou importa a conversa exportada do grupo). A IA transforma o texto informal num anúncio organizado, com título, categoria e preço, e marca o que parece golpe ou item proibido. A pessoa revisa, e a equipe do ISAC modera. Aprovado, o anúncio vai para uma **vitrine com busca**.
 
-**O modelo de negócio.** É grátis para quem procura e para quem publica. O **comércio paga pelo alcance**: destaque na vitrine, selo de verificado e o "Melhorar com IA". Parte de cada real vai para o ISAC, rumo à meta de **R$ 2.000 por mês** de renda recorrente.
+**O modelo de negócio.** É grátis para quem procura e para quem publica. O **comércio paga pelo alcance**: destaque na vitrine, com selo de verificado para dar confiança (pagamento ainda simulado). Como próximo passo está o "Melhorar com IA". Parte de cada real vai para o ISAC, rumo à meta de **R$ 2.000 por mês** de renda recorrente.
 
 ## 📸 Telas
 
@@ -133,7 +133,7 @@ flowchart LR
         DB[("PostgreSQL<br/>tabelas + RLS<br/>+ gatilhos")]
         EF["⚡ Edge Function<br/>classificar-anuncio"]
     end
-    IA["🧠 Groq<br/>Llama 3.3 70B"]
+    IA["🧠 Groq<br/>gpt-oss-120b"]
     S -- "chave pública (anon)" --> AUTH
     S -- "chave pública (anon)" --> DB
     S -- "token do login" --> EF
@@ -187,11 +187,15 @@ React + Vite, pensado primeiro para o celular e adaptado ao computador (a partir
 
 | Rota | Tela | Quem acessa |
 |---|---|---|
-| `/` · `/buscar` | **Vitrine**: busca, chips das 6 categorias, destaques e "Ver mais" | Todos |
+| `/` | **Página inicial** para quem chega sem conta | Visitante |
+| `/vitrine` · `/buscar` | **Vitrine**: busca, chips das 6 categorias, destaques e "Ver mais" | Todos |
 | `/anuncio/:id` | **Detalhe**: fotos, preço, origem, "Chamar no WhatsApp" e denúncia | Todos |
 | `/entrar` · `/cadastro` | Login e cadastro com telefone e senha, com validação ao vivo | Visitante |
 | `/publicar` | **Publicar com IA**: Entrada → Processando → Revisão → Confirmação | Morador e comércio |
 | `/termos` · `/privacidade` | Termos de uso e Política de privacidade | Todos |
+| `/confirmar-telefone` | **Confirmar o WhatsApp** antes de publicar | Logado |
+| `/recuperar-senha` | Recuperar a senha com o código | Visitante |
+| `/convite/:codigo` | Convite para o dono confirmar o anúncio | Com o link |
 | `/meus-anuncios` · `/perfil` | Os anúncios da pessoa e a conta | Logado |
 | `/negocio/*` | Área do comércio: destaque e selo | Comércio |
 | `/equipe/*` | Moderação: fila, denúncias, selos, painel, usuários e categorias | Moderador |
@@ -216,6 +220,21 @@ Tudo em SQL versionado, em `supabase/migrations/`, para rodar na ordem:
 | `004_funcoes_fora_da_api.sql` | Move as funções de apoio para o schema `privado` (zera os avisos do Security Advisor) |
 | `005_convites.sql` | **Convites:** o ISAC importa o grupo e o dono confirma pelo link. Um convite por pessoa, lista do SAIR e limpeza em 7 dias |
 | `006_whatsapp_da_conta.sql` | O WhatsApp do anúncio do morador é sempre o telefone da conta |
+| `007_limite_da_ia.sql` | Limite diário de análises com IA por morador |
+| `008_moderar_anuncio.sql` | Aprovar, pedir ajuste ou recusar, com histórico |
+| `009_fotos.sql` | Fotos dos anúncios no Storage |
+| `010_denuncias.sql` | Denúncias, com proteção contra abuso |
+| `011_usuarios_e_categorias.sql` | Suspender e reativar contas; ligar e ordenar categorias |
+| `012_comercio.sql` | Destaque com preço fixo no banco e selo |
+| `013_foto_de_perfil.sql` | Foto de perfil |
+| `014_painel_de_impacto.sql` | Painel de impacto, só com números somados |
+| `015_acompanhar_convite.sql` | O link do convite vira acompanhamento do anúncio |
+| `016_painel_series.sql` | Séries por dia e por mês para os gráficos |
+| `017_confirmar_telefone.sql` | Confirmar o telefone pelo WhatsApp |
+| `018_codigo_de_recuperacao.sql` | Código de recuperação da senha |
+| `019_busca_sem_acento.sql` | Busca que ignora acentos |
+| `020_senha_provisoria.sql` | Senha provisória gerada pela equipe |
+| `021_whatsapp_confirmado_publico.sql` | Selo público "WhatsApp confirmado" (só sim ou não) |
 
 **Regras que o banco garante, mesmo que o front erre:**
 - Todo anúncio nasce **pendente** e só a moderação aprova.
@@ -277,7 +296,7 @@ O passo a passo está em [supabase/GUIA-IA.md](supabase/GUIA-IA.md), e os exempl
 - 🙈 **Dados mínimos:** os nomes de quem escreveu no grupo não vão para a IA, e as conversas reais **não entram no repositório**.
 - 📱 **Só o dono publica:** o anúncio usa o número da conta. Os anúncios dos outros viram convite, com consentimento e "responda SAIR".
 - ⚖️ **Responsabilidade:** a pessoa aceita que o anúncio é dela, no cadastro e em cada publicação, como o ISAC pediu.
-- 🧪 **Testado:** 60 testes tentam burlar o banco, fingindo ser visitante, morador e moderador.
+- 🧪 **Testado:** mais de 200 verificações em SQL no banco, várias tentando burlar as regras como visitante, morador e moderador.
 
 O checklist completo está em [docs/07-seguranca-e-lgpd.md](docs/07-seguranca-e-lgpd.md).
 
@@ -324,9 +343,10 @@ Cobrar do morador esvaziaria a vitrine, que é o que dá valor ao destaque pago.
 
 | Parte | Testes | Como rodar |
 |---|---|---|
-| Motor de IA (Edge Function) | 46 | `node --test --experimental-strip-types "supabase/functions/classificar-anuncio/testes/*.test.ts"` |
-| Front-end (utils e motion) | 33 | `node --test "src/**/*.test.js"` |
-| Banco (RLS, convites, WhatsApp) | 60 | No SQL Editor do Supabase: os arquivos de `supabase/testes/` |
+| Motor de IA (Edge Function) | 50 | `node --test --experimental-strip-types "supabase/functions/classificar-anuncio/testes/*.test.ts"` |
+| Front-end (utils e motion) | 185 | `node --test "src/**/*.test.js"` |
+| Recuperar senha e senha provisória | 21 | `node --test --experimental-strip-types "supabase/functions/*senha*/testes/*.test.ts"` |
+| Banco (segurança e regras) | mais de 200 | No SQL Editor do Supabase: os arquivos de `supabase/testes/` |
 
 Os testes da IA rodam **sem internet**: uma "IA falsa" responde, e os exemplos usam nomes e telefones fictícios. Para medir a IA de verdade há o `testes/avaliar-ia.ts` (meta: 85% de acerto na categoria).
 
@@ -377,9 +397,11 @@ isac-conecta/
 │   ├── styles/                    # Tokens do design system
 │   └── utils/                     # Preço, data, leitura do .txt, validações
 └── supabase/
-    ├── migrations/                # 001 a 006: tabelas, regras, RLS e convites
+    ├── migrations/                # 001 a 021: tabelas, regras, RLS e funções
     ├── functions/
-    │   └── classificar-anuncio/   # A API da IA (Deno + TypeScript)
+    │   ├── classificar-anuncio/   # A API da IA (Deno + TypeScript)
+    │   ├── recuperar-senha/       # Troca a senha com o código
+    │   └── senha-provisoria/      # Senha temporária gerada pela equipe
     ├── testes/                    # Testes de segurança do banco
     ├── seed.sql                   # Dados da demo
     ├── GUIA-BANCO.md
@@ -398,8 +420,20 @@ isac-conecta/
 - [x] Área do comércio: destaque, selo de verificado e Termo de Destaque
 - [x] Painel de impacto, com a barra rumo aos R$ 2.000 por mês
 - [x] Termos de uso, Política de privacidade e Termo de Destaque (versão 1.1)
-- [ ] Confirmar o telefone pelo WhatsApp antes de publicar (banco pronto; faltam as telas)
+- [x] Confirmar o telefone pelo WhatsApp antes de publicar
+- [x] Recuperar a senha (código de recuperação e senha provisória)
+- [ ] Pix real (hoje é simulado)
+- [ ] Integração com a WhatsApp Business Platform
 - [ ] **Melhorar com IA** para o comércio
+- [ ] **Página do comércio** com link próprio (ver abaixo)
+
+### Próximas fases: página do comércio (a implementar)
+
+Cada comércio terá uma página própria no ISAC Conecta, com link para compartilhar no grupo de WhatsApp. A proposta não é substituir o grupo, e sim complementá-lo: o grupo continua sendo o lugar da conversa, e a página guarda o que o comércio oferece, sem se perder entre as mensagens.
+
+- **Fase 1:** página com os anúncios aprovados do comércio e botão "Copiar link pro grupo".
+- **Fase 2:** catálogo digital, em que a IA separa itens e preços a partir da mensagem colada, com revisão do comerciante e moderação.
+- **Fase 3:** novos modelos de página conforme o tipo de negócio.
 
 O passo a passo de cada etapa está em [docs/08-etapas.md](docs/08-etapas.md) e as decisões em [docs/10-decisoes.md](docs/10-decisoes.md).
 
