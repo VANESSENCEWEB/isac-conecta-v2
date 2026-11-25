@@ -3,6 +3,7 @@ import Botao from '../../components/Botao.jsx'
 import { errosDoRascunho, resumoDaRevisao, rascunhosProntos } from '../../utils/rascunhoAnuncio.js'
 import CardRevisao from './CardRevisao.jsx'
 import PassosPublicar from './PassosPublicar.jsx'
+import FalaDaIA from './FalaDaIA.jsx'
 
 // Conta quantos cards compartilham cada grupo da IA.
 // Recebe os rascunhos.
@@ -71,8 +72,9 @@ export default function RevisaoPublicar({
 
       <header className="publicar__intro">
         <h1>Confira antes de enviar</h1>
-        <p>A IA organizou a conversa. Ajuste o que ela não acertou ou descarte o que não quer enviar.</p>
       </header>
+
+      <FalaDaIA texto="A IA organizou a conversa. Ajuste o que ela não acertou ou descarte o que não quer enviar." />
 
       {fonte === 'local' ? (
         <Alerta tipo="atencao" titulo="IA indisponível, confira com atenção">
@@ -134,6 +136,9 @@ export default function RevisaoPublicar({
         ) : null}
         <Botao tipo="primario" icone className="botao--largo" desabilitado={!pronto} onClick={onContinuar}>
           {textoDoContinuar(resumo.total)}
+        </Botao>
+        <Botao tipo="secundario" className="botao--largo" onClick={onVoltar}>
+          Voltar
         </Botao>
       </div>
     </section>

@@ -93,6 +93,7 @@ export function ProvedorSessao({ children }) {
     }
 
     return {
+      id: conta?.id || '',
       papel,
       papelConta: conta?.papel || null,
       atualizarConta,

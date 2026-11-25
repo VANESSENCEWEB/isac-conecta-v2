@@ -1,13 +1,13 @@
 import Botao from '../../components/Botao.jsx'
 import Alerta from '../../components/Alerta.jsx'
-import { nomeDaCategoria, textoDoPreco } from '../../utils/rascunhoAnuncio.js'
-import { AvisoResponsabilidade } from './AvisosPublicar.jsx'
 import PassosPublicar from './PassosPublicar.jsx'
+import PreviaDoAnuncio from './PreviaDoAnuncio.jsx'
 
-// Quarto passo: a caixa de responsabilidade é obrigatória para enviar.
+// Quarto passo: a prévia de cada anúncio e a declaração obrigatória para enviar.
 // Recebe os rascunhos, se a caixa está marcada, a mudança da caixa,
 // se está enviando, o erro, o voltar e o confirmar.
-// Devolve o resumo, a caixa e o botão. Sem a caixa, o botão fica desabilitado.
+// Devolve as prévias, a declaração e o botão. Sem marcar a declaração, o botão fica desabilitado.
+// Os links abrem em outra aba, para a pessoa não perder o que já montou aqui.
 export default function ConfirmacaoPublicar({
   rascunhos,
   aceitou,
@@ -30,31 +30,44 @@ export default function ConfirmacaoPublicar({
         </p>
       </header>
 
-      <ul className="publicar__resumo">
+      <div className="publicar__previas">
         {rascunhos.map((rascunho) => (
-          <li key={rascunho.chave}>
-            <strong>{rascunho.titulo}</strong>
-            <span>
-              {nomeDaCategoria(rascunho.categoria)}
-              {' · '}
-              {textoDoPreco(rascunho.precoTexto, rascunho.tipoPreco)}
-              {rascunho.bairro ? ` · ${rascunho.bairro}` : ''}
-            </span>
-          </li>
+          <PreviaDoAnuncio key={rascunho.chave} rascunho={rascunho} />
         ))}
-      </ul>
-
-      <AvisoResponsabilidade />
-
-      <div className="publicar__aceite">
-        <input
-          id="aceite-responsabilidade"
-          type="checkbox"
-          checked={aceitou}
-          onChange={(evento) => onAceitar(evento.target.checked)}
-        />
-        <label htmlFor="aceite-responsabilidade">Li e aceito: o anúncio é de minha responsabilidade</label>
       </div>
+
+      <section className="publicar__declaracao" aria-labelledby="titulo-declaracao">
+        <h2 id="titulo-declaracao">Sua declaração</h2>
+        <p>
+          O ISAC só disponibiliza o espaço. Quem anuncia responde pela veracidade das informações, pela existência
+          do produto ou serviço e pela legalidade da oferta.
+        </p>
+
+        <div className="publicar__aceite">
+          <input
+            id="aceite-responsabilidade"
+            type="checkbox"
+            checked={aceitou}
+            onChange={(evento) => onAceitar(evento.target.checked)}
+          />
+          <label htmlFor="aceite-responsabilidade">
+            Li e aceito os{' '}
+            <a href="/termos" target="_blank" rel="noopener noreferrer">
+              Termos de uso
+            </a>{' '}
+            e a{' '}
+            <a href="/privacidade" target="_blank" rel="noopener noreferrer">
+              Política de privacidade
+            </a>
+            . Declaro que as informações {rascunhos.length === 1 ? 'deste anúncio são verdadeiras' : 'destes anúncios são verdadeiras'}{' '}
+            e que {rascunhos.length === 1 ? 'ele não está' : 'eles não estão'} na lista do{' '}
+            <a href="/termos" target="_blank" rel="noopener noreferrer">
+              que é proibido anunciar
+            </a>
+            .
+          </label>
+        </div>
+      </section>
 
       {erro ? (
         <Alerta tipo="erro" titulo="Não foi possível enviar">
@@ -71,6 +84,9 @@ export default function ConfirmacaoPublicar({
           onClick={onConfirmar}
         >
           {enviando ? 'Enviando…' : 'Enviar para a moderação'}
+        </Botao>
+        <Botao tipo="secundario" className="botao--largo" desabilitado={enviando} onClick={onVoltar}>
+          Voltar
         </Botao>
       </div>
     </section>

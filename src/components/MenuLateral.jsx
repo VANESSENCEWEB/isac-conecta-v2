@@ -4,8 +4,9 @@ import { Link, useLocation } from 'react-router-dom'
 import { linksDeContato } from '../dados/contatosIsac.js'
 import useAcessibilidade from '../hooks/useAcessibilidade.js'
 import useGavetaAberta from '../hooks/useGavetaAberta.js'
+import useSairDaConta from '../hooks/useSairDaConta.js'
 import { useSessao } from '../hooks/useSessao.js'
-import { IconeCasa, IconeEscudo, IconeLista, IconePessoa, IconeSeta } from './Icones.jsx'
+import { IconeCasa, IconeEscudo, IconeLista, IconePessoa, IconeSair, IconeSeta } from './Icones.jsx'
 import { OPCOES_ACESSIBILIDADE as OPCOES } from './OpcoesAcessibilidade.jsx'
 import './MenuLateral.css'
 
@@ -143,6 +144,7 @@ function GrupoDeLinks({ titulo, itens }) {
 // Devolve o menu, ou nada quando está fechado.
 export default function MenuLateral({ aberto, onFechar }) {
   const { logado } = useSessao()
+  const { saindo, aoSair, erro: erroAoSair } = useSairDaConta(onFechar)
   const { preferencias, alternar } = useAcessibilidade()
   const { pathname } = useLocation()
   const painelRef = useRef(null)
@@ -197,7 +199,7 @@ export default function MenuLateral({ aberto, onFechar }) {
                 <span className="menu-lateral__icone-botao" aria-hidden="true">
                   <IconePessoa />
                 </span>
-                Meu perfil
+                Minha área
               </Link>
             </div>
           ) : (
@@ -229,6 +231,17 @@ export default function MenuLateral({ aberto, onFechar }) {
             </div>
           </section>
 
+          {logado ? (
+            <div className="menu-lateral__sair">
+              <button type="button" className="botao botao--perigo-contorno botao--largo" onClick={aoSair} disabled={saindo}>
+                <span className="menu-lateral__icone-botao" aria-hidden="true">
+                  <IconeSair />
+                </span>
+                {saindo ? 'Saindo…' : 'Sair da conta'}
+              </button>
+              {erroAoSair ? <p className="menu-lateral__erro" role="alert">{erroAoSair}</p> : null}
+            </div>
+          ) : null}
         </div>
 
         <footer className="menu-lateral__rodape">

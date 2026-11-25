@@ -3,6 +3,7 @@ import Alerta from '../components/Alerta.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
 import ProcessandoIA from '../components/motion/ProcessandoIA.jsx'
 import { useCategoriasLigadas } from '../hooks/useCategoriasLigadas.js'
+import { acharAutorLembrado, esquecerAutor, lembrarAutor, lerAutorLembrado } from '../utils/autorLembrado.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { useConfirmacaoTelefone } from '../hooks/useConfirmacaoTelefone.js'
 import AvisoConfirmarTelefone from './publicar/AvisoConfirmarTelefone.jsx'
@@ -69,7 +70,7 @@ const TAMANHO_MAXIMO_DO_ARQUIVO = 5 * 1024 * 1024
 // Não recebe propriedades. O bairro da conta completa o card quando a IA não acha.
 // Devolve o passo atual, dentro da casca com cabeçalho e barra.
 export default function Publicar() {
-  const { bairro, nome, telefone, papel } = useSessao()
+  const { id: idDaConta, bairro, nome, telefone, papel } = useSessao()
   // Morador: o WhatsApp de todos os cards é o da conta, travado (D16).
   // Comércio verificado e moderação podem usar outro número (o banco também confere).
   const whatsappTravado = papel === 'morador' ? whatsappDaConta(telefone) : ''
@@ -245,7 +246,17 @@ export default function Publicar() {
       return
     }
 
-    // Várias pessoas: o campo fica vazio até ela escolher quem é.
+    // Várias pessoas: se ela já escolheu o próprio nome numa importação anterior
+    // (guardado só neste aparelho) e esse nome está no arquivo, já usa as mensagens dela.
+    // A tela mostra quem foi escolhido, com "Não sou eu · trocar" para corrigir.
+    const lembrado = acharAutorLembrado(quemEscreveu, lerAutorLembrado(idDaConta))
+
+    if (lembrado) {
+      usarMensagensDe(lido, lembrado)
+      return
+    }
+
+    // Senão, o campo fica vazio até ela escolher quem é.
     setTexto('')
     setAvisoCorte('')
   }
@@ -255,12 +266,16 @@ export default function Publicar() {
   // Não devolve valor.
   function escolherAutor(nomeDoAutor) {
     usarMensagensDe(conversaCompleta, nomeDoAutor)
+    // Guarda neste aparelho para a próxima importação já vir escolhida.
+    lembrarAutor(idDaConta, nomeDoAutor)
   }
 
   // Volta para a lista, para escolher outro nome.
   // Não recebe argumentos.
   // Não devolve valor.
   function trocarAutor() {
+    // "Não sou eu": o nome guardado estava errado, então esquece.
+    esquecerAutor(idDaConta)
     setAutorEscolhido('')
     setTexto('')
     setAvisoCorte('')

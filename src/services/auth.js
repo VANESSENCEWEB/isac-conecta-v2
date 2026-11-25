@@ -266,7 +266,7 @@ export async function temCodigoDeRecuperacao() {
 // Lê a frase de erro que a Edge Function mandou (ela sempre responde { erro: "frase" }).
 // Recebe o erro devolvido por functions.invoke.
 // Devolve a frase, ou vazio se não houver uma.
-async function fraseDaFuncao(erro) {
+export async function fraseDaFuncao(erro) {
   try {
     const corpo = await erro?.context?.json?.()
     return typeof corpo?.erro === 'string' ? corpo.erro : ''

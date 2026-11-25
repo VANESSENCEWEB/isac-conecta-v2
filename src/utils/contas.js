@@ -100,6 +100,28 @@ export function linkDoAviso(telefone, nome) {
   return `https://wa.me/55${numero}?text=${encodeURIComponent(mensagem)}`
 }
 
+// Monta o link do WhatsApp com a senha provisória, para a equipe mandar para a pessoa.
+// Recebe o telefone da conta (só números, com DDD), o nome e a senha provisória.
+// Devolve o link (https://wa.me/55...?text=...) ou vazio se o telefone ou a senha não servirem.
+// A mensagem é codificada com encodeURIComponent.
+export function linkDaSenhaProvisoria(telefone, nome, senha) {
+  const numero = String(telefone || '').replace(/\D/g, '')
+  const senhaLimpa = String(senha || '').trim()
+
+  if (!/^[0-9]{10,11}$/.test(numero) || !senhaLimpa) {
+    return ''
+  }
+
+  const primeiroNome = String(nome || '').trim().split(/\s+/)[0] || ''
+  const mensagem =
+    `Olá${primeiroNome ? `, ${primeiroNome}` : ''}! Aqui é a equipe do ISAC Conecta. ` +
+    `Esta é a sua senha provisória: ${senhaLimpa}\n\n` +
+    'Entre no app com o seu telefone e essa senha. Depois, em Perfil → Trocar senha, escolha uma senha só sua, ' +
+    'e em Meus dados gere um novo código de recuperação. Não passe a senha para ninguém.'
+
+  return `https://wa.me/55${numero}?text=${encodeURIComponent(mensagem)}`
+}
+
 // Limpa o texto da busca de contas: tira o que pode quebrar o filtro do banco.
 // Recebe o texto digitado.
 // Devolve { tipo: "telefone" | "nome" | "", valor }.

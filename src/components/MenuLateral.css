@@ -326,3 +326,23 @@
     animation: none;
   }
 }
+
+.menu-lateral__erro {
+  margin: 0;
+  color: var(--cor-status-recusado-texto);
+  font-size: 0.875rem;
+}
+
+/* Sair: último item do corpo, um botão do mesmo tamanho e fonte dos outros (um por linha). */
+.menu-lateral__sair {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.menu-lateral__sair .botao {
+  min-height: 48px;
+  max-width: none;
+  white-space: nowrap;
+}

@@ -42,11 +42,11 @@
 
 .detalhe__galeria {
   position: relative;
-  height: 300px;
+  height: 240px; /* celular: foto menor para o título, o preço e o contato caberem na primeira tela */
   background: var(--cor-borda-padrao);
 }
 
-.detalhe__galeria img,
+.detalhe__galeria > img,
 .detalhe__sem-foto {
   width: 100%;
   height: 100%;
@@ -88,19 +88,6 @@
 .detalhe__acao--favorito {
   right: 16px;
   color: var(--cor-texto-link);
-}
-
-.detalhe__contador {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  padding: 4px 10px;
-  border-radius: var(--raio-pilula);
-  background: rgb(20 36 28 / 75%);
-  color: var(--cor-texto-inverso);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
 }
 
 .detalhe__copia {
@@ -150,10 +137,10 @@
 .detalhe h1 {
   margin: 8px 0 0;
   font-family: var(--fonte-titulo);
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 800;
-  line-height: 33px;
-  letter-spacing: -0.9px;
+  line-height: 29px;
+  letter-spacing: -0.8px;
 }
 
 .detalhe__preco {
@@ -174,6 +161,10 @@
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
+}
+
+.detalhe__selos-autor {
+  margin: 8px 0 0;
 }
 
 .detalhe__meta svg {
@@ -376,11 +367,17 @@
 }
 
 .detalhe__contato {
+  position: sticky;
+  z-index: 4;
+  bottom: calc(88px + var(--espaco-2)); /* acima da barra de baixo do app (72px + folga) */
+  margin: var(--espaco-4) var(--espaco-3) 0;
+  border-radius: 24px;
+  box-shadow: var(--sombra-nav);
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 14px var(--lado, var(--espaco-5));
-  border-top: 1px solid var(--cor-borda-padrao);
+  border: 1px solid var(--cor-borda-padrao);
   background: var(--cor-fundo-superficie);
 }
 
@@ -406,7 +403,6 @@
   width: auto;
   max-width: none;
   flex: 1;
-  min-height: 56px;
   text-decoration: none;
 }
 
@@ -438,12 +434,22 @@
   outline-offset: 3px;
 }
 
+/* O botão de contato dentro do resumo só existe no computador */
+.detalhe__contato-topo {
+  display: none;
+}
+
+/* A tira de miniaturas só cabe no computador */
+.detalhe__galeria .galeria-fotos__tira {
+  display: none;
+}
+
 /* No desktop a foto fica ao lado do texto e acompanha a rolagem. */
 @media (min-width: 900px) {
   .detalhe {
     display: grid;
     grid-template-columns: minmax(320px, 1.1fr) minmax(320px, 0.9fr);
-    column-gap: 32px;
+    column-gap: 40px;
     align-items: start;
     padding: 8px var(--lado, 32px) 32px;
   }
@@ -451,20 +457,28 @@
   /* O botão Voltar ocupa a linha inteira, acima da foto e do texto. */
   .detalhe__topo-voltar {
     grid-column: 1 / -1;
-    padding: 0 0 var(--espaco-4);
+    padding: 0 0 var(--espaco-3);
   }
 
-  /* A coluna estica até a altura do texto ao lado (align-self: stretch).
-     A foto presa (sticky) não sai dela: para antes da barra de preço. */
   .detalhe__coluna-foto {
     align-self: stretch;
   }
 
+  /* A foto grande + as miniaturas cabem na altura da tela, sem rolar para ver o anúncio */
   .detalhe__galeria {
     position: sticky;
     top: 96px;
-    height: min(460px, 70vh);
-    overflow: hidden;
+    height: min(560px, calc(100vh - 220px));
+    min-height: 380px;
+    border-radius: 26px;
+    background: none;
+  }
+
+  .detalhe__galeria .galeria-fotos__tira {
+    display: flex;
+  }
+
+  .detalhe__galeria .galeria-fotos__palco {
     border-radius: 26px;
   }
 
@@ -479,17 +493,39 @@
     padding-left: 0;
   }
 
-  .detalhe__contato {
-    grid-column: 1 / -1;
-    margin-top: 8px;
-    border: 1px solid var(--cor-borda-padrao);
-    border-radius: 24px;
+  /* O topo do texto (selo da categoria) começa na mesma linha do topo da foto.
+     Sem padding em cima, as duas colunas partem da mesma linha da grade. */
+  .detalhe__texto .detalhe__resumo {
+    padding-top: 0;
   }
 
-  .detalhe__whatsapp {
-    flex: 0 1 420px;
-    max-width: 420px;
-    margin-left: auto;
+  /* Blocos mais juntos: título, preço e contato na primeira tela */
+  .detalhe__texto .detalhe__bloco {
+    padding-top: var(--espaco-4);
+  }
+
+  .detalhe h1 {
+    font-size: 28px;
+    line-height: 31px;
+  }
+
+  .detalhe__preco {
+    margin-top: 6px;
+  }
+
+  .detalhe__contato-topo {
+    display: block;
+    margin-top: var(--espaco-4);
+  }
+
+  .detalhe__contato-topo .detalhe__whatsapp {
+    width: 100%;
+    max-width: none;
+  }
+
+  /* No computador a barra de baixo some: o botão já está junto do preço */
+  .detalhe__contato {
+    display: none;
   }
 }
 
@@ -510,4 +546,52 @@
 .detalhe__selo-destaque svg {
   width: 12px;
   height: 12px;
+}
+
+/* "Você também pode gostar": ocupa a largura toda, abaixo da foto e do texto. */
+.detalhe__semelhantes {
+  grid-column: 1 / -1;
+  padding: var(--espaco-6) var(--lado, var(--espaco-5)) 0;
+}
+
+.detalhe__semelhantes-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-3);
+}
+
+.detalhe__semelhantes-ver {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--cor-texto-link);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.detalhe__semelhantes-ver:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
+.detalhe__semelhantes-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
+}
+
+@media (min-width: 768px) {
+  .detalhe__semelhantes-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-4);
+  }
+}
+
+@media (min-width: 900px) {
+  .detalhe__semelhantes {
+    padding: var(--espaco-8) 0 0;
+  }
 }

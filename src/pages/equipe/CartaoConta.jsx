@@ -6,6 +6,7 @@ import { IconeConversa } from '../../components/Icones.jsx'
 import { linkDoAviso, textoDaSuspensao } from '../../utils/contas.js'
 import { mascararWhatsapp } from '../../utils/rascunhoAnuncio.js'
 import FolhaSuspensao from './FolhaSuspensao.jsx'
+import SenhaProvisoria from './SenhaProvisoria.jsx'
 
 const NOMES_DOS_PAPEIS = { morador: 'Morador', comercio: 'Comércio', moderador: 'Equipe ISAC' }
 
@@ -68,20 +69,23 @@ export default function CartaoConta({ conta, comLink = true, folhaAberta, envian
       ) : (
         <div className="analise__decisoes">
           {aviso ? (
-            <a className="botao botao--secundario" href={aviso} target="_blank" rel="noopener noreferrer">
-              Avisar no WhatsApp
+            <a className="botao botao--secundario" href={aviso} target="_blank" rel="noopener noreferrer" aria-label="Avisar no WhatsApp">
+              Avisar
             </a>
           ) : null}
           {conta.foto ? (
             <Botao tipo="perigo-contorno" onClick={onRemoverFoto} desabilitado={enviando}>Remover foto</Botao>
           ) : null}
           {daEquipe ? null : conta.suspensa ? (
-            <Botao tipo="destaque" onClick={onReativar} desabilitado={enviando}>{enviando ? 'Salvando…' : 'Reativar conta'}</Botao>
+            <Botao tipo="destaque" onClick={onReativar} desabilitado={enviando} rotuloAcessivel="Reativar conta">{enviando ? 'Salvando…' : 'Reativar'}</Botao>
           ) : (
             <Botao tipo="perigo-contorno" onClick={onAbrirSuspender} desabilitado={enviando}>Suspender</Botao>
           )}
         </div>
       )}
+
+      {/* Para quem perdeu a senha e o código de recuperação (D25, camada 2). Some para a equipe. */}
+      {folhaAberta ? null : <SenhaProvisoria conta={conta} />}
 
       {!folhaAberta && erroServidor ? (
         <Alerta tipo="erro" titulo="Não deu certo">{erroServidor}</Alerta>

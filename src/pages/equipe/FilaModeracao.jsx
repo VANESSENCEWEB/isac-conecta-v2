@@ -1,58 +1,95 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Alerta from '../../components/Alerta.jsx'
+import Avatar from '../../components/Avatar.jsx'
 import Botao from '../../components/Botao.jsx'
 import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
 import { IconeAviso, IconeCamadas } from '../../components/Icones.jsx'
-import { buscarCategoria } from '../../dados/categorias.js'
+import { buscarCategoria, categorias } from '../../dados/categorias.js'
 import { listarFila } from '../../services/moderacao.js'
 import { tempoNaFila } from '../../utils/decisaoModeracao.js'
 import { formatarPreco } from '../../utils/formatarPreco.js'
 import './Equipe.css'
 
-// Texto "3 anúncios esperando", no singular quando for um.
-// Recebe a quantidade.
-// Devolve a frase.
-function textoDaFila(quantidade) {
-  return quantidade === 1 ? '1 anúncio esperando' : `${quantidade} anúncios esperando`
-}
-
-// Um item da fila: título, categoria, preço, quem publicou, há quanto tempo e os avisos.
+// Um item da fila: foto, categoria, título, preço, quem publicou e os avisos.
+// O título abre a Análise (o cartão inteiro é clicável por ele); o nome de quem publicou
+// abre a conta dessa pessoa. A foto de perfil aumenta ao passar o mouse.
 // Recebe o anúncio.
-// Devolve o card, que abre a Análise.
+// Devolve o card.
 function ItemDaFila({ anuncio }) {
   const categoria = buscarCategoria(anuncio.categoria)
   const preco = formatarPreco(anuncio)
 
   return (
     <li>
-      <Link className={anuncio.alertaIa ? 'fila__item fila__item--alerta' : 'fila__item'} to={`/equipe/anuncio/${anuncio.id}`}>
-        <span className="fila__topo">
-          <span className={`fila__selo fila__selo--${categoria.circulo}`}>{categoria.selo}</span>
-          <span className="fila__tempo">{tempoNaFila(anuncio.criadoEm)}</span>
+      <article className={anuncio.alertaIa ? 'fila__item fila__item--alerta fila__card' : 'fila__item fila__card'}>
+        <span className="fila__miniatura">
+          {anuncio.fotos[0] ? <img src={anuncio.fotos[0]} alt="" loading="lazy" /> : <span className="fila__sem-foto">Sem foto</span>}
         </span>
-        <span className="fila__titulo">{anuncio.titulo}</span>
-        <span className="fila__linha">
-          {preco.principal}
-          {preco.sufixo} · {anuncio.bairro} · por {anuncio.nomeAnunciante}
-          {anuncio.origem === 'importado' ? ' · do grupo' : ''}
-        </span>
+        <div className="fila__corpo">
+          <div className="fila__topo">
+            <span className={`fila__selo fila__selo--${categoria.circulo}`}>{categoria.selo}</span>
+            <span className="fila__tempo">{tempoNaFila(anuncio.criadoEm)}</span>
+          </div>
+          <h3 className="fila__titulo">
+            <Link className="fila__abrir" to={`/equipe/anuncio/${anuncio.id}`}>{anuncio.titulo}</Link>
+          </h3>
+          <p className="fila__preco">
+            {preco.principal}
+            {preco.sufixo}
+          </p>
+          <p className="fila__linha">
+            {anuncio.bairro}
+            {anuncio.origem === 'importado' ? ' · do grupo' : ''}
+          </p>
+        </div>
+        <div className="fila__autor">
+          <Link className="fila__autor-link" to={`/equipe/usuarios/${anuncio.autorId}`} title={`Abrir a conta de ${anuncio.nomeAnunciante}`}>
+            <Avatar nome={anuncio.nomeAnunciante} foto={anuncio.fotoAutor} className="fila__avatar" />
+            <span className="fila__autor-nome">{anuncio.nomeAnunciante}</span>
+          </Link>
+          <span className="fila__tempo">Publicado {tempoNaFila(anuncio.criadoEm)}</span>
+        </div>
         {anuncio.alertaIa ? (
-          <span className="fila__aviso fila__aviso--golpe">
+          <p className="fila__aviso fila__aviso--golpe">
             <IconeAviso />
             {anuncio.alertaIa}
-          </span>
+          </p>
         ) : null}
         {anuncio.repetidos > 0 ? (
-          <span className="fila__aviso fila__aviso--repetido">
+          <p className="fila__aviso fila__aviso--repetido">
             <IconeCamadas />
             {anuncio.repetidos === 1 ? 'Já existe 1 anúncio igual' : `Já existem ${anuncio.repetidos} anúncios iguais`}
-          </span>
+          </p>
         ) : null}
-      </Link>
+      </article>
     </li>
   )
+}
+
+// Um número do resumo do topo (painel da fila).
+// Recebe o rótulo, o valor e, se quiser, uma classe de destaque.
+// Devolve o bloco.
+function NumeroDoResumo({ rotulo, valor, destaque = '' }) {
+  return (
+    <div className={`resumo__item ${destaque}`}>
+      <dt>{rotulo}</dt>
+      <dd>{valor}</dd>
+    </div>
+  )
+}
+
+// Aplica os filtros e a ordem da tela à lista.
+// Recebe os anúncios, a categoria ('todos' = todas), se é só com alerta e a ordem ('antigos' ou 'recentes').
+// Devolve a lista nova, sem mexer na original.
+function filtrarELista(anuncios, categoria, soAlerta, ordem) {
+  const lista = anuncios.filter((anuncio) => (categoria === 'todos' || anuncio.categoria === categoria) && (!soAlerta || anuncio.alertaIa))
+
+  return lista.sort((a, b) => {
+    const diferenca = new Date(a.criadoEm).getTime() - new Date(b.criadoEm).getTime()
+    return ordem === 'recentes' ? -diferenca : diferenca
+  })
 }
 
 // Fila de moderação (RF31): anúncios pendentes, do mais antigo para o mais novo.
@@ -61,6 +98,9 @@ function ItemDaFila({ anuncio }) {
 export default function FilaModeracao() {
   const [carga, setCarga] = useState({ pronta: false, anuncios: [], erro: '' })
   const [tentativa, setTentativa] = useState(0)
+  const [categoria, setCategoria] = useState('todos')
+  const [soAlerta, setSoAlerta] = useState(false)
+  const [ordem, setOrdem] = useState('antigos')
 
   // Busca a fila ao abrir (e de novo ao tocar em "Atualizar").
   // "viva" ignora a resposta se a pessoa saiu da tela antes.
@@ -87,6 +127,9 @@ export default function FilaModeracao() {
   }
 
   const comAlerta = carga.anuncios.filter((anuncio) => anuncio.alertaIa).length
+  const repetidos = carga.anuncios.filter((anuncio) => anuncio.repetidos > 0).length
+  const maisAntigo = carga.anuncios.length ? tempoNaFila(carga.anuncios.reduce((a, b) => (new Date(a.criadoEm) < new Date(b.criadoEm) ? a : b)).criadoEm) : '—'
+  const visiveis = useMemo(() => filtrarELista(carga.anuncios, categoria, soAlerta, ordem), [carga.anuncios, categoria, soAlerta, ordem])
 
   return (
     <CascaPagina>
@@ -95,12 +138,45 @@ export default function FilaModeracao() {
         <header className="equipe__cabeca">
           <p className="equipe__olho">EQUIPE ISAC · MODERAÇÃO</p>
           <h1>Fila de anúncios</h1>
-          <p>
-            {carga.pronta ? textoDaFila(carga.anuncios.length) : 'Carregando a fila…'}
-            {comAlerta > 0 ? ` · ${comAlerta} com alerta da IA` : ''}
-          </p>
-          <Botao tipo="secundario" onClick={atualizar} desabilitado={!carga.pronta}>Atualizar</Botao>
+          <p>Todo anúncio novo espera aqui. Abra um para conferir o texto original, a foto e decidir: aprovar, ajustar ou recusar.</p>
         </header>
+
+        <dl className="resumo" aria-label="Resumo da fila">
+          <NumeroDoResumo rotulo="Esperando" valor={carga.pronta ? carga.anuncios.length : '…'} />
+          <NumeroDoResumo rotulo="Com alerta da IA" valor={carga.pronta ? comAlerta : '…'} destaque={comAlerta > 0 ? 'resumo__item--alerta' : ''} />
+          <NumeroDoResumo rotulo="Com repetidos" valor={carga.pronta ? repetidos : '…'} />
+          <NumeroDoResumo rotulo="Mais antigo" valor={carga.pronta ? maisAntigo : '…'} />
+        </dl>
+
+        <div className="barra-filtros">
+          <div className="barra-filtros__chips" role="group" aria-label="Filtrar por categoria">
+            {categorias.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={categoria === item.id ? 'equipe__filtro equipe__filtro--ativo' : 'equipe__filtro'}
+                aria-pressed={categoria === item.id}
+                onClick={() => setCategoria(item.id)}
+              >
+                {item.nome}
+              </button>
+            ))}
+          </div>
+          <div className="barra-filtros__opcoes">
+            <label className="barra-filtros__check">
+              <input type="checkbox" checked={soAlerta} onChange={(evento) => setSoAlerta(evento.target.checked)} />
+              Só com alerta da IA
+            </label>
+            <label className="barra-filtros__ordem">
+              Ordem
+              <select value={ordem} onChange={(evento) => setOrdem(evento.target.value)}>
+                <option value="antigos">Mais antigos primeiro</option>
+                <option value="recentes">Mais recentes primeiro</option>
+              </select>
+            </label>
+            <Botao tipo="secundario" onClick={atualizar} desabilitado={!carga.pronta}>Atualizar</Botao>
+          </div>
+        </div>
 
         {carga.erro ? (
           <Alerta tipo="erro" titulo="Não foi possível carregar a fila">
@@ -115,8 +191,12 @@ export default function FilaModeracao() {
           </div>
         ) : null}
 
+        {carga.pronta && !carga.erro && carga.anuncios.length > 0 && visiveis.length === 0 ? (
+          <p className="equipe__nota">Nenhum anúncio com esses filtros.</p>
+        ) : null}
+
         <ul className="fila" aria-busy={!carga.pronta}>
-          {carga.anuncios.map((anuncio) => (
+          {visiveis.map((anuncio) => (
             <ItemDaFila key={anuncio.id} anuncio={anuncio} />
           ))}
         </ul>

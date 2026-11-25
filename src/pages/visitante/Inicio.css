@@ -327,7 +327,6 @@
 .inicio__acoes .botao {
   width: 100%;
   max-width: none;
-  min-height: 52px;
 }
 
 /* "Já tenho conta" fica claro sobre o fundo verde. */

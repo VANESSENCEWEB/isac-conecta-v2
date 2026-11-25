@@ -14,3 +14,8 @@ verify_jwt = true
 # A proteção é o código de recuperação, com bloqueio de 30 min depois de 5 erros (migration 018).
 verify_jwt = true
 
+[functions.senha-provisoria]
+# true = a chamada precisa de um token válido do Supabase.
+# A função ainda confere, por dentro, se é um usuário logado E se ele é da equipe do ISAC
+# (o banco decide, migration 020). A chave anon sozinha não basta.
+verify_jwt = true

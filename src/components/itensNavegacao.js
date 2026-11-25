@@ -85,11 +85,8 @@ const CABECALHO_POR_PERFIL = {
     { id: 'negocio', rotulo: 'Meu negócio', para: '/negocio' },
     { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
   ],
+  // A equipe não tem links no topo: tudo fica no menu que abre no nome dela (sem item repetido).
   moderador: [
-    { id: 'vitrine', rotulo: 'Vitrine', para: '/vitrine' },
-    { id: 'fila', rotulo: 'Fila', para: '/equipe/fila' },
-    { id: 'denuncias', rotulo: 'Denúncias', para: '/equipe/denuncias' },
-    { id: 'painel', rotulo: 'Painel', para: '/equipe/painel' },
   ],
 }
 
@@ -101,7 +98,7 @@ const ATALHOS_POR_PERFIL = {
     {
       titulo: 'Minha conta',
       itens: [
-        { id: 'perfil', rotulo: 'Meu perfil', para: '/perfil' },
+        { id: 'perfil', rotulo: 'Minha área', para: '/perfil' },
         { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
         { id: 'salvos', rotulo: 'Salvos', para: LINK_DOS_SALVOS },
         { id: 'historico', rotulo: 'Vistos e contatos', para: '/perfil?aba=historico' },
@@ -125,7 +122,7 @@ const ATALHOS_POR_PERFIL = {
     {
       titulo: 'Minha conta',
       itens: [
-        { id: 'perfil', rotulo: 'Meu perfil', para: '/perfil' },
+        { id: 'perfil', rotulo: 'Minha área', para: '/perfil' },
         { id: 'anuncios', rotulo: 'Meus anúncios', para: '/meus-anuncios' },
         { id: 'salvos', rotulo: 'Salvos', para: LINK_DOS_SALVOS },
         { id: 'dados', rotulo: 'Meus dados', para: '/perfil?aba=dados' },
@@ -166,6 +163,20 @@ const ATALHOS_POR_PERFIL = {
 // Devolve os grupos, ou uma lista vazia para o visitante (ele ainda não tem conta).
 export function atalhosDaConta(papel) {
   return ATALHOS_POR_PERFIL[papel] || []
+}
+
+// Atalhos do submenu da conta, no cabeçalho do computador: os mesmos de atalhosDaConta,
+// sem os itens que já são links no próprio cabeçalho (nada aparece duas vezes no topo).
+// Recebe o papel.
+// Devolve os grupos que sobraram (grupo vazio some).
+export function atalhosDoSubmenu(papel) {
+  const noTopo = new Set(itensDoCabecalho(papel).map((item) => item.para))
+  // A equipe não tem "Vitrine" no topo, então o submenu abre com ela.
+  const vitrine = papel === 'moderador' ? [{ titulo: 'Ver o app', itens: [{ id: 'vitrine', rotulo: 'Vitrine do bairro', para: '/vitrine' }] }] : []
+
+  return [...vitrine, ...atalhosDaConta(papel)]
+    .map((grupo) => ({ ...grupo, itens: grupo.itens.filter((item) => !noTopo.has(item.para)) }))
+    .filter((grupo) => grupo.itens.length > 0)
 }
 
 // Nome curto do perfil, para mostrar no menu da conta e no rodapé.

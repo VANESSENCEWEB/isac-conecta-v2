@@ -4,7 +4,7 @@ import Botao from '../../components/Botao.jsx'
 import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import { Campo } from '../../components/Campo.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
-import { IconeConversa } from '../../components/Icones.jsx'
+import { IconeAviso, IconeConversa, IconeEscudo, IconeRelogio } from '../../components/Icones.jsx'
 import { confirmarTelefoneDeAlguem } from '../../services/telefone.js'
 import {
   codigoDaMensagem,
@@ -18,6 +18,15 @@ import './Equipe.css'
 // Frase para quando o código não bate (o banco devolve false e conta 1 tentativa).
 const CODIGO_ERRADO =
   'O código não bate com o que a pessoa gerou. Confira os 6 números. Depois de 5 erros, ela precisa gerar outro no app.'
+
+// As 4 etapas do fluxo, de quem pede até quem publica. "quem" diz de quem é cada etapa;
+// a etapa da equipe ("aqui") é a que esta tela resolve.
+const ETAPAS = [
+  { quem: 'A pessoa', titulo: 'Pede o código no app', texto: 'Ao tentar publicar, o app mostra um código de 6 números e um botão para abrir o WhatsApp.' },
+  { quem: 'A pessoa', titulo: 'Manda para o ISAC', texto: 'A mensagem chega no WhatsApp do ISAC já escrita, com o código dentro.' },
+  { quem: 'Equipe ISAC', titulo: 'Você confere aqui', texto: 'Copie o número de quem mandou e a mensagem, cole no formulário e confirme.', aqui: true },
+  { quem: 'A pessoa', titulo: 'Já pode publicar', texto: 'A conta fica com o telefone confirmado. Avise a pessoa na mesma conversa.' },
+]
 
 // Tela da equipe: confere a mensagem que chegou no WhatsApp do ISAC (D24, etapa 3).
 // Não recebe argumentos.
@@ -95,8 +104,22 @@ export default function ConfirmarWhatsapp() {
         <header className="equipe__cabeca">
           <p className="equipe__olho">EQUIPE ISAC · WHATSAPP</p>
           <h1>Confirmar WhatsApp</h1>
-          <p>Quem quer publicar manda um código para o WhatsApp do ISAC. Confira a mensagem aqui.</p>
+          <p>
+            Antes de publicar, cada pessoa precisa provar que o telefone é dela. Ela manda um código para o WhatsApp do ISAC e
+            a equipe confirma aqui. Leva menos de um minuto.
+          </p>
         </header>
+
+        <ol className="etapas" aria-label="Como funciona a confirmação">
+          {ETAPAS.map((etapa, indice) => (
+            <li key={etapa.titulo} className={etapa.aqui ? 'etapas__item etapas__item--aqui' : 'etapas__item'}>
+              <span className="etapas__numero" aria-hidden="true">{indice + 1}</span>
+              <p className="etapas__quem">{etapa.quem}{etapa.aqui ? ' · você está aqui' : ''}</p>
+              <h2 className="etapas__titulo">{etapa.titulo}</h2>
+              <p className="etapas__texto">{etapa.texto}</p>
+            </li>
+          ))}
+        </ol>
 
         <div className="confirmar-equipe">
           <section className="confirmar-equipe__cartao" aria-labelledby="titulo-conferir">
@@ -190,20 +213,29 @@ export default function ConfirmarWhatsapp() {
 
           <aside className="confirmar-equipe__ajuda" aria-labelledby="titulo-como">
             <h2 id="titulo-como" className="analise__rotulo">
-              Como conferir
+              Antes de confirmar
             </h2>
-            <ol className="confirmar-equipe__passos">
-              <li>Abra a conversa no WhatsApp do ISAC.</li>
-              <li>Copie o número de quem mandou e a mensagem com o código.</li>
-              <li>Cole aqui e confirme. Depois, avise a pessoa.</li>
-            </ol>
-            <p className="equipe__nota">
-              <strong>Use o número da conversa</strong>, não um número escrito na mensagem: é ele que prova que o
-              telefone é da pessoa.
-            </p>
-            <p className="equipe__nota">
-              O código vale 24 horas. Depois de 5 tentativas erradas, a pessoa gera outro no app.
-            </p>
+            <div className="dica">
+              <IconeEscudo />
+              <p>
+                <strong>Use o número da conversa</strong>
+                Copie do topo do WhatsApp, não um número escrito dentro da mensagem. É ele que prova que o telefone é da pessoa.
+              </p>
+            </div>
+            <div className="dica">
+              <IconeRelogio />
+              <p>
+                <strong>O código vale 24 horas</strong>
+                Depois de 5 tentativas erradas, a pessoa precisa gerar outro código no app.
+              </p>
+            </div>
+            <div className="dica dica--atencao">
+              <IconeAviso />
+              <p>
+                <strong>Não bate?</strong>
+                Peça para ela conferir os 6 números ou gerar um código novo. Nunca confirme sem o código.
+              </p>
+            </div>
           </aside>
         </div>
       </main>

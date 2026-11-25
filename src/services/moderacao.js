@@ -15,7 +15,7 @@ const COLUNAS_DA_MODERACAO = `
   id, titulo, descricao, preco, tipo_preco, whatsapp, bairro, cidade, detalhes,
   origem, grupo_duplicado, destaque_ate, criado_em, status, autor_id,
   categorias ( slug ),
-  perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em ),
+  perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em, foto ),
   anuncio_fotos ( id, caminho, ordem ),
   anuncio_texto_original ( texto_original ),
   anuncio_alerta_ia ( alerta )
@@ -51,6 +51,7 @@ function montarItemDaModeracao(linha, repetidos = new Map()) {
     status: linha.status,
     criadoEm: linha.criado_em,
     autorId: linha.autor_id, // para abrir a página da conta de quem publicou
+    fotoAutor: linha.perfis?.foto || '', // foto de perfil de quem publicou (a moderação pode ver)
     textoOriginal: linha.anuncio_texto_original?.texto_original || '',
     alertaIa: linha.anuncio_alerta_ia?.alerta || '',
     repetidos: quantos > 1 ? quantos - 1 : 0, // quantos outros anúncios iguais existem

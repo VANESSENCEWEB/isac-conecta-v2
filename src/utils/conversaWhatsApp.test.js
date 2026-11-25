@@ -10,6 +10,7 @@ import {
   nomeParaMostrar,
   pareceConversaDoWhatsApp,
   sugerirAutor,
+  filtrarAutores,
 } from './conversaWhatsApp.js'
 
 const IPHONE = [
@@ -98,4 +99,19 @@ test('mensagens só com foto ficam de fora (a IA lê texto)', () => {
 test('entende as quebras de linha especiais do iPhone (U+2028)', () => {
   const conversa = '[22/10/2026, 17:43:20] Ana: Vendo bolo\u2028Chama no zap\n[22/10/2026, 17:44:00] Bia: oi'
   assert.equal(filtrarPorAutor(conversa, 'Ana'), '[22/10/2026, 17:43:20] Ana: Vendo bolo\nChama no zap')
+})
+
+test('sugere pelo primeiro nome quando só um autor tem esse primeiro nome', () => {
+  const autores = [{ nome: '~ Vanessa Lima 🌸' }, { nome: 'Carlos' }]
+  assert.equal(sugerirAutor(autores, { nome: 'Vanessa Rafaella' }), '~ Vanessa Lima 🌸')
+  assert.equal(sugerirAutor([{ nome: 'Vanessa A' }, { nome: 'Vanessa B' }], { nome: 'Vanessa Rafaella' }), '', 'duas Vanessas: não adivinha')
+})
+
+test('busca de autor por letra, apelido ou pedaço do número', () => {
+  const autores = [{ nome: '~ Jéssica 🌸' }, { nome: 'Carlos Tintas' }, { nome: '+55 81 97777-0000' }]
+  assert.equal(filtrarAutores(autores, '').length, 3, 'busca vazia mostra todos')
+  assert.deepEqual(filtrarAutores(autores, 'jess').map((a) => a.nome), ['~ Jéssica 🌸'])
+  assert.deepEqual(filtrarAutores(autores, 'TINT').map((a) => a.nome), ['Carlos Tintas'])
+  assert.deepEqual(filtrarAutores(autores, '7777').map((a) => a.nome), ['+55 81 97777-0000'])
+  assert.equal(filtrarAutores(autores, 'zzz').length, 0)
 })

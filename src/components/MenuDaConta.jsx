@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import useFecharAoSair from '../hooks/useFecharAoSair.js'
 import { useSessao } from '../hooks/useSessao.js'
 import { sair } from '../services/auth.js'
-import { atalhosDaConta, nomeDoPerfil } from './itensNavegacao.js'
+import { atalhosDoSubmenu, nomeDoPerfil } from './itensNavegacao.js'
 import './MenuDaConta.css'
 
 // Primeira letra do nome, para o círculo do botão.
@@ -42,7 +42,7 @@ export default function MenuDaConta() {
   const caixaRef = useRef(null)
   const botaoRef = useRef(null)
   const idSubmenu = useId()
-  const grupos = atalhosDaConta(papel)
+  const grupos = atalhosDoSubmenu(papel)
 
   // Fecha o submenu. Recebe se o foco deve voltar para o botão (true quando foi pelo teclado).
   // useCallback: a mesma função entre os desenhos, para não religar os avisos de teclado e clique à toa.
@@ -69,7 +69,7 @@ export default function MenuDaConta() {
     }
   }
 
-  if (!logado || !grupos.length) {
+  if (!logado) {
     return null
   }
 

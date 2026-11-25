@@ -1,7 +1,8 @@
 import { baseDasFotos, obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
-import { converterAnuncio, limparTextoDaBusca } from '../utils/converterAnuncio.js'
+import { converterAnuncio, limparTextoDaBusca, tirarAcentos } from '../utils/converterAnuncio.js'
 import { enviarFotos } from './fotos.js'
 import { tipoDoErro } from '../utils/erroDoBanco.js'
+import { ordenarSemelhantes } from '../utils/semelhantes.js'
 import {
   alertaParaGuardar,
   idsDosGrupos,
@@ -250,7 +251,7 @@ export const ANUNCIOS_POR_PAGINA = 20
 // "perfis!anuncios_autor_id_fkey" diz qual ligação usar: anúncio e perfil também
 // se ligam pelos favoritos, e sem esse nome o Supabase não sabe qual escolher.
 const COLUNAS_DA_VITRINE = `
-  id, titulo, descricao, preco, tipo_preco, whatsapp, bairro, cidade, detalhes,
+  id, autor_id, titulo, descricao, preco, tipo_preco, whatsapp, bairro, cidade, detalhes,
   origem, destaque_ate, criado_em,
   categorias!inner ( slug ),
   perfis!anuncios_autor_id_fkey ( nome, verificado, criado_em, foto ),
@@ -280,7 +281,9 @@ function aplicarFiltros(consulta, { busca = '', categoria = 'todos', bairro = ''
   }
 
   if (texto) {
-    resultado = resultado.or(`titulo.ilike.%${texto}%,descricao.ilike.%${texto}%`)
+    // Procura na coluna busca_texto (título + descrição sem acento, migration 019).
+    // O texto digitado também perde o acento: "fogao" acha "Fogão".
+    resultado = resultado.ilike('busca_texto', `%${tirarAcentos(texto)}%`)
   }
 
   return resultado
@@ -425,6 +428,43 @@ export async function buscarAnuncio(id) {
   }
 
   return { anuncio: data ? converterAnuncio(data, new Date(), baseDasFotos()) : null, erro: '' }
+}
+
+// Busca anúncios parecidos com o que a pessoa está vendo (para o fim do Detalhe).
+// Primeiro pega os da mesma categoria e do mesmo bairro; se faltar, completa com
+// a mesma categoria de outros bairros. Nunca traz o próprio anúncio.
+// Recebe o anúncio aberto e quantos quer (padrão 4).
+// Devolve { anuncios, erro }. Se falhar, a tela só esconde a seção (não é crítico).
+export async function buscarSemelhantes(anuncio, limite = 4) {
+  if (!anuncio || !pareceId(anuncio.id) || !supabaseEstaConfigurado()) {
+    return { anuncios: [], erro: '' }
+  }
+
+  try {
+    const supabase = obterSupabase()
+    const agora = new Date().toISOString()
+
+    // Uma consulta: mesma categoria, no ar, sem o anúncio atual, mais novos primeiro.
+    // Pede o dobro do limite para sobrar material depois de ordenar por bairro.
+    let consulta = supabase.from('anuncios').select(COLUNAS_DA_VITRINE)
+    consulta = aplicarFiltros(consulta, { categoria: anuncio.categoria })
+    consulta = consulta
+      .neq('id', anuncio.id)
+      .or(`destaque_ate.is.null,destaque_ate.lte.${agora}`)
+      .order('criado_em', { ascending: false })
+      .limit(limite * 4)
+
+    const { data, error } = await consulta
+
+    if (error) {
+      return { anuncios: [], erro: 'Não foi possível carregar anúncios parecidos.' }
+    }
+
+    const convertidos = (data || []).map((linha) => converterAnuncio(linha, new Date(), baseDasFotos()))
+    return { anuncios: ordenarSemelhantes(convertidos, anuncio.bairro).slice(0, limite), erro: '' }
+  } catch {
+    return { anuncios: [], erro: 'Não foi possível carregar anúncios parecidos.' }
+  }
 }
 
 // Lista os bairros que têm anúncio no ar, para o painel "Onde buscar".

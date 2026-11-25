@@ -218,7 +218,8 @@
 }
 
 .folha-filtros__rodape {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* Limpar e Ver anúncios com a mesma largura */
   align-items: center;
   gap: 12px;
   padding: 12px var(--espaco-5) max(16px, env(safe-area-inset-bottom));
@@ -226,22 +227,11 @@
   background: var(--cor-fundo-pagina);
 }
 
-.folha-filtros__limpar {
-  min-height: 48px;
-  padding: 0 12px;
-  border: 0;
-  background: transparent;
-  color: var(--cor-acao-principal);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
+.folha-filtros__limpar,
 .folha-filtros__aplicar {
-  flex: 1;
-  min-height: 48px;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
 }
 
 .folha-filtros button:focus-visible {

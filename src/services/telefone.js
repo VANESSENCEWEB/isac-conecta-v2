@@ -106,3 +106,30 @@ export async function confirmarTelefoneDeAlguem({ telefone, codigo }) {
 
   return { confirmado: data === true, erro: '' }
 }
+
+// Pergunta ao banco se o WhatsApp de QUEM ANUNCIOU já foi confirmado pela equipe.
+// Lê só o sim/não público (perfis.whatsapp_confirmado, migration 021): nunca o telefone.
+// Recebe o id de quem anunciou.
+// Devolve true, false ou null. null = não deu para saber (banco sem a 021, sem internet...),
+// e nesse caso a tela simplesmente não mostra o selo, em vez de mostrar "não confirmado" sem certeza.
+export async function buscarWhatsappConfirmadoDoAutor(autorId) {
+  if (!autorId || !supabaseEstaConfigurado()) {
+    return null
+  }
+
+  try {
+    const { data, error } = await obterSupabase()
+      .from('perfis')
+      .select('whatsapp_confirmado')
+      .eq('id', autorId)
+      .maybeSingle()
+
+    if (error || !data) {
+      return null
+    }
+
+    return data.whatsapp_confirmado === true
+  } catch {
+    return null
+  }
+}

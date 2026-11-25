@@ -126,6 +126,8 @@ export function converterAnuncio(linha, agora = new Date(), baseDasFotos = '') {
 
   return {
     id: linha.id,
+    // Quem anunciou: só serve para perguntar ao banco o sim/não "WhatsApp confirmado".
+    autorId: linha.autor_id || '',
     titulo: linha.titulo || '',
     descricao: linha.descricao || '',
     categoria: linha.categorias?.slug || 'produtos',
@@ -163,4 +165,15 @@ export function limparTextoDaBusca(texto) {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 60)
+}
+
+// Tira os acentos e deixa em minúsculas, igual ao que o banco faz na coluna busca_texto (migration 019).
+// Assim "Fogão", "FOGÃO" e "fogao" viram todos "fogao".
+// Recebe o texto da busca (já limpo por limparTextoDaBusca).
+// Devolve o texto sem acento e em minúsculas.
+export function tirarAcentos(texto) {
+  return String(texto || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
 }

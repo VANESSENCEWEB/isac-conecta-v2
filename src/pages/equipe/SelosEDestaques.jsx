@@ -63,9 +63,9 @@ function PedidoDeSelo({ pedido, folhaAberta, enviando, erro, onAprovar, onAbrirR
   const instagram = linkDoInstagram(pedido.instagram)
 
   return (
-    <li className="conta">
+    <li className="cartao-conta">
       <div className="fila__topo">
-        <span className="conta__papel">Pedido de selo</span>
+        <span className="cartao-conta__papel">Pedido de selo</span>
         <span className="fila__tempo">{dataCurta(pedido.criado_em)}</span>
       </div>
       <h3 className="fila__titulo">{pedido.nome_comercio}</h3>
@@ -73,7 +73,7 @@ function PedidoDeSelo({ pedido, folhaAberta, enviando, erro, onAprovar, onAbrirR
         <div><dt>Endereço</dt><dd>{pedido.endereco || '—'}</dd></div>
         <div>
           <dt>Instagram</dt>
-          <dd>{instagram ? <a href={instagram} target="_blank" rel="noopener noreferrer">@{pedido.instagram}</a> : '—'}</dd>
+          <dd>{instagram ? <a href={instagram} target="_blank" rel="noopener noreferrer">@{String(pedido.instagram).replace(/^@+/, '')}</a> : '—'}</dd>
         </div>
         <div><dt>Conta</dt><dd>{pedido.perfis?.nome || '—'}{pedido.perfis?.bairro ? ` · ${pedido.perfis.bairro}` : ''}</dd></div>
       </dl>
@@ -98,7 +98,7 @@ function DestaqueDaEquipe({ destaque, folhaAberta, enviando, erro, onAprovar, on
   const emAnalise = destaque.status === 'em_analise'
 
   return (
-    <li className={emAnalise ? 'conta conta--analise' : 'conta'}>
+    <li className={emAnalise ? 'cartao-conta cartao-conta--analise' : 'cartao-conta'}>
       <div className="fila__topo">
         <span className={`convite__selo convite__selo--${situacao.classe === 'recusado' ? 'encerrado' : situacao.classe}`}>{situacao.texto}</span>
         <span className="fila__tempo">{destaque.plano} · {emReais(destaque.valor)}</span>

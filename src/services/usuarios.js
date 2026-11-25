@@ -2,6 +2,7 @@ import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
 import { telefoneEstaConfirmado } from '../utils/confirmarTelefone.js'
 import { estaSuspensa, lerBuscaDeConta } from '../utils/contas.js'
 import { tipoDoErro } from '../utils/erroDoBanco.js'
+import { fraseDaFuncao } from './auth.js'
 
 // =============================================================================
 // SERVIÇO DE USUÁRIOS (Etapa 9c · tela da equipe)
@@ -243,4 +244,41 @@ export async function buscarContaParaEquipe(perfilId) {
     anuncios: (anuncios.data || []).map((linha) => ({ id: linha.id, titulo: linha.titulo, status: linha.status, criadoEm: linha.criado_em })),
     erro: '',
   }
+}
+
+// Equipe: gera uma senha provisória para uma conta que perdeu a senha e o código de recuperação (D25, camada 2).
+// Quem decide se a equipe pode é o banco e a Edge Function, não esta tela.
+// Recebe o id da conta.
+// Devolve { senha, nome, aviso, erro }. A senha só vem desta vez: o banco não guarda.
+// Não escreve a senha em lugar nenhum (nem no console).
+export async function gerarSenhaProvisoria(perfilId) {
+  if (!supabaseEstaConfigurado()) {
+    return { senha: '', nome: '', aviso: '', erro: 'O app ainda não está ligado ao banco.' }
+  }
+
+  const { data, error } = await obterSupabase().functions.invoke('senha-provisoria', {
+    body: { perfil_id: perfilId },
+  })
+
+  if (error) {
+    const frase = await fraseDaFuncao(error)
+    const semConexao = String(error?.message || '').toLowerCase().includes('failed to send')
+
+    return {
+      senha: '',
+      nome: '',
+      aviso: '',
+      erro:
+        frase ||
+        (semConexao
+          ? 'Sem conexão. Verifique a internet e tente de novo.'
+          : 'Não deu para gerar a senha agora. Tente de novo em instantes.'),
+    }
+  }
+
+  if (!data?.ok || typeof data.senha !== 'string' || !data.senha) {
+    return { senha: '', nome: '', aviso: '', erro: 'Não deu para gerar a senha agora. Tente de novo em instantes.' }
+  }
+
+  return { senha: data.senha, nome: String(data.nome || ''), aviso: String(data.aviso || ''), erro: '' }
 }

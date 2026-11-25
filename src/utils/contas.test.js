@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { erroDaSuspensao, estaSuspensa, lerBuscaDeConta, linkDoAviso, textoDaSuspensao } from './contas.js'
+import { erroDaSuspensao, estaSuspensa, lerBuscaDeConta, linkDaSenhaProvisoria, linkDoAviso, textoDaSuspensao } from './contas.js'
 
 const AGORA = new Date('2026-10-26T12:00:00Z')
 
@@ -38,4 +38,21 @@ test('lerBuscaDeConta separa telefone de nome e limpa símbolos', () => {
   assert.deepEqual(lerBuscaDeConta('+55 81 99900-1001'), { tipo: 'telefone', valor: '81999001001' })
   assert.deepEqual(lerBuscaDeConta('Ana*,'), { tipo: 'nome', valor: 'Ana' })
   assert.deepEqual(lerBuscaDeConta('a'), { tipo: '', valor: 'a' })
+})
+
+test('linkDaSenhaProvisoria põe o 55, a senha e o caminho para trocar, e codifica a mensagem', () => {
+  const link = linkDaSenhaProvisoria('81999001001', 'Maria Souza', 'K7QM4TXD9H')
+  assert.ok(link.startsWith('https://wa.me/5581999001001?text='))
+
+  const texto = decodeURIComponent(link.split('?text=')[1])
+  assert.ok(texto.startsWith('Olá, Maria!'))
+  assert.ok(texto.includes('K7QM4TXD9H'))
+  assert.ok(texto.includes('Trocar senha'))
+  assert.ok(!link.includes(' '), 'o texto precisa estar codificado')
+})
+
+test('linkDaSenhaProvisoria devolve vazio sem telefone válido ou sem senha', () => {
+  assert.equal(linkDaSenhaProvisoria('123', 'Maria', 'K7QM4TXD9H'), '')
+  assert.equal(linkDaSenhaProvisoria('81999001001', 'Maria', ''), '')
+  assert.equal(linkDaSenhaProvisoria('81999001001', 'Maria', undefined), '')
 })

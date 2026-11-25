@@ -132,6 +132,25 @@
   color: var(--cor-verificado);
 }
 
+/* "Confirmar meu WhatsApp": link com área de toque de 44 px */
+.perfil-cartao__confirmar {
+  margin: 0;
+}
+
+.perfil-cartao__confirmar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cor-texto-link);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.perfil-cartao__confirmar a:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 2px;
+}
+
 .perfil-cartao__linha {
   margin: 0;
   color: var(--cor-texto-secundario);
@@ -139,68 +158,110 @@
 }
 
 /* --- Menu ------------------------------------------------------------------ */
+/* Celular: grade de atalhos (3 por linha), ícone colorido em cima e o nome embaixo.
+   Computador: lista na lateral, ícone e nome na mesma linha. */
 .perfil-menu ul {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espaco-2);
   margin: 0;
-  padding: 0 0 4px;
-  overflow-x: auto;
+  padding: 0;
   list-style: none;
-  scrollbar-width: thin;
 }
 
 .perfil-menu__item {
+  --tom: var(--cor-acao-principal);
   display: flex;
-  flex-shrink: 0;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 14px;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-height: 92px;
+  padding: 12px 6px 10px;
   border: 1.5px solid var(--cor-borda-padrao);
-  border-radius: var(--raio-pilula);
+  border-radius: var(--raio-card);
   background: var(--cor-fundo-superficie);
   color: var(--cor-texto-principal);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
-.perfil-menu__item svg {
-  width: 18px;
-  height: 18px;
+.perfil-menu__icone {
+  display: grid;
   flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tom) 14%, var(--cor-fundo-superficie));
+  color: var(--tom);
 }
+
+.perfil-menu__icone svg {
+  width: 22px;
+  height: 22px;
+}
+
+.perfil-menu__item--verde { --tom: var(--cor-acao-principal); }
+.perfil-menu__item--laranja { --tom: var(--cor-botao-laranja); }
+.perfil-menu__item--vermelho { --tom: #b3261e; }
+.perfil-menu__item--azul { --tom: #2457a6; }
+.perfil-menu__item--roxo { --tom: #6b3fa0; }
+.perfil-menu__item--dourado { --tom: #8a5a00; }
 
 .perfil-menu__item--ativo {
   border-color: var(--cor-acao-principal);
   background: var(--cor-status-ativo-fundo);
-  color: var(--cor-acao-principal);
 }
 
 .perfil-menu__item--sair {
+  --tom: var(--cor-status-recusado-texto);
   color: var(--cor-status-recusado-texto);
+}
+
+/* O botão Publicar anúncio ocupa a linha toda, acima dos atalhos. */
+.perfil-menu__publicar {
+  grid-column: 1 / -1;
 }
 
 @media (min-width: 900px) {
   .perfil-menu ul {
+    display: flex;
     flex-direction: column;
     gap: 2px;
     padding: var(--espaco-2);
-    overflow: visible;
     border: 1.5px solid var(--cor-borda-padrao);
     border-radius: var(--raio-card);
     background: var(--cor-fundo-superficie);
   }
 
   .perfil-menu__item {
-    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 10px;
     border-color: transparent;
     border-radius: var(--raio-medio);
     background: transparent;
+    font-size: 0.9375rem;
     text-align: left;
+  }
+
+  .perfil-menu__icone {
+    width: 32px;
+    height: 32px;
+  }
+
+  .perfil-menu__icone svg {
+    width: 18px;
+    height: 18px;
   }
 
   .perfil-menu__item:hover {
@@ -438,6 +499,17 @@
 .perfil-dado span {
   color: var(--cor-texto-secundario);
   font-size: 0.8125rem;
+}
+
+/* Botão dentro do aviso, com respiro em cima */
+.perfil-alerta-acao {
+  margin-top: var(--espaco-3);
+}
+
+/* Bloco "WhatsApp confirmado" em Meus dados */
+.perfil-dado--confirmado {
+  align-items: flex-start;
+  gap: 6px;
 }
 
 /* --- Foco visível ---------------------------------------------------------- */
@@ -986,4 +1058,109 @@
 
 .foto-perfil__botoes .botao {
   flex: 1 1 140px;
+}
+
+/* --- Chamada para publicar (a ação principal do app) ------------------------- */
+/* Menu do perfil: botão na cor de ação, o primeiro da lista. */
+.perfil-menu__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-destaque-selo);
+  color: var(--cor-acao-principal);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.perfil-menu__cta svg {
+  width: 20px;
+  height: 20px;
+}
+
+.perfil-menu__cta:hover {
+  filter: brightness(1.08);
+}
+
+.perfil-menu__cta:focus-visible {
+  outline: 3px solid var(--cor-acao-principal);
+  outline-offset: 3px;
+}
+
+/* No computador o botão ocupa a largura do menu, separado dos itens. */
+@media (min-width: 900px) {
+  .perfil-menu__publicar {
+    margin-bottom: var(--espaco-3);
+  }
+}
+
+/* Quando ainda não há anúncio: cartão chamando para o primeiro. */
+.perfil-primeiro {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border: 1.5px dashed var(--cor-acao-principal);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+  text-align: center;
+}
+
+.perfil-primeiro__titulo {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.perfil-primeiro__texto {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.9375rem;
+}
+
+.perfil-primeiro__botao {
+  align-self: center;
+  width: 100%;
+  max-width: 342px;
+}
+
+.perfil-primeiro__botao svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Pulso leve: um anel que cresce e some. Para quem pede menos movimento, fica parado. */
+.botao--pulsar {
+  animation: botao-pulsar 2.6s ease-out infinite;
+}
+
+@keyframes botao-pulsar {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor-destaque-selo) 80%, transparent);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--cor-destaque-selo) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao--pulsar {
+    animation: none;
+  }
+}
+
+/* Garante o texto branco no botão do cartão (o estilo de link do bloco não pode apagar). */
+.perfil-bloco a.botao.perfil-primeiro__botao {
+  background: var(--cor-destaque-selo);
+  color: var(--cor-acao-principal);
+  font-weight: 600;
+  text-decoration: none;
 }

@@ -13,8 +13,9 @@ import PassosPublicar from './PassosPublicar.jsx'
 // a leitura do arquivo, a remoção do arquivo, quem escreveu na conversa
 // ("Qual desses é você?"), o erro e o clique em analisar.
 // Devolve o campo, o botão de importar e o botão Processar com IA.
-// Celular: o guia "Como tirar a conversa do WhatsApp" vem primeiro, depois o campo,
-// os avisos e o botão. Computador: o campo à esquerda e o guia e os avisos à direita.
+// Celular, de cima para baixo: instrução, campo, botão Processar com IA, "ou" importar a conversa,
+// avisos e, por último, o guia "Como tirar a conversa do WhatsApp".
+// Computador: o campo e os botões à esquerda; os avisos e o guia à direita.
 export default function EntradaPublicar({
   texto,
   onTexto,
@@ -64,10 +65,6 @@ export default function EntradaPublicar({
       </header>
 
       <div className="publicar__entrada-grade">
-        <div className="publicar__entrada-guia">
-          <GuiaExportar />
-        </div>
-
         <div className="publicar__entrada-principal">
           {perguntarAutor ? null : (
             <div className="campo">
@@ -84,7 +81,24 @@ export default function EntradaPublicar({
             </div>
           )}
 
+          {perguntarAutor ? null : (
+            <div className="publicar__acao">
+              <Botao
+                tipo="primario"
+                icone
+                className="botao--largo"
+                desabilitado={!podeAnalisar}
+                onClick={onAnalisar}
+              >
+                Processar com IA
+              </Botao>
+            </div>
+          )}
+
           <div className="publicar__importar">
+            <p className="publicar__ou">
+              <span>ou, se preferir</span>
+            </p>
             <input
               ref={refArquivo}
               className="publicar__arquivo"
@@ -153,16 +167,8 @@ export default function EntradaPublicar({
           <AvisoProibido />
         </div>
 
-        <div className="publicar__acao">
-          <Botao
-            tipo="primario"
-            icone
-            className="botao--largo"
-            desabilitado={!podeAnalisar}
-            onClick={onAnalisar}
-          >
-            Processar com IA
-          </Botao>
+        <div className="publicar__entrada-guia">
+          <GuiaExportar />
         </div>
       </div>
     </section>
