@@ -5,6 +5,7 @@ import Botao from '../components/Botao.jsx'
 import { Campo, CampoSenha } from '../components/Campo.jsx'
 import CascaPagina from '../components/CascaPagina.jsx'
 import CodigoDeRecuperacao from '../components/CodigoDeRecuperacao.jsx'
+import ChaveReserva from '../components/entrar/ChaveReserva.jsx'
 import { IconeCadeado, IconeEscudo } from '../components/Icones.jsx'
 import { CONTATO_ISAC } from '../dados/contatoIsac.js'
 import { recuperarSenha } from '../services/auth.js'
@@ -19,7 +20,7 @@ import {
   senhasIguais,
 } from '../utils/validarCadastro.js'
 import PainelConta from './conta/PainelConta.jsx'
-import { ITENS_ANOTAR_CODIGO, ITENS_RECUPERAR_SENHA } from './conta/itensDosPaineis.js'
+import { ITENS_ANOTAR_CODIGO } from './conta/itensDosPaineis.js'
 import './Conta.css'
 
 const ITENS_SENHA = [
@@ -288,13 +289,8 @@ export default function RecuperarSenha() {
           </form>
         </div>
 
-        <PainelConta
-          olho="Como funciona"
-          titulo="Sua conta de volta em poucos minutos."
-          itens={ITENS_RECUPERAR_SENHA}
-          rodape="Sem e-mail e sem SMS: só o telefone e o código."
-          IconeRodape={IconeCadeado}
-        />
+        {/* Animação da recuperação (só no computador), no lugar do painel verde. */}
+        <ChaveReserva />
       </main>
     </CascaPagina>
   )

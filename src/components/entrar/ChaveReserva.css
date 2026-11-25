@@ -1,0 +1,390 @@
+/* =============================================================================
+   CHAVE RESERVA (animação da tela Esqueci minha senha)
+   Mesmo quadro verde-escuro com brilho dourado do MapaDoBairro (tela Entrar).
+   As fases vêm como classe no quadro: --digitando, --conferindo, --aberto, --novo.
+   Só cores dos tokens. No celular o quadro some (o formulário é a tela inteira).
+   ============================================================================= */
+
+.chave-reserva {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .chave-reserva {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    min-height: 640px;
+    padding: 40px 40px 32px;
+    border-radius: 32px;
+    background:
+      radial-gradient(ellipse 60% 45% at 50% 38%, color-mix(in oklch, var(--cor-destaque-selo) 30%, transparent), transparent 70%),
+      radial-gradient(rgb(255 255 255 / 4%) 1px, transparent 1.5px) 0 0 / 16px 16px,
+      linear-gradient(170deg, var(--cor-acao-principal) 0%, var(--cor-acao-principal-pressionado) 100%);
+    color: var(--cor-texto-inverso);
+    box-shadow: var(--sombra-destaque);
+  }
+}
+
+/* ---------- Título ---------- */
+
+.chave-reserva__olho {
+  margin: 0 0 10px;
+  color: var(--cor-destaque-selo);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+}
+
+.chave-reserva h2 {
+  max-width: 380px;
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 34px;
+  letter-spacing: -0.6px;
+}
+
+/* ---------- Palco (o desenho) ---------- */
+
+.chave-reserva__palco {
+  position: relative;
+  flex: 1;
+  min-height: 370px;
+}
+
+/* Tudo no palco é centralizado na horizontal pelo meio. */
+.chave-reserva__anel,
+.chave-reserva__trava,
+.chave-reserva__aviso,
+.chave-reserva__cartao {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* Anel tracejado em volta do cadeado: gira enquanto o código é conferido. */
+.chave-reserva__anel {
+  top: 4px;
+  width: 196px;
+  height: 196px;
+  border: 2px dashed color-mix(in oklch, var(--cor-destaque-selo) 55%, transparent);
+  border-radius: 50%;
+  transition: border-color 400ms ease, scale 400ms ease;
+}
+
+.chave-reserva--conferindo .chave-reserva__anel {
+  border-color: var(--cor-destaque-selo);
+  scale: 1.06;
+  animation: chave-anel-gira 1.3s linear infinite;
+}
+
+.chave-reserva--aberto .chave-reserva__anel,
+.chave-reserva--novo .chave-reserva__anel {
+  border-style: solid;
+  border-color: color-mix(in oklch, var(--cor-destaque-selo) 35%, transparent);
+}
+
+/* ---------- Cadeado ---------- */
+
+.chave-reserva__trava {
+  top: 36px;
+  width: 120px;
+  height: 130px;
+}
+
+.chave-reserva__cadeado {
+  display: block;
+  overflow: visible;
+  color: var(--cor-texto-inverso);
+}
+
+.chave-reserva__corpo {
+  fill: var(--cor-texto-inverso);
+  transition: fill 400ms ease;
+}
+
+.chave-reserva__furo {
+  fill: var(--cor-acao-principal);
+}
+
+/* A alça gira pela perna da direita quando o cadeado abre. */
+.chave-reserva__alca {
+  transform-box: view-box;
+  transform-origin: 88px 58px;
+  transition: transform 500ms cubic-bezier(0.3, 1.4, 0.5, 1), color 400ms ease;
+}
+
+.chave-reserva--conferindo .chave-reserva__cadeado {
+  animation: chave-cadeado-treme 420ms ease-in-out 2 300ms;
+}
+
+.chave-reserva--aberto .chave-reserva__alca,
+.chave-reserva--novo .chave-reserva__alca {
+  transform: translateY(-12px) rotate(-22deg);
+}
+
+.chave-reserva--aberto .chave-reserva__corpo,
+.chave-reserva--novo .chave-reserva__corpo {
+  fill: var(--cor-destaque-selo);
+}
+
+/* Selo ✓ amarelo no canto do cadeado. */
+.chave-reserva__ok {
+  position: absolute;
+  top: 46px;
+  right: -18px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--cor-acao-principal);
+  border-radius: 50%;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-acao-principal);
+  scale: 0;
+  transition: scale 400ms cubic-bezier(0.2, 0.8, 0.2, 1.4);
+}
+
+.chave-reserva--aberto .chave-reserva__ok,
+.chave-reserva--novo .chave-reserva__ok {
+  scale: 1;
+}
+
+/* "Senha nova criada": aparece só quando o cadeado abre. */
+.chave-reserva__aviso {
+  top: 238px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--cor-destaque-selo);
+  color: var(--cor-acao-principal);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 300ms ease, transform 400ms ease;
+}
+
+.chave-reserva--aberto .chave-reserva__aviso {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Cartões do código ---------- */
+
+.chave-reserva__cartao {
+  top: 222px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 300px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-principal);
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 45%);
+  transition: opacity 400ms ease, transform 600ms cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.chave-reserva__rotulo {
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.chave-reserva__codigo {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  font-family: var(--fonte-titulo);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* Cursor piscando enquanto digita. */
+.chave-reserva__cursor {
+  width: 3px;
+  height: 26px;
+  margin-left: 3px;
+  border-radius: 2px;
+  background: var(--cor-acao-principal);
+  animation: chave-cursor-pisca 900ms steps(1) infinite;
+}
+
+.chave-reserva:not(.chave-reserva--digitando) .chave-reserva__cursor {
+  visibility: hidden;
+}
+
+/* O código antigo sobe até o cadeado e some dentro dele. */
+.chave-reserva--conferindo .chave-reserva__cartao--antigo {
+  opacity: 0;
+  transform: translateY(-150px) scale(0.35);
+}
+
+.chave-reserva--aberto .chave-reserva__cartao--antigo,
+.chave-reserva--novo .chave-reserva__cartao--antigo {
+  opacity: 0;
+  transform: translateY(-150px) scale(0.35);
+  transition: none;
+}
+
+/* O código novo chega de baixo, com borda tracejada igual à tela "Anote o código". */
+.chave-reserva__cartao--novo {
+  border: 2px dashed var(--cor-acao-principal);
+  opacity: 0;
+  transform: translateY(28px);
+  pointer-events: none;
+}
+
+.chave-reserva--novo .chave-reserva__cartao--novo {
+  opacity: 1;
+  transform: none;
+}
+
+.chave-reserva__etiqueta {
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--cor-destaque-selo) 35%, var(--cor-fundo-superficie));
+  color: var(--cor-acao-principal);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- Os 3 passos (texto de verdade) ---------- */
+
+.chave-reserva__passos {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chave-reserva__passo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 52px; /* espaço para o botão de pausar */
+  color: color-mix(in oklch, var(--cor-texto-inverso) 70%, transparent);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  transition: color 300ms ease;
+}
+
+.chave-reserva__numero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid color-mix(in oklch, var(--cor-texto-inverso) 40%, transparent);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  transition: background 300ms ease, border-color 300ms ease, color 300ms ease;
+}
+
+.chave-reserva__passo--ativo {
+  color: var(--cor-texto-inverso);
+  font-weight: 700;
+}
+
+.chave-reserva__passo--ativo .chave-reserva__numero {
+  border-color: var(--cor-destaque-selo);
+  background: var(--cor-destaque-selo);
+  color: var(--cor-acao-principal);
+}
+
+/* ---------- Botão de pausar (alvo de toque de 44 px) ---------- */
+
+.chave-reserva__pausar {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in oklch, var(--cor-texto-inverso) 35%, transparent);
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--cor-texto-inverso) 12%, transparent);
+  color: var(--cor-texto-inverso);
+  cursor: pointer;
+}
+
+.chave-reserva__pausar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.chave-reserva__pausar:hover {
+  background: color-mix(in oklch, var(--cor-texto-inverso) 22%, transparent);
+}
+
+.chave-reserva__pausar:focus-visible {
+  outline: 3px solid var(--cor-destaque-selo);
+  outline-offset: 2px;
+}
+
+/* Pausado: as animações contínuas (anel, cursor) param onde estão. */
+.chave-reserva--pausado * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Movimentos ---------- */
+
+@keyframes chave-anel-gira {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes chave-cadeado-treme {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes chave-cursor-pisca {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Quem pediu menos movimento (no menu do site): nada se mexe. */
+.chave-reserva--parado *,
+.chave-reserva--parado *::before,
+.chave-reserva--parado *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Quem pediu menos movimento no aparelho: nada se mexe. */
+@media (prefers-reduced-motion: reduce) {
+  .chave-reserva *,
+  .chave-reserva *::before,
+  .chave-reserva *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

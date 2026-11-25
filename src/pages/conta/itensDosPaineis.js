@@ -25,21 +25,3 @@ export const ITENS_ANOTAR_CODIGO = [
   },
 ]
 
-// Painel da tela "Esqueci minha senha".
-export const ITENS_RECUPERAR_SENHA = [
-  {
-    Icone: IconeCadeado,
-    titulo: 'Código de 12 letras e números.',
-    texto: 'É o que você anotou ao criar a conta, ou gerou em Perfil, na aba Meus dados.',
-  },
-  {
-    Icone: IconeVerificado,
-    titulo: 'Cada código vale uma vez.',
-    texto: 'Ao trocar a senha, nasce um código novo para você anotar.',
-  },
-  {
-    Icone: IconeEscudo,
-    titulo: 'Protegido contra tentativas.',
-    texto: 'Depois de 5 erros seguidos, a conta espera 30 minutos antes de aceitar outro.',
-  },
-]
