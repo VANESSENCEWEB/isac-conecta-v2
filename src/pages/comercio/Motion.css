@@ -1,0 +1,463 @@
+/* =============================================================================
+   MOTION DA ÁREA DO COMÉRCIO
+   Só transform e opacity nas animações que se repetem (leve no celular).
+   Quem pede "reduzir movimento" ou "Menos animação" vê tudo parado (fim do arquivo).
+   ============================================================================= */
+
+/* --- Palco: a vitrine em miniatura ----------------------------------------- */
+.palco {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.palco__tela {
+  position: relative;
+  width: min(100%, 360px);
+  height: 340px;
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-pagina);
+  color: var(--cor-texto-principal);
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / 45%);
+}
+
+.palco__rotulo {
+  position: absolute;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.palco__rotulo svg { width: 16px; height: 16px; }
+.palco__rotulo--topo { top: 14px; }
+.palco__rotulo--lista { top: 124px; }
+
+.palco__vaga,
+.palco__vizinho,
+.palco__meu {
+  position: absolute;
+  right: 16px;
+  left: 16px;
+  height: 56px;
+  border-radius: var(--raio-pequeno);
+}
+
+.palco__vaga {
+  top: 44px;
+  height: 64px;
+  border: 2px dashed var(--cor-borda-busca);
+}
+
+.palco__vizinho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: var(--cor-fundo-superficie);
+  opacity: 0.75;
+}
+
+.palco__vizinho i { width: 40px; height: 40px; border-radius: 10px; background: var(--cor-borda-padrao); }
+.palco__vizinho span { width: 50%; height: 12px; border-radius: 6px; background: var(--cor-borda-padrao); }
+.palco__vizinho--1 { top: 150px; }
+.palco__vizinho--2 { top: 214px; transition: transform 600ms ease; }
+.palco__vizinho--3 { top: 278px; }
+
+.palco__meu {
+  top: 48px;
+  z-index: 2;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 2px solid var(--cor-acao-principal);
+  background: var(--cor-fundo-superficie);
+  /* Começa lá embaixo, na lista (cena 0). */
+  transform: translateY(166px);
+  transition: transform 800ms cubic-bezier(0.34, 1.4, 0.44, 1), box-shadow 400ms ease, border-color 400ms ease;
+}
+
+.palco__meu .foto-produto {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.palco__texto {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  font-size: 0.8125rem;
+}
+
+.palco__texto strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palco__selo {
+  padding: 4px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-destaque-selo);
+  color: var(--cor-texto-principal);
+  font-size: 0.6875rem;
+  font-weight: 800;
+}
+
+.palco__meu .palco__selo {
+  opacity: 0;
+  transform: scale(2.4) rotate(-18deg);
+  transition: opacity 250ms ease, transform 450ms cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+
+/* Cena 1: o cartão "levanta" e o toque marca a escolha. */
+.palco--cena-1 .palco__meu {
+  border-color: var(--cor-acao-publicar);
+  box-shadow: 0 16px 28px -10px rgb(0 0 0 / 40%);
+  transform: translateY(166px) scale(1.06);
+}
+
+.palco__toque {
+  position: absolute;
+  top: 224px;
+  right: 56px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--cor-acao-publicar);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.palco--cena-1 .palco__toque { animation: toque 900ms ease-out 2; }
+
+/* Cenas 2 e 3: no topo, com o selo; o vizinho do meio fecha o espaço. */
+.palco--cena-2 .palco__meu,
+.palco--cena-3 .palco__meu {
+  border-color: var(--cor-destaque-selo);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-destaque-selo) 45%, transparent), 0 18px 30px -14px rgb(0 0 0 / 45%);
+  transform: translateY(0) scale(1.03);
+}
+
+.palco--cena-2 .palco__meu .palco__selo,
+.palco--cena-3 .palco__meu .palco__selo {
+  opacity: 1;
+  transform: scale(1) rotate(0);
+  transition-delay: 550ms;
+}
+
+.palco--cena-2 .palco__vizinho--2,
+.palco--cena-3 .palco__vizinho--2 { transform: translateY(0); }
+
+.palco--cena-3 .palco__meu { animation: flutuar 2s ease-in-out infinite; }
+
+/* Faixa de luz passando por cima do cartão em destaque. */
+.palco__brilho {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 85%), transparent);
+  pointer-events: none;
+  transform: translateX(-120%);
+}
+
+.palco--cena-3 .palco__brilho,
+.previa .palco__brilho { animation: brilho 2.2s ease-in-out infinite; }
+
+/* Faíscas quando chega ao topo. */
+.palco__faisca {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  z-index: 3;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--cor-destaque-selo);
+  opacity: 0;
+}
+
+.palco__faisca--1 { --x: -170px; --y: -46px; }
+.palco__faisca--2 { --x: -96px; --y: -66px; background: var(--cor-acao-publicar); }
+.palco__faisca--3 { --x: 40px; --y: -70px; }
+.palco__faisca--4 { --x: 158px; --y: -50px; background: var(--cor-acao-publicar); }
+.palco__faisca--5 { --x: -150px; --y: 52px; background: var(--cor-acao-principal); }
+.palco__faisca--6 { --x: 140px; --y: 56px; background: var(--cor-acao-principal); }
+
+.palco--cena-2 .palco__faisca { animation: faisca 900ms ease-out 600ms; }
+
+.palco__legenda {
+  min-height: 3em;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.palco__controles {
+  display: flex;
+  align-items: center;
+}
+
+.palco__passo,
+.palco__pausa {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--cor-texto-inverso);
+  font: inherit;
+  cursor: pointer;
+}
+
+.palco__passo span {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: 0 auto;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-texto-inverso);
+  opacity: 0.45;
+  transition: width 300ms ease, opacity 300ms ease;
+}
+
+.palco__passo--atual span {
+  width: 28px;
+  background: var(--cor-destaque-selo);
+  opacity: 1;
+}
+
+.palco__pausa {
+  padding: 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* --- Entradas em sequência ------------------------------------------------- */
+.heroi__texto > *,
+.numeros div,
+.produto,
+.vantagens li,
+.negocio__destaques > li {
+  animation: surgir 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--ordem, 0) * 90ms);
+}
+
+.heroi__texto > :nth-child(2) { --ordem: 1; }
+.heroi__texto > :nth-child(3) { --ordem: 2; }
+.heroi__texto > :nth-child(4) { --ordem: 3; }
+.heroi__texto > :nth-child(5) { --ordem: 4; }
+
+/* Luzes que passeiam atrás do topo verde. */
+.heroi::before,
+.heroi::after {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.heroi::before {
+  top: -160px;
+  right: -90px;
+  background: radial-gradient(circle, var(--cor-acao-publicar), transparent 68%);
+  animation: aurora 9s ease-in-out infinite alternate;
+}
+
+.heroi::after {
+  bottom: -200px;
+  left: -100px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--cor-neon-verde) 55%, transparent), transparent 68%);
+  animation: aurora 12s ease-in-out infinite alternate-reverse;
+}
+
+.heroi .palco { position: relative; z-index: 1; }
+.heroi__texto { z-index: 1; }
+
+/* --- Cartões que reagem ---------------------------------------------------- */
+.produto { transition: transform 250ms ease, box-shadow 250ms ease; }
+.produto__imagem .foto-produto { transition: transform 500ms ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  .produto:hover {
+    box-shadow: var(--sombra-card-hover);
+    transform: translateY(-6px);
+  }
+
+  .produto:hover .produto__imagem img.foto-produto { transform: scale(1.07); }
+  .plano__escolha:hover { filter: brightness(0.92); }
+}
+
+.plano__escolha { transition: transform 200ms ease, filter 200ms ease; }
+.plano__escolha:active { transform: scale(0.97); }
+
+/* Borda que gira no plano Destaque. */
+@property --giro {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.plano--destaque {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--cor-fundo-superficie), var(--cor-fundo-superficie)) padding-box,
+    conic-gradient(from var(--giro), var(--cor-acao-publicar), var(--cor-destaque-selo), var(--cor-acao-principal), var(--cor-acao-publicar)) border-box;
+  animation: girar 5s linear infinite;
+}
+
+/* --- Contratar destaque ---------------------------------------------------- */
+.previa {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 8px 12px;
+  border: 2.5px solid var(--cor-destaque-selo);
+  border-radius: var(--raio-medio);
+  animation: surgir 600ms cubic-bezier(0.34, 1.4, 0.44, 1);
+}
+
+.previa--vazia {
+  padding: var(--espaco-5);
+  border-style: dashed;
+  color: var(--cor-texto-secundario);
+  text-align: center;
+}
+
+.previa__imagem {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--raio-pequeno);
+}
+
+.previa__imagem .palco__selo {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+.escolha-anuncio,
+.plano-opcao { transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease; }
+
+.escolha-anuncio:has(input:checked) { transform: translateY(-3px); }
+
+.pix__leitor {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  left: 10px;
+  height: 3px;
+  background: var(--cor-neon-verde);
+  box-shadow: 0 0 12px var(--cor-neon-verde);
+  animation: ler 2.4s ease-in-out infinite alternate;
+}
+
+/* --- Sucesso --------------------------------------------------------------- */
+.negocio__fim-marca {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--cor-acao-principal);
+  animation: estalar 600ms cubic-bezier(0.34, 1.6, 0.64, 1) backwards;
+}
+
+.negocio__fim-marca svg {
+  width: 52px;
+  fill: none;
+  stroke: var(--cor-texto-inverso);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.negocio__fim-marca path {
+  stroke-dasharray: 40;
+  animation: desenhar 500ms ease 400ms backwards;
+}
+
+.confete i {
+  position: absolute;
+  top: -12px;
+  left: calc(var(--n) * 7% + 4%);
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--cor-destaque-selo);
+  opacity: 0;
+  animation: cair 1.8s ease-in calc(var(--n) * 70ms) 2;
+}
+
+.confete i:nth-child(3n) { background: var(--cor-acao-publicar); }
+.confete i:nth-child(3n + 1) { background: var(--cor-acao-principal); }
+
+/* --- Selo ------------------------------------------------------------------ */
+.vantagens__carimbo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-verificado-azul);
+  animation: carimbar 800ms cubic-bezier(0.34, 1.5, 0.64, 1) backwards;
+}
+
+.vantagens__carimbo svg { width: 70px; height: 70px; }
+
+.vantagens__carimbo::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--cor-destaque-selo);
+  border-radius: 50%;
+  animation: onda 2s ease-out infinite;
+}
+
+/* --- Movimentos ------------------------------------------------------------ */
+@keyframes surgir { from { opacity: 0; transform: translateY(18px); } }
+@keyframes aurora { to { transform: translate(-60px, 50px) scale(1.25); } }
+@keyframes girar { to { --giro: 360deg; } }
+@keyframes brilho { 0% { transform: translateX(-120%); } 60%, 100% { transform: translateX(300%); } }
+@keyframes flutuar { 50% { transform: translateY(-5px) scale(1.03); } }
+@keyframes toque { from { opacity: 1; transform: scale(0.3); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes faisca {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(220deg); }
+}
+@keyframes ler { to { transform: translateY(157px); } }
+@keyframes estalar { from { transform: scale(0); } }
+@keyframes desenhar { from { stroke-dashoffset: 40; } }
+@keyframes cair {
+  0% { opacity: 1; transform: translateY(0) rotate(0); }
+  100% { opacity: 0; transform: translateY(380px) rotate(420deg); }
+}
+@keyframes carimbar { from { opacity: 0; transform: scale(2) rotate(-25deg); } }
+@keyframes onda { from { opacity: 1; transform: scale(0.95); } to { opacity: 0; transform: scale(1.35); } }
+
+/* --- Menos movimento ------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .negocio *,
+  .negocio *::before,
+  .negocio *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

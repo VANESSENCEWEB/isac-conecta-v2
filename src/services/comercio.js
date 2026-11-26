@@ -1,4 +1,5 @@
-import { obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+import { baseDasFotos, obterSupabase, supabaseEstaConfigurado } from '../lib/supabase.js'
+import { fotosOrdenadas } from '../utils/converterAnuncio.js'
 import { tipoDoErro } from '../utils/erroDoBanco.js'
 
 // =============================================================================
@@ -41,7 +42,8 @@ async function idDaPessoa(supabase) {
 
 // Os anúncios da pessoa que estão no ar (só eles podem ganhar destaque).
 // Não recebe argumentos.
-// Devolve { anuncios: [{ id, titulo, destaqueAte }], erro }.
+// Devolve { anuncios: [{ id, titulo, destaqueAte, preco, tipoPreco, categoria, foto }], erro }.
+// A foto e o preço servem para mostrar cada produto na Área do comércio.
 export async function listarMeusAnunciosNoAr() {
   if (!supabaseEstaConfigurado()) {
     return { anuncios: [], erro: 'O app ainda não está ligado ao banco.' }
@@ -51,7 +53,7 @@ export async function listarMeusAnunciosNoAr() {
   const id = await idDaPessoa(supabase)
   const { data, error } = await supabase
     .from('anuncios')
-    .select('id, titulo, destaque_ate')
+    .select('id, titulo, destaque_ate, preco, tipo_preco, categorias ( slug ), anuncio_fotos ( id, caminho, ordem )')
     .eq('autor_id', id)
     .eq('status', 'ativo')
     .order('criado_em', { ascending: false })
@@ -60,7 +62,24 @@ export async function listarMeusAnunciosNoAr() {
     return { anuncios: [], erro: mensagemDoErro(error) }
   }
 
-  return { anuncios: (data || []).map((linha) => ({ id: linha.id, titulo: linha.titulo, destaqueAte: linha.destaque_ate })), erro: '' }
+  return { anuncios: (data || []).map(converterProduto), erro: '' }
+}
+
+// Arruma uma linha do banco no formato dos cartões da Área do comércio.
+// Recebe a linha de anuncios. Só passa foto com endereço seguro (fotosOrdenadas).
+// Devolve o produto. preco = null quer dizer "A combinar".
+function converterProduto(linha) {
+  const semPreco = linha.preco === null || linha.preco === undefined || linha.preco === ''
+
+  return {
+    id: linha.id,
+    titulo: linha.titulo || '',
+    destaqueAte: linha.destaque_ate,
+    preco: semPreco ? null : Number(linha.preco),
+    tipoPreco: linha.tipo_preco || 'valor',
+    categoria: linha.categorias?.slug || 'produtos',
+    foto: fotosOrdenadas(linha.anuncio_fotos, baseDasFotos())[0]?.url || '',
+  }
 }
 
 // Os destaques da pessoa, do mais novo para o mais antigo (status e histórico de pagamentos).
