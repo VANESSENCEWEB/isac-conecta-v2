@@ -814,6 +814,134 @@
   height: 22px;
 }
 
+/* --- Página própria (em breve) --------------------------------------------- */
+.pagina-propria {
+  display: grid;
+  gap: var(--espaco-5);
+  padding: var(--espaco-5) var(--espaco-4);
+  border: 2px dashed var(--cor-borda-busca);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+@media (min-width: 900px) {
+  .pagina-propria {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    align-items: center;
+    gap: var(--espaco-8);
+    padding: var(--espaco-8) 40px;
+  }
+}
+
+.pagina-propria__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+}
+
+.pagina-propria__selo {
+  padding: 4px 12px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-destaque-selo);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.negocio .pagina-propria ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagina-propria li {
+  display: flex;
+  gap: var(--espaco-3);
+}
+
+.pagina-propria li > span {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+  font-weight: 700;
+}
+
+.pagina-propria li strong { display: block; }
+
+.previa-pagina {
+  display: flex;
+  width: min(100%, 280px);
+  flex-direction: column;
+  gap: var(--espaco-3);
+  justify-self: center;
+  padding: var(--espaco-3);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-pagina);
+  box-shadow: var(--sombra-destaque);
+}
+
+.previa-pagina__endereco {
+  padding: 6px 12px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-texto-secundario);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.previa-pagina__capa {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3);
+  border-radius: var(--raio-medio);
+  background: var(--cor-acao-principal);
+  color: var(--cor-texto-inverso);
+}
+
+.previa-pagina__capa span {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--cor-fundo-superficie);
+  color: var(--cor-acao-principal);
+}
+
+.previa-pagina__capa svg { width: 22px; height: 22px; }
+
+.previa-pagina__itens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-2);
+}
+
+.previa-pagina__itens i {
+  height: 62px;
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-borda-padrao);
+}
+
+.previa-pagina__botao {
+  padding: 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-desabilitado-fundo);
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .negocio a:focus-visible,
 .negocio input:focus-visible,
 .negocio button:focus-visible {
@@ -826,6 +954,6 @@
 }
 
 /* Alto contraste: borda visível nos blocos verdes. */
-html.a11y-alto-contraste :is(.heroi, .faixa, .vantagens, .produto, .plano, .passo, .contratar__resumo) {
+html.a11y-alto-contraste :is(.heroi, .faixa, .vantagens, .produto, .plano, .pagina-propria, .passo, .contratar__resumo) {
   border: 2px solid var(--cor-borda-padrao);
 }

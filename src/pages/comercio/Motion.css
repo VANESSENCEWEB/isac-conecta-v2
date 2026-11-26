@@ -431,6 +431,19 @@
   animation: onda 2s ease-out infinite;
 }
 
+/* --- Página própria: a prévia flutua e os itens vão aparecendo -------------- */
+.previa-pagina { animation: balanco 5s ease-in-out infinite; }
+
+.previa-pagina__itens i {
+  animation: montar 4s ease-in-out infinite;
+  animation-delay: calc(var(--ordem) * 250ms);
+}
+
+.pagina-propria li { animation: surgir 600ms ease backwards; animation-delay: calc(var(--ordem) * 120ms); }
+
+@keyframes balanco { 50% { transform: translateY(-8px) rotate(1deg); } }
+@keyframes montar { 0%, 100% { opacity: 0.35; transform: scale(0.92); } 25%, 80% { opacity: 1; transform: scale(1); } }
+
 /* --- Movimentos ------------------------------------------------------------ */
 @keyframes surgir { from { opacity: 0; transform: translateY(18px); } }
 @keyframes aurora { to { transform: translate(-60px, 50px) scale(1.25); } }

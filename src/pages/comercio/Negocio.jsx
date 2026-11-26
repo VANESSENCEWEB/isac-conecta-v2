@@ -8,6 +8,7 @@ import { situacaoDoDestaque } from '../../utils/comercio.js'
 import { destaqueEstaValendo } from '../../utils/converterAnuncio.js'
 import MeusDestaques from './MeusDestaques.jsx'
 import MeusProdutos from './MeusProdutos.jsx'
+import PaginaPropria from './PaginaPropria.jsx'
 import Planos from './Planos.jsx'
 import VitrineDoDestaque from './VitrineDoDestaque.jsx'
 import './Comercio.css'
@@ -118,6 +119,7 @@ export default function Negocio() {
 
         <MeusProdutos produtos={produtos} idsEmAnalise={idsEmAnalise} pronta={pronta} />
         <Planos />
+        <PaginaPropria nome={pedido?.status === 'aprovado' ? pedido.nome_comercio : ''} />
         <MeusDestaques destaques={destaques} erro={erro} pronta={pronta} />
       </main>
     </CascaPagina>
