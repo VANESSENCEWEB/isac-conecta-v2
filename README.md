@@ -435,6 +435,16 @@ Cada comércio terá uma página própria no ISAC Conecta, com link para compart
 - **Fase 2:** catálogo digital, em que a IA separa itens e preços a partir da mensagem colada, com revisão do comerciante e moderação.
 - **Fase 3:** novos modelos de página conforme o tipo de negócio.
 
+**Como vamos implementar (Fase 1)**
+
+1. **Banco:** nova migration com o endereço curto do comércio (`slug`), único, só com letras minúsculas, números e hífen.
+2. **Quem pode ter:** conta de comércio com o selo Verificado.
+3. **Tela:** rota pública `/p/:slug`, com o nome do comércio, o selo e os anúncios aprovados.
+4. **Compartilhar:** botão "Copiar link pro grupo" na área do comércio.
+5. **Segurança:** RLS libera só o que já é público (anúncios ativos e o nome do comércio). Telefone da conta, endereço do pedido de selo e anúncios em análise não aparecem. O banco valida o `slug` e reserva nomes usados pelo site.
+
+Hoje a área do comércio mostra essa página como **"Em breve"**. O preço e o plano em que ela entra ainda serão definidos.
+
 O passo a passo de cada etapa está em [docs/08-etapas.md](docs/08-etapas.md) e as decisões em [docs/10-decisoes.md](docs/10-decisoes.md).
 
 ## 🤖 Como a IA foi usada no desenvolvimento
