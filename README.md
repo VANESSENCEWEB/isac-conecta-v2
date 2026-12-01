@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="./public/logo/logo-colorida.png" alt="Logo do ISAC Conecta: uma folha com circuitos ligada a uma vitrine de loja" width="320" />
-
 # ISAC Conecta
 
 **A IA que transforma o caos do grupo de WhatsApp na economia organizada do bairro**
