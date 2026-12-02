@@ -408,10 +408,20 @@ isac-conecta/
 - [x] Termos de uso, Política de privacidade e Termo de Destaque (versão 1.1)
 - [x] Confirmar o telefone pelo WhatsApp antes de publicar
 - [x] Recuperar a senha (código de recuperação e senha provisória)
+- [x] Meus anúncios: editar, encerrar e excluir, com o motivo quando a moderação pede ajuste
+- [x] Perfil: salvos, vistos, meus dados e trocar senha
+- [x] Fotos nos anúncios (WebP) e foto de perfil
+- [x] Equipe: gestão de usuários (suspender e reativar) e de categorias
+- [x] Busca que ignora acentos e selo público "WhatsApp confirmado"
+- [x] Versão para computador, com motion e acessibilidade (alvos de 44 px, foco visível, contraste AA)
 - [ ] Pix real (hoje é simulado)
 - [ ] Integração com a WhatsApp Business Platform
 - [ ] **Melhorar com IA** para o comércio
 - [ ] **Página do comércio** com link próprio (ver abaixo)
+- [ ] Páginas do menu (Instituto ISAC, Dicas de segurança, Notícias) e acessibilidade (VLibras e botão A+)
+- [ ] Excluir a própria conta e criar categoria pela tela
+- [ ] Contatos oficiais do ISAC (WhatsApp, Instagram e e-mail)
+- [ ] Entrega: checklist de segurança e LGPD, publicar na Vercel e ensaiar a demo
 
 ### Próximas fases: página do comércio (a implementar)
 
