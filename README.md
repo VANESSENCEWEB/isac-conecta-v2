@@ -52,56 +52,44 @@ O **ISAC Conecta** é o Projeto Integrador da Residência em Software e IA (**Gr
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="./docs/imagens/vitrine-desktop.jpg" alt="Vitrine no computador: busca, chips das seis categorias e anúncios em destaque com fotos" loading="lazy" />
+      <img src="./docs/telas/visitante/03-vitrine-mockup.jpg" alt="Vitrine no computador e no celular: busca, chips das seis categorias e anúncios em destaque com fotos" loading="lazy" />
       <br />
       <sub><b>🏠 Vitrine</b> · busca, categorias e destaques</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./docs/imagens/detalhe-desktop.jpg" alt="Detalhe do anúncio do fogão com foto, preço, origem no grupo do bairro e aviso de negociação segura" loading="lazy" />
+      <img src="./docs/telas/visitante/04-detalhe-mockup.jpg" alt="Detalhe do anúncio no computador e no celular, com foto, preço, origem no grupo do bairro e aviso de negociação segura" loading="lazy" />
       <br />
       <sub><b>📄 Detalhe</b> · origem, aviso de segurança e denúncia</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./docs/imagens/entrada-desktop.jpg" alt="Tela Publicar anúncio com campo para colar a mensagem, botão Importar conversa e o quadro do que é proibido anunciar" loading="lazy" />
+      <img src="./docs/telas/morador/02-publicar-mockup.jpg" alt="Tela Publicar anúncio no computador e no celular, com campo para colar a mensagem e botão Importar conversa" loading="lazy" />
       <br />
       <sub><b>✍️ Publicar</b> · colar a mensagem ou importar o .txt</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./docs/imagens/processando-desktop.jpg" alt="Robô da IA lendo a conversa, com os contadores de mensagens lidas, anúncios e para revisar subindo" loading="lazy" />
-      <br />
-      <sub><b>🤖 A IA trabalhando</b> · o robô lê e monta os cards</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="./docs/imagens/pronto-desktop.jpg" alt="Tela Pronto com sete anúncios organizados, um marcado como possível golpe, e o botão Revisar e publicar" loading="lazy" />
-      <br />
-      <sub><b>✅ Pronto</b> · cards montados, golpe marcado e conversas ignoradas</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="./docs/imagens/termos-desktop.jpg" alt="Página de Termos de uso e Política de privacidade do ISAC Conecta" loading="lazy" />
+      <img src="./docs/telas/visitante/09-termos-mockup.jpg" alt="Página de Termos de uso do ISAC Conecta no computador e no celular" loading="lazy" />
       <br />
       <sub><b>⚖️ Termos e Privacidade</b> · pedido do ISAC, com base na LGPD</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="./docs/imagens/vitrine-celular.jpg" alt="Vitrine no celular com a barra de navegação de baixo" width="300" loading="lazy" />
+      <img src="./docs/imagens/processando-desktop.jpg" alt="Robô da IA lendo a conversa, com os contadores de mensagens lidas, anúncios e para revisar subindo" loading="lazy" />
       <br />
-      <sub><b>📱 Celular</b> · pensado primeiro para o celular</sub>
+      <sub><b>🤖 A IA trabalhando</b> · o robô lê e monta os cards</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./docs/imagens/pronto-celular.jpg" alt="Tela Pronto da IA no celular" width="300" loading="lazy" />
+      <img src="./docs/imagens/pronto-desktop.jpg" alt="Tela Pronto com sete anúncios organizados, um marcado como possível golpe, e o botão Revisar e publicar" loading="lazy" />
       <br />
-      <sub><b>📱 IA no celular</b> · a mesma experiência na tela pequena</sub>
+      <sub><b>✅ Pronto</b> · cards montados, golpe marcado e conversas ignoradas</sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <a href="./docs/TELAS.md"><b>📱 Ver todas as telas do celular, por perfil →</b></a>
+  <a href="./docs/TELAS.md"><b>📱🖥️ Ver todas as telas (celular e computador), por perfil →</b></a>
 </p>
 
 O design completo (Visitante, Morador, Comércio e Moderador) está no Figma: [ISAC CONECTA - MOBILE](https://www.figma.com/design/znliKOBTD6lG8lu9o9GTQq).
