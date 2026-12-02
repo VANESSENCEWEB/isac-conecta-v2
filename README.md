@@ -342,8 +342,8 @@ Os testes da IA rodam **sem internet**: uma "IA falsa" responde, e os exemplos u
 
 ```bash
 # 1. Clone e instale
-git clone https://github.com/VANESSENCEWEB/isac-conecta-pi.git
-cd isac-conecta-pi
+git clone https://github.com/VANESSENCEWEB/isac-conecta-v2.git
+cd isac-conecta-v2
 npm install
 
 # 2. Configure o front (só a URL e a chave pública do Supabase)
@@ -449,7 +449,7 @@ Este é um projeto da Residência em **Software e IA**, então a IA não está s
 
 - **Uma etapa por vez**, cada uma com um objetivo claro e "como testar" escrito em [docs/08-etapas.md](docs/08-etapas.md).
 - **Regras para a IA por escrito:** o [AGENTS.md](AGENTS.md) diz como o código deve ser (comentado em português, funções pequenas, segurança e LGPD) e o que nunca pode acontecer (chaves no código, dados pessoais no console, anúncio sem moderação).
-- **Laboratório e versão publicada:** o desenvolvimento passo a passo, com uma branch e um pull request por entrega (mais de 70), fica no repositório privado `isac-conecta-v2`. Depois de testada e aprovada pela Vanessa, cada entrega é copiada para este repositório, que é o que vai ao ar.
+- **Histórico aberto:** o desenvolvimento passo a passo, com uma branch e um pull request por entrega (66 pull requests, em [docs/HISTORICO.md](docs/HISTORICO.md)), está neste repositório, `isac-conecta-v2`, que é a versão entregue. Os commits mostram quando cada agente de código (Cursor e Claude) foi usado.
 - **Nada entra sem conferência:** testes automáticos (JavaScript e SQL), prints de cada tela no celular e no computador ([docs/TELAS.md](docs/TELAS.md)) e revisão no navegador antes de publicar.
 
 ## 👥 Time 05
