@@ -27,6 +27,20 @@ Os dados vêm do Git e foram conferidos em 02/12/2026. Onde a pessoa mandou o pr
 | **Demetrius Moura** | Motor de IA | Módulo IA 1 · Extração: identificação de anúncios, extração de informações, interface de teste e documentação (prompt versionado, validação da resposta e leitor de exportação do WhatsApp). Não está integrado ao v2, que tem motor de IA próprio (função `classificar-anuncio`) | Pasta `ia-extracao`, no Pull Request #3 do `bko-isac-conecta` (ainda aberto, sem merge) | [Pull Request #3](https://github.com/Thawanaaa/bko-isac-conecta/pull/3): 5 commits de Demetrius581 e 5 arquivos (`extracao.js`, `index.html`, `prompt_v1.txt`, `README.md`, `testes.md`), todos de 02/12/2026. Relato do próprio Demetrius |
 | **Luan** | Front-end | A confirmar | A confirmar | Nenhum commit identificado nos repositórios do grupo até 02/12/2026 |
 
+## Resumo em 3 linhas: Thawana e James
+
+Estas duas pessoas ainda não enviaram o próprio relato. As 3 linhas abaixo foram escritas por **Vanessa Lima a partir dos commits** dos repositórios, e valem até a confirmação deles.
+
+**Thawana (front-end)**
+- **O que fez:** estrutura do front BKO (Next.js), tela de denúncias, filtros, componente que exige autenticação, contexto do usuário logado, interfaces do banco, endpoints de administração de usuários e perfis, confirmação de senha e validação de e-mail.
+- **Onde está:** repositório `Thawanaaa/bko-isac-conecta`, nas branches `main`, `dev`, `thawana.dantas/filtros` e `thawana.dantas/telas-denuncia`.
+- **Como provar:** 16 commits dela, de 13/10 a 15/11/2026. No repositório: `git log --author="Thawana"`.
+
+**James Silva (back-end e banco)**
+- **O que fez:** API com Supabase, papéis e RLS, moderação, JWT com renovação, tratamento de erro, migrations, módulo de comunidade, anúncios aprovados, endpoints de administração e validação de e-mail. No front, login e cadastro e a integração com o banco.
+- **Onde está:** repositório `jamessilva-unicap/api-isac-conecta` (`main` e `@james.silva/autenticacao-permissoes`). No front: `@james.silva/login-cadastro` e `@james.silva/integração-bko-banco-de-dados`.
+- **Como provar:** 17 commits na API (13/10 a 15/11/2026) e 2 no front. Os commits dele aparecem com mais de um e-mail: `git shortlog -sne --all`.
+
 ## Como conferir
 
 No repositório de cada um, na pasta do projeto:
