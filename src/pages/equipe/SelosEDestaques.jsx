@@ -57,13 +57,14 @@ function FolhaMotivo({ titulo, botao, enviando, erro, onConfirmar, onCancelar })
 }
 
 // Um pedido de selo: dados enviados e as decisões (RF35).
-// Recebe o pedido, a folha aberta, se está salvando, o erro e as ações.
+// Recebe o pedido, a posição na lista (animação em sequência), a folha aberta, se está salvando,
+// o erro e as ações.
 // Devolve o item da lista.
-function PedidoDeSelo({ pedido, folhaAberta, enviando, erro, onAprovar, onAbrirRecusa, onRecusar, onCancelar }) {
+function PedidoDeSelo({ pedido, posicao, folhaAberta, enviando, erro, onAprovar, onAbrirRecusa, onRecusar, onCancelar }) {
   const instagram = linkDoInstagram(pedido.instagram)
 
   return (
-    <li className="cartao-conta">
+    <li className="cartao-conta entra" style={{ '--n': Math.min(posicao, 8) }}>
       <div className="fila__topo">
         <span className="cartao-conta__papel">Pedido de selo</span>
         <span className="fila__tempo">{dataCurta(pedido.criado_em)}</span>
@@ -91,14 +92,15 @@ function PedidoDeSelo({ pedido, folhaAberta, enviando, erro, onAprovar, onAbrirR
 }
 
 // Um destaque: anúncio, comércio, plano e as decisões (RN06).
-// Recebe o destaque, a folha aberta, se está salvando, o erro e as ações.
+// Recebe o destaque, a posição na lista (animação em sequência), a folha aberta, se está salvando,
+// o erro e as ações.
 // Devolve o item da lista.
-function DestaqueDaEquipe({ destaque, folhaAberta, enviando, erro, onAprovar, onAbrirMotivo, onConfirmarMotivo, onCancelar }) {
+function DestaqueDaEquipe({ destaque, posicao, folhaAberta, enviando, erro, onAprovar, onAbrirMotivo, onConfirmarMotivo, onCancelar }) {
   const situacao = situacaoDoDestaque(destaque)
   const emAnalise = destaque.status === 'em_analise'
 
   return (
-    <li className={emAnalise ? 'cartao-conta cartao-conta--analise' : 'cartao-conta'}>
+    <li className={emAnalise ? 'cartao-conta cartao-conta--analise entra' : 'cartao-conta entra'} style={{ '--n': Math.min(posicao, 8) }}>
       <div className="fila__topo">
         <span className={`convite__selo convite__selo--${situacao.classe === 'recusado' ? 'encerrado' : situacao.classe}`}>{situacao.texto}</span>
         <span className="fila__tempo">{destaque.plano} · {emReais(destaque.valor)}</span>
@@ -130,6 +132,28 @@ function DestaqueDaEquipe({ destaque, folhaAberta, enviando, erro, onAprovar, on
       {!folhaAberta && erro ? <Alerta tipo="erro" titulo="Não deu certo">{erro}</Alerta> : null}
     </li>
   )
+}
+
+// Um quadro do painel: título, quantidade e o conteúdo (lista ou aviso de vazio).
+// Recebe o id do título, o título, a quantidade (ou null enquanto carrega) e o conteúdo (children).
+// Devolve a seção.
+function QuadroDoPainel({ id, titulo, quantidade, children }) {
+  return (
+    <section className="painel-bloco" aria-labelledby={id}>
+      <div className="painel-bloco__topo">
+        <h2 id={id} className="analise__rotulo">{titulo}</h2>
+        {quantidade === null ? null : <span className="painel-bloco__contagem">{quantidade}</span>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+// Aviso de "nada por aqui" dentro de um quadro.
+// Recebe o texto (children).
+// Devolve o aviso com borda tracejada.
+function QuadroVazio({ children }) {
+  return <p className="painel-bloco__vazio">{children}</p>
 }
 
 // Tela "Selos e destaques" da equipe (/equipe/selos): pedidos de selo (RF35) e os
@@ -191,13 +215,14 @@ export default function SelosEDestaques() {
   const ativos = carga.destaques.filter((destaque) => destaque.status === 'ativo')
 
   // Desenha um destaque com as ações certas.
-  // Recebe o destaque.
+  // Recebe o destaque e a posição dele na lista.
   // Devolve o item.
-  function itemDeDestaque(destaque) {
+  function itemDeDestaque(destaque, posicao) {
     return (
       <DestaqueDaEquipe
         key={destaque.id}
         destaque={destaque}
+        posicao={posicao}
         folhaAberta={folha === destaque.id}
         enviando={ocupado === destaque.id}
         erro={erro.id === destaque.id ? erro.texto : ''}
@@ -222,46 +247,66 @@ export default function SelosEDestaques() {
           <h1>Selos e destaques</h1>
           <p>
             {carga.pronta
-              ? `${carga.pedidos.length} pedido(s) de selo · ${emAnalise.length} destaque(s) em análise · ${ativos.length} ativo(s)`
+              ? 'Aprove, recuse ou retire na hora. Quem pediu vê o motivo no app.'
               : 'Carregando…'}
           </p>
         </header>
 
+        {carga.pronta ? (
+          <dl className="resumo resumo--tres" aria-label="Resumo de selos e destaques">
+            <div className="resumo__item entra" style={{ '--n': 0 }}>
+              <dt>Pedidos de selo</dt>
+              <dd>{carga.pedidos.length}</dd>
+            </div>
+            <div className="resumo__item entra" style={{ '--n': 1 }}>
+              <dt>Destaques em análise</dt>
+              <dd>{emAnalise.length}</dd>
+            </div>
+            <div className="resumo__item entra" style={{ '--n': 2 }}>
+              <dt>Destaques ativos</dt>
+              <dd>{ativos.length}</dd>
+            </div>
+          </dl>
+        ) : null}
+
         {aviso ? <Alerta tipo="informacao" titulo="Feito">{aviso}</Alerta> : null}
         {carga.erro ? <Alerta tipo="erro" titulo="Não foi possível carregar">{carga.erro}</Alerta> : null}
 
-        <section className="analise__bloco" aria-labelledby="titulo-selos">
-          <h2 id="titulo-selos" className="analise__rotulo">Pedidos de selo Verificado</h2>
-          <p className="equipe__nota">Aprovar quer dizer "o ISAC conhece quem anuncia". Não garante o produto (RN07).</p>
-          {carga.pronta && carga.pedidos.length === 0 ? <p className="equipe__nota">Nenhum pedido esperando.</p> : null}
-          <ul className="fila">
-            {carga.pedidos.map((pedido) => (
-              <PedidoDeSelo
-                key={pedido.id}
-                pedido={pedido}
-                folhaAberta={folha === pedido.id}
-                enviando={ocupado === pedido.id}
-                erro={erro.id === pedido.id ? erro.texto : ''}
-                onAprovar={() => decidir(pedido.id, () => decidirSelo({ pedidoId: pedido.id, aprovar: true }), `${pedido.nome_comercio} agora é um comércio verificado.`)}
-                onAbrirRecusa={() => abrirFolha(pedido.id)}
-                onRecusar={(motivo) => decidir(pedido.id, () => decidirSelo({ pedidoId: pedido.id, aprovar: false, motivo }), 'Pedido recusado. A pessoa vai ver o motivo.')}
-                onCancelar={() => setFolha('')}
-              />
-            ))}
-          </ul>
-        </section>
+        {/* No computador: pedidos de selo à esquerda e os destaques à direita. */}
+        <div className="painel-duas-colunas">
+          <QuadroDoPainel id="titulo-selos" titulo="Pedidos de selo Verificado" quantidade={carga.pronta ? carga.pedidos.length : null}>
+            <p className="equipe__nota">Aprovar quer dizer "o ISAC conhece quem anuncia". Não garante o produto (RN07).</p>
+            {carga.pronta && carga.pedidos.length === 0 ? <QuadroVazio>Nenhum pedido esperando.</QuadroVazio> : null}
+            <ul className="fila">
+              {carga.pedidos.map((pedido, posicao) => (
+                <PedidoDeSelo
+                  key={pedido.id}
+                  pedido={pedido}
+                  posicao={posicao}
+                  folhaAberta={folha === pedido.id}
+                  enviando={ocupado === pedido.id}
+                  erro={erro.id === pedido.id ? erro.texto : ''}
+                  onAprovar={() => decidir(pedido.id, () => decidirSelo({ pedidoId: pedido.id, aprovar: true }), `${pedido.nome_comercio} agora é um comércio verificado.`)}
+                  onAbrirRecusa={() => abrirFolha(pedido.id)}
+                  onRecusar={(motivo) => decidir(pedido.id, () => decidirSelo({ pedidoId: pedido.id, aprovar: false, motivo }), 'Pedido recusado. A pessoa vai ver o motivo.')}
+                  onCancelar={() => setFolha('')}
+                />
+              ))}
+            </ul>
+          </QuadroDoPainel>
 
-        <section className="analise__bloco" aria-labelledby="titulo-destaques-analise">
-          <h2 id="titulo-destaques-analise" className="analise__rotulo">Destaques em análise</h2>
-          {carga.pronta && emAnalise.length === 0 ? <p className="equipe__nota">Nenhum destaque esperando.</p> : null}
-          <ul className="fila">{emAnalise.map(itemDeDestaque)}</ul>
-        </section>
+          <div className="painel-duas-colunas__direita">
+            <QuadroDoPainel id="titulo-destaques-analise" titulo="Destaques em análise" quantidade={carga.pronta ? emAnalise.length : null}>
+              {carga.pronta && emAnalise.length === 0 ? <QuadroVazio>Nenhum destaque esperando.</QuadroVazio> : null}
+              <ul className="fila">{emAnalise.map(itemDeDestaque)}</ul>
+            </QuadroDoPainel>
 
-        <section className="analise__bloco" aria-labelledby="titulo-destaques-ativos">
-          <h2 id="titulo-destaques-ativos" className="analise__rotulo">Destaques ativos</h2>
-          {carga.pronta && ativos.length === 0 ? <p className="equipe__nota">Nenhum destaque ativo.</p> : null}
-          <ul className="fila">{ativos.map(itemDeDestaque)}</ul>
-        </section>
+            <QuadroDoPainel id="titulo-destaques-ativos" titulo="Destaques ativos" quantidade={carga.pronta ? ativos.length : null}>
+              {carga.pronta && ativos.length === 0 ? <QuadroVazio>Nenhum destaque ativo.</QuadroVazio> : null}
+              <ul className="fila">{ativos.map(itemDeDestaque)}</ul>
+            </QuadroDoPainel>
+          </div>
+        </div>
       </main>
     </CascaPagina>
   )

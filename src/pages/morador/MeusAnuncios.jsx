@@ -17,15 +17,15 @@ import {
 import './MeusAnuncios.css'
 
 // Um anúncio da lista: foto ou ícone, título, preço, status e, se houver, o retorno da equipe.
-// Recebe o anúncio.
+// Recebe o anúncio e a posição dele na lista (usada só para a animação de entrada em sequência).
 // Devolve o card, que abre o detalhe do anúncio da pessoa.
-function ItemMeuAnuncio({ anuncio }) {
+function ItemMeuAnuncio({ anuncio, posicao }) {
   const categoria = buscarCategoria(anuncio.categoria)
   const preco = formatarPreco(anuncio)
   const temRetorno = (anuncio.status === 'ajuste' || anuncio.status === 'recusado') && anuncio.motivo
 
   return (
-    <li>
+    <li className="entra" style={{ '--n': Math.min(posicao, 8) }}>
       <Link className={`meus__item meus__item--${anuncio.status}`} to={`/meus-anuncios/${anuncio.id}`}>
         {anuncio.fotos[0] ? (
           <img className="meus__foto" src={anuncio.fotos[0]} alt="" />
@@ -78,9 +78,11 @@ export default function MeusAnuncios() {
   const contagem = contarPorStatus(carga.anuncios)
   const visiveis = filtro === 'todos' ? carga.anuncios : carga.anuncios.filter((anuncio) => anuncio.status === filtro)
 
+  const temFiltros = carga.pronta && carga.anuncios.length > 0
+
   return (
     <CascaPagina>
-      <main className="meus">
+      <main className="meus meus--lista">
         <header className="meus__cabeca">
           <h1>Meus anúncios</h1>
           <Link className="meus__novo" to="/publicar">+ Publicar novo</Link>
@@ -94,47 +96,56 @@ export default function MeusAnuncios() {
           </Alerta>
         ) : null}
 
-        {carga.pronta && carga.anuncios.length > 0 ? (
-          <div className="meus__filtros" role="group" aria-label="Filtrar por status">
-            {STATUS_DOS_FILTROS.filter((status) => status === 'todos' || contagem[status] > 0).map((status) => (
-              <button
-                key={status}
-                type="button"
-                aria-pressed={filtro === status}
-                className={filtro === status ? 'meus__filtro meus__filtro--ativo' : 'meus__filtro'}
-                onClick={() => setFiltro(status)}
-              >
-                {NOMES_DOS_FILTROS[status]} ({contagem[status]})
-              </button>
-            ))}
+        {/* No celular, filtros em cima e lista embaixo. No computador, os filtros viram
+            uma lateral fixa à esquerda e a lista ocupa o resto da largura. */}
+        <div className={temFiltros ? 'meus__corpo meus__corpo--com-lateral' : 'meus__corpo'}>
+          {temFiltros ? (
+            <aside className="meus__lateral" aria-label="Filtros dos anúncios">
+              <p className="meus__lateral-titulo">Status</p>
+              <div className="meus__filtros" role="group" aria-label="Filtrar por status">
+                {STATUS_DOS_FILTROS.filter((status) => status === 'todos' || contagem[status] > 0).map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    aria-pressed={filtro === status}
+                    className={filtro === status ? 'meus__filtro meus__filtro--ativo' : 'meus__filtro'}
+                    onClick={() => setFiltro(status)}
+                  >
+                    {NOMES_DOS_FILTROS[status]} <span className="meus__contagem">{contagem[status]}</span>
+                  </button>
+                ))}
+              </div>
+            </aside>
+          ) : null}
+
+          <div className="meus__conteudo">
+            {!carga.pronta ? <p aria-busy="true">Carregando seus anúncios…</p> : null}
+
+            {carga.erro ? (
+              <Alerta tipo="erro" titulo="Não foi possível carregar">
+                {carga.erro}
+              </Alerta>
+            ) : null}
+
+            {carga.pronta && !carga.erro && carga.anuncios.length === 0 ? (
+              <div className="meus__vazio">
+                <h2>Você ainda não publicou nada</h2>
+                <p>Cole a mensagem do jeito que você manda no grupo, e a IA monta o anúncio.</p>
+                <Link className="botao botao--primario botao--largo" to="/publicar">Publicar meu primeiro anúncio</Link>
+              </div>
+            ) : null}
+
+            <ul className="meus__lista">
+              {visiveis.map((anuncio, posicao) => (
+                <ItemMeuAnuncio key={anuncio.id} anuncio={anuncio} posicao={posicao} />
+              ))}
+            </ul>
+
+            {filtro !== 'todos' && visiveis.length === 0 && carga.anuncios.length > 0 ? (
+              <Botao tipo="secundario" onClick={() => setFiltro('todos')}>Ver todos</Botao>
+            ) : null}
           </div>
-        ) : null}
-
-        {!carga.pronta ? <p aria-busy="true">Carregando seus anúncios…</p> : null}
-
-        {carga.erro ? (
-          <Alerta tipo="erro" titulo="Não foi possível carregar">
-            {carga.erro}
-          </Alerta>
-        ) : null}
-
-        {carga.pronta && !carga.erro && carga.anuncios.length === 0 ? (
-          <div className="meus__vazio">
-            <h2>Você ainda não publicou nada</h2>
-            <p>Cole a mensagem do jeito que você manda no grupo, e a IA monta o anúncio.</p>
-            <Link className="botao botao--primario botao--largo" to="/publicar">Publicar meu primeiro anúncio</Link>
-          </div>
-        ) : null}
-
-        <ul className="meus__lista">
-          {visiveis.map((anuncio) => (
-            <ItemMeuAnuncio key={anuncio.id} anuncio={anuncio} />
-          ))}
-        </ul>
-
-        {filtro !== 'todos' && visiveis.length === 0 && carga.anuncios.length > 0 ? (
-          <Botao tipo="secundario" onClick={() => setFiltro('todos')}>Ver todos</Botao>
-        ) : null}
+        </div>
       </main>
     </CascaPagina>
   )

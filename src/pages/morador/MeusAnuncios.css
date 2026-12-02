@@ -405,3 +405,204 @@
   border-color: var(--cor-borda-padrao);
   background: var(--cor-fundo-superficie);
 }
+
+/* =============================================================================
+   Computador (02/dez): Meus anúncios e Seu anúncio usam a largura toda, no mesmo
+   padrão da Equipe (1232 px, laterais iguais ao cabeçalho).
+   No celular nada muda: só a contagem ganha os parênteses de antes.
+   ============================================================================= */
+
+/* Celular: o miolo é uma coluna só (filtros em cima, lista embaixo). */
+.meus__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.meus__conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.meus__lateral-titulo,
+.meu__lateral-titulo {
+  display: none;
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.meus__contagem::before { content: '('; }
+.meus__contagem::after { content: ')'; }
+
+.meu__layout,
+.meu__principal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+@media (min-width: 900px) {
+  .meus--lista,
+  .meu--detalhe {
+    max-width: 1040px;
+    padding-bottom: 48px;
+  }
+
+  /* Lista: filtros viram uma lateral fixa e os cards ocupam o resto em 2 colunas. */
+  .meus__corpo--com-lateral {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--espaco-5);
+    align-items: start;
+  }
+
+  .meus__lateral {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    padding: var(--espaco-4);
+    border: 1.5px solid var(--cor-borda-padrao);
+    border-radius: var(--raio-card);
+    background: var(--cor-fundo-superficie);
+  }
+
+  .meus__lateral-titulo,
+  .meu__lateral-titulo {
+    display: block;
+  }
+
+  .meus__filtros {
+    flex-direction: column;
+    gap: 6px;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .meus__filtro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border-radius: var(--raio-pequeno);
+    text-align: left;
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .meus__filtro:not(.meus__filtro--ativo):hover {
+    border-color: var(--cor-acao-principal);
+  }
+
+  .meus__contagem::before,
+  .meus__contagem::after {
+    content: none;
+  }
+
+  .meus__contagem {
+    min-width: 26px;
+    padding: 1px 8px;
+    border-radius: var(--raio-pilula);
+    background: var(--cor-fundo-pagina);
+    color: var(--cor-texto-principal);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .meus__filtro--ativo .meus__contagem {
+    background: rgb(255 255 255 / 22%);
+    color: var(--cor-texto-inverso);
+  }
+
+  .meus__lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .meus__lista > li {
+    display: flex;
+  }
+
+  .meus__item {
+    flex: 1;
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  }
+
+  .meus__foto {
+    width: 96px;
+    height: 96px;
+  }
+
+  /* Seu anúncio: à esquerda o anúncio, à direita as ações presas na tela. */
+  .meu__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+    gap: var(--espaco-5);
+    align-items: start;
+  }
+
+  .meu__lateral {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    padding: var(--espaco-5);
+    border: 1.5px solid var(--cor-borda-padrao);
+    border-radius: var(--raio-card);
+    background: var(--cor-fundo-superficie);
+  }
+
+  .meu__lateral > .meu__acoes {
+    flex-direction: column;
+  }
+
+  .meu__lateral > .meu__acoes > * {
+    flex: none;
+  }
+
+  .meu__lateral .botao {
+    max-width: none;
+  }
+
+  /* Na confirmação, o quadro dela já tem borda: a lateral fica sem moldura. */
+  .meu__lateral:has(.meu__confirmacao) {
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .meu__lateral:has(.meu__confirmacao) .meu__lateral-titulo {
+    display: none;
+  }
+
+  .meu__confirmacao .meu__acoes {
+    flex-direction: row;
+  }
+
+  .meu__resumo img {
+    max-height: 380px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .meus--lista,
+  .meu--detalhe {
+    max-width: 1232px;
+    padding-inline: 32px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .meus__item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-card-hover);
+  }
+}

@@ -1933,3 +1933,201 @@ a.painel-numero:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* =============================================================================
+   Painel no computador: Denúncias e Selos e destaques (02/dez)
+   Mesmo padrão da Fila: resumo no topo, conteúdo em colunas que usam a largura
+   toda e, nas Denúncias, um guia fixo na lateral. No celular tudo vira uma coluna só.
+   ============================================================================= */
+
+/* Resumo com 3 números (o .resumo da Fila tem 4): sempre numa linha só, no celular também. */
+.resumo--tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+
+.resumo--tres .resumo__item {
+  padding: var(--espaco-3);
+}
+
+.resumo--tres .resumo__item dt {
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+@media (min-width: 720px) {
+  .resumo--tres {
+    gap: var(--espaco-3);
+  }
+
+  .resumo--tres .resumo__item {
+    padding: var(--espaco-3) var(--espaco-4);
+  }
+
+  .resumo--tres .resumo__item dt {
+    font-size: 0.8125rem;
+  }
+}
+
+.resumo__item {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .resumo__item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-card-hover);
+  }
+}
+
+/* Cabeçalho em linha no computador: texto à esquerda, "Atualizar" à direita. */
+@media (min-width: 900px) {
+  .equipe__cabeca--linha {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--espaco-5);
+    align-items: center;
+  }
+
+  .equipe__cabeca--linha > * {
+    grid-column: 1;
+  }
+
+  .equipe__cabeca--linha > .botao {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    width: auto;
+    min-width: 180px;
+  }
+}
+
+/* --- Denúncias: lista + guia ------------------------------------------------ */
+.equipe__lateral {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  /* Mesmas 3 colunas dos números do topo: a lista usa 2 e o guia usa a 3ª. */
+  .equipe__grade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaco-3);
+    align-items: start;
+  }
+
+  /* Na mesma linha os cards têm a mesma altura, com os botões sempre embaixo. */
+  .equipe .equipe__grade .fila {
+    grid-column: span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .equipe__grade .denunciado .analise__decisoes {
+    margin-top: auto;
+  }
+
+  .equipe__lateral {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    padding: var(--espaco-5);
+    border: 1.5px solid var(--cor-borda-padrao);
+    border-radius: var(--raio-card);
+    background: var(--cor-fundo-superficie);
+  }
+
+  .equipe__guia {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    margin: 0;
+  }
+
+  .equipe__guia dt {
+    font-weight: 700;
+  }
+
+  .equipe__guia dd {
+    margin: 2px 0 0;
+    color: var(--cor-texto-secundario);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
+
+/* --- Selos e destaques: quadros do painel ------------------------------------ */
+.painel-duas-colunas {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.painel-duas-colunas__direita {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.painel-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-borda-padrao);
+  border-radius: var(--raio-card);
+  background: var(--cor-fundo-superficie);
+}
+
+.painel-bloco__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.painel-bloco__contagem {
+  min-width: 28px;
+  padding: 2px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-fundo-pagina);
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.painel-bloco__vazio {
+  margin: 0;
+  padding: var(--espaco-5) var(--espaco-4);
+  border: 1.5px dashed var(--cor-borda-padrao);
+  border-radius: var(--raio-medio);
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Cards dentro de um quadro: sempre 1 por linha (o quadro já divide a tela). */
+.equipe .painel-bloco .fila {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .painel-bloco {
+    padding: var(--espaco-5);
+  }
+}
+
+/* Computador largo: um quadro por coluna, cada um embaixo do seu número do topo. */
+@media (min-width: 1100px) {
+  .painel-duas-colunas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaco-3);
+    align-items: start;
+  }
+
+  .painel-duas-colunas__direita {
+    display: contents;
+  }
+}

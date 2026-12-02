@@ -42,3 +42,31 @@
     width: min(calc(100% - 120px), 1600px);
   }
 }
+
+/* --- Entrada suave dos cards ------------------------------------------------
+   Classe "entra": o item sobe um pouquinho e aparece. Cada item escolhe o próprio
+   atraso com a variável --n (0, 1, 2…), assim a lista aparece em sequência.
+   Só roda quando a pessoa NÃO pediu para reduzir o movimento (aparelho ou o botão
+   "Menos animação" do app). */
+@keyframes entrada-suave {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entra {
+    animation: entrada-suave 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--n, 0) * 60ms);
+  }
+}
+
+html.a11y-menos-animacao .entra {
+  animation: none !important;
+}

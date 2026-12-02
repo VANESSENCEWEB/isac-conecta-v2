@@ -136,7 +136,7 @@ export default function MeuAnuncio() {
 
   return (
     <CascaPagina>
-      <main className="meus meu">
+      <main className="meus meu meu--detalhe">
         <Link className="meu__voltar" to="/meus-anuncios">
           <IconeVoltar />
           Meus anúncios
@@ -157,25 +157,32 @@ export default function MeuAnuncio() {
           </div>
         ) : null}
 
-        {anuncio ? <ConteudoMeuAnuncio anuncio={anuncio} onPedir={setConfirmando} confirmando={confirmando} /> : null}
-
-        {anuncio && confirmando ? (
-          <section className={`meu__confirmacao meu__confirmacao--${confirmando}`} aria-labelledby="titulo-confirmacao">
-            <h2 id="titulo-confirmacao" tabIndex={-1} ref={confirmacaoRef}>{CONFIRMACOES[confirmando].titulo}</h2>
-            <p>{CONFIRMACOES[confirmando].texto}</p>
-            {erroAcao ? (
-              <Alerta tipo="erro" titulo="Não deu certo">
-                {erroAcao}
-              </Alerta>
-            ) : null}
-            <div className="meu__acoes">
-              <Botao tipo="cancelar" onClick={() => setConfirmando('')} desabilitado={agindo}>Cancelar</Botao>
-              {/* Encerrar é terracota; Excluir é vermelho, porque apaga de vez. */}
-              <Botao tipo={confirmando === 'excluir' ? 'perigo' : 'destaque'} onClick={confirmar} desabilitado={agindo}>
-                {agindo ? 'Aguarde…' : CONFIRMACOES[confirmando].botao}
-              </Botao>
-            </div>
-          </section>
+        {anuncio ? (
+          <ConteudoMeuAnuncio
+            anuncio={anuncio}
+            onPedir={setConfirmando}
+            confirmando={confirmando}
+            confirmacao={
+              confirmando ? (
+                <section className={`meu__confirmacao meu__confirmacao--${confirmando}`} aria-labelledby="titulo-confirmacao">
+                  <h2 id="titulo-confirmacao" tabIndex={-1} ref={confirmacaoRef}>{CONFIRMACOES[confirmando].titulo}</h2>
+                  <p>{CONFIRMACOES[confirmando].texto}</p>
+                  {erroAcao ? (
+                    <Alerta tipo="erro" titulo="Não deu certo">
+                      {erroAcao}
+                    </Alerta>
+                  ) : null}
+                  <div className="meu__acoes">
+                    <Botao tipo="cancelar" onClick={() => setConfirmando('')} desabilitado={agindo}>Cancelar</Botao>
+                    {/* Encerrar é terracota; Excluir é vermelho, porque apaga de vez. */}
+                    <Botao tipo={confirmando === 'excluir' ? 'perigo' : 'destaque'} onClick={confirmar} desabilitado={agindo}>
+                      {agindo ? 'Aguarde…' : CONFIRMACOES[confirmando].botao}
+                    </Botao>
+                  </div>
+                </section>
+              ) : null
+            }
+          />
         ) : null}
       </main>
     </CascaPagina>
@@ -183,52 +190,61 @@ export default function MeuAnuncio() {
 }
 
 // O miolo: status, explicação, retorno, resumo do anúncio e os botões.
-// Recebe o anúncio, a função que pede a confirmação e qual confirmação está aberta.
-// Devolve o conteúdo.
-function ConteudoMeuAnuncio({ anuncio, onPedir, confirmando }) {
+// Recebe o anúncio, a função que pede a confirmação, qual confirmação está aberta
+// e o quadro de confirmação (já montado, ou nada).
+// Devolve o conteúdo. No computador vira duas colunas: à esquerda o que é do anúncio
+// (status, retorno da equipe, resumo) e à direita as ações, presas na tela ao rolar.
+function ConteudoMeuAnuncio({ anuncio, onPedir, confirmando, confirmacao }) {
   const categoria = buscarCategoria(anuncio.categoria)
   const preco = formatarPreco(anuncio)
   const acoes = acoesDoStatus(anuncio.status)
 
   return (
-    <>
-      <header className="meu__cabeca">
-        <SeloStatus status={anuncio.status} />
-        <h1>{anuncio.titulo}</h1>
-        <p>{explicacaoDoStatus(anuncio.status)}</p>
-      </header>
+    <div className="meu__layout">
+      <div className="meu__principal">
+        <header className="meu__cabeca entra">
+          <SeloStatus status={anuncio.status} />
+          <h1>{anuncio.titulo}</h1>
+          <p>{explicacaoDoStatus(anuncio.status)}</p>
+        </header>
 
-      <RetornoDaModeracao anuncio={anuncio} />
+        <RetornoDaModeracao anuncio={anuncio} />
 
-      <section className="meu__resumo" aria-label="Como está o anúncio">
-        {anuncio.fotos[0] ? <img src={anuncio.fotos[0]} alt="" /> : null}
-        <dl>
-          <div><dt>Categoria</dt><dd>{categoria.nome}</dd></div>
-          <div><dt>Preço</dt><dd>{preco.principal}{preco.sufixo}</dd></div>
-          <div><dt>Bairro</dt><dd>{anuncio.bairro}</dd></div>
-        </dl>
-        {anuncio.descricao ? <p>{anuncio.descricao}</p> : null}
-      </section>
+        <section className="meu__resumo entra" style={{ '--n': 1 }} aria-label="Como está o anúncio">
+          {anuncio.fotos[0] ? <img src={anuncio.fotos[0]} alt="" /> : null}
+          <dl>
+            <div><dt>Categoria</dt><dd>{categoria.nome}</dd></div>
+            <div><dt>Preço</dt><dd>{preco.principal}{preco.sufixo}</dd></div>
+            <div><dt>Bairro</dt><dd>{anuncio.bairro}</dd></div>
+          </dl>
+          {anuncio.descricao ? <p>{anuncio.descricao}</p> : null}
+        </section>
+      </div>
 
-      {confirmando ? null : (
-        <div className="meu__acoes">
-          {acoes.editar ? (
-            <Link className="botao botao--primario" to={`/meus-anuncios/${anuncio.id}/editar`}>
-              {anuncio.status === 'ajuste' ? 'Editar e reenviar' : 'Editar'}
-            </Link>
-          ) : null}
-          {anuncio.status === 'ativo' ? (
-            <Link className="botao botao--secundario" to={`/anuncio/${anuncio.id}`}>Ver na vitrine</Link>
-          ) : null}
-          {acoes.publicarDeNovo ? (
-            <Link className="botao botao--primario" to="/publicar">Publicar de novo</Link>
-          ) : null}
-          {acoes.encerrar ? (
-            <Botao tipo="perigo-contorno" onClick={() => onPedir('encerrar')}>Encerrar</Botao>
-          ) : null}
-          <Botao tipo="perigo-contorno" onClick={() => onPedir('excluir')}>Excluir</Botao>
-        </div>
-      )}
-    </>
+      <aside className="meu__lateral entra" style={{ '--n': 2 }} aria-label="O que você pode fazer">
+        <p className="meu__lateral-titulo">O que fazer agora</p>
+        {confirmando ? (
+          confirmacao
+        ) : (
+          <div className="meu__acoes">
+            {acoes.editar ? (
+              <Link className="botao botao--primario" to={`/meus-anuncios/${anuncio.id}/editar`}>
+                {anuncio.status === 'ajuste' ? 'Editar e reenviar' : 'Editar'}
+              </Link>
+            ) : null}
+            {anuncio.status === 'ativo' ? (
+              <Link className="botao botao--secundario" to={`/anuncio/${anuncio.id}`}>Ver na vitrine</Link>
+            ) : null}
+            {acoes.publicarDeNovo ? (
+              <Link className="botao botao--primario" to="/publicar">Publicar de novo</Link>
+            ) : null}
+            {acoes.encerrar ? (
+              <Botao tipo="perigo-contorno" onClick={() => onPedir('encerrar')}>Encerrar</Botao>
+            ) : null}
+            <Botao tipo="perigo-contorno" onClick={() => onPedir('excluir')}>Excluir</Botao>
+          </div>
+        )}
+      </aside>
+    </div>
   )
 }
