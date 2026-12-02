@@ -1,0 +1,89 @@
+/* Quadro do selo Verificado: azul de "verified" (o mesmo token do selo nos cards). */
+.destaque-selo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 1.5px solid var(--cor-verificado-azul);
+  border-radius: var(--raio-medio);
+  background: color-mix(in srgb, var(--cor-verificado-azul) 8%, var(--cor-fundo-superficie));
+}
+
+.destaque-selo__topo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+}
+
+/* O selo grande, com um brilho que pulsa de leve (parado se a pessoa pediu menos movimento). */
+.destaque-selo__icone {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--cor-verificado-azul);
+}
+
+.destaque-selo__icone svg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .destaque-selo__icone {
+    animation: selo-pulsa 2.8s ease-in-out infinite;
+  }
+}
+
+html.a11y-menos-animacao .destaque-selo__icone {
+  animation: none !important;
+}
+
+@keyframes selo-pulsa {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+
+  50% {
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--cor-verificado-azul) 55%, transparent));
+  }
+}
+
+.destaque-selo__titulo,
+.destaque-selo__texto,
+.destaque-selo__dica {
+  margin: 0;
+}
+
+.destaque-selo__titulo {
+  color: var(--cor-verificado-azul);
+  font-family: var(--fonte-titulo);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.destaque-selo__texto {
+  color: var(--cor-texto-principal);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.destaque-selo__dica {
+  color: var(--cor-verificado-azul);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.destaque-selo__passos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}

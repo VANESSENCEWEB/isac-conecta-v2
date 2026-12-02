@@ -4,6 +4,7 @@ import Alerta from '../../components/Alerta.jsx'
 import Botao from '../../components/Botao.jsx'
 import BotaoVoltar from '../../components/BotaoVoltar.jsx'
 import CascaPagina from '../../components/CascaPagina.jsx'
+import DestaqueDoSelo from '../../components/DestaqueDoSelo.jsx'
 import {
   decidirDestaque,
   decidirSelo,
@@ -275,7 +276,7 @@ export default function SelosEDestaques() {
         {/* No computador: pedidos de selo à esquerda e os destaques à direita. */}
         <div className="painel-duas-colunas">
           <QuadroDoPainel id="titulo-selos" titulo="Pedidos de selo Verificado" quantidade={carga.pronta ? carga.pedidos.length : null}>
-            <p className="equipe__nota">Aprovar quer dizer "o ISAC conhece quem anuncia". Não garante o produto (RN07).</p>
+            <DestaqueDoSelo />
             {carga.pronta && carga.pedidos.length === 0 ? <QuadroVazio>Nenhum pedido esperando.</QuadroVazio> : null}
             <ul className="fila">
               {carga.pedidos.map((pedido, posicao) => (
