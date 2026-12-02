@@ -466,6 +466,8 @@ Este é um projeto da Residência em **Software e IA**, então a IA não está s
 | **Suedson** | Front-end |
 | **Luan** | Front-end |
 
+📋 O que cada pessoa fez e onde está o trabalho (front, API e Figma): [docs/CONTRIBUICOES.md](docs/CONTRIBUICOES.md). Linha do tempo do app: [docs/HISTORICO.md](docs/HISTORICO.md).
+
 ## 👩‍💻 Sobre a autora desta versão
 
 <table>
