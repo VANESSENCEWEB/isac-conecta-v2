@@ -63,6 +63,7 @@ export const GRUPOS = [
       { arquivo: '10-privacidade', nome: 'Política de privacidade', rota: '/privacidade', status: 'conferir' },
       { arquivo: '11-termo-destaque', nome: 'Termo de Destaque', rota: '/termo-destaque', status: 'conferir' },
       { arquivo: '12-entrar-equipe', nome: 'Entrar da equipe ISAC', rota: '/equipe/entrar', status: 'conferir' },
+      { arquivo: '13-recuperar-senha', nome: 'Esqueci minha senha', rota: '/recuperar-senha', status: 'conferir' },
     ],
   },
   {

@@ -5,10 +5,10 @@
 
 # 🖥️📱 Telas do ISAC Conecta
 
-📱 **Celular:** **5** de 31 conferidas · 26 a conferir · 0 em ajuste · 0 faltam<br>
-🖥️ **Computador:** **0** de 30 conferidas · 30 a conferir · 0 em ajuste · 0 faltam
+📱 **Celular:** **5** de 32 conferidas · 27 a conferir · 0 em ajuste · 0 faltam<br>
+🖥️ **Computador:** **0** de 31 conferidas · 31 a conferir · 0 em ajuste · 0 faltam
 
-Fotos tiradas em 10/11/2026: computador de 1440 × 900 e celular de 390 × 844.
+Fotos tiradas em 01/12/2026: computador de 1440 × 900 e celular de 390 × 844.
 O design de cada tela está no Figma: [ISAC CONECTA - MOBILE](https://www.figma.com/design/znliKOBTD6lG8lu9o9GTQq).
 
 </div>
@@ -30,6 +30,7 @@ O design de cada tela está no Figma: [ISAC CONECTA - MOBILE](https://www.figma.
 | 👀 Política de privacidade | `/privacidade` | 🔍 A conferir | 🔍 A conferir |
 | 👀 Termo de Destaque | `/termo-destaque` | 🔍 A conferir | 🔍 A conferir |
 | 👀 Entrar da equipe ISAC | `/equipe/entrar` | 🔍 A conferir | 🔍 A conferir |
+| 👀 Esqueci minha senha | `/recuperar-senha` | 🔍 A conferir | 🔍 A conferir |
 | 🏠 Vitrine (com conta) | `/vitrine` | 🔍 A conferir | 🔍 A conferir |
 | 🏠 Publicar | `/publicar` | 🔍 A conferir | 🔍 A conferir |
 | 🏠 Meus anúncios | `/meus-anuncios` | 🔍 A conferir | 🔍 A conferir |
@@ -78,6 +79,9 @@ O design de cada tela está no Figma: [ISAC CONECTA - MOBILE](https://www.figma.
   <tr>
     <td align="center" valign="top" width="50%"><img src="telas/visitante/11-termo-destaque-mockup.jpg" width="420" alt="Tela Termo de Destaque no computador e no celular"><br><b>Termo de Destaque</b><br><sub>📱 🔍 A conferir · 🖥️ 🔍 A conferir</sub></td>
     <td align="center" valign="top" width="50%"><img src="telas/visitante/12-entrar-equipe-mockup.jpg" width="420" alt="Tela Entrar da equipe ISAC no computador e no celular"><br><b>Entrar da equipe ISAC</b><br><sub>📱 🔍 A conferir · 🖥️ 🔍 A conferir</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%"><img src="telas/visitante/13-recuperar-senha-mockup.jpg" width="420" alt="Tela Esqueci minha senha no computador e no celular"><br><b>Esqueci minha senha</b><br><sub>📱 🔍 A conferir · 🖥️ 🔍 A conferir</sub></td>
   </tr>
 </table>
 
