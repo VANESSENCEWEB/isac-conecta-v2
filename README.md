@@ -454,17 +454,17 @@ Este é um projeto da Residência em **Software e IA**, então a IA não está s
 
 ## 👥 Time 05
 
-| Pessoa | Frente |
-|---|---|
-| **Vanessa Rafaella** | Coordenação, documentação e design de telas (Figma) |
-| **Matheus Enrique** | Design de telas (Figma) |
-| **James Silva** | Back-end e banco de dados |
-| **Kaio Gabriel** | Back-end e banco de dados |
-| **Demetrius Moura** | Motor de IA |
-| **João Vitor** | Motor de IA |
-| **Thawana** | Front-end |
-| **Suedson** | Front-end |
-| **Luan** | Front-end |
+| Pessoa | Frente | O que fez |
+|---|---|---|
+| **Vanessa Rafaella** | Coordenação, documentação e design de telas (Figma) | App integrado (`isac-conecta-v2`): mais de 300 commits e 66 pull requests |
+| **Matheus Enrique** | Design de telas (Figma) | 6 telas do perfil de Comércio: planos, destaque com Pix ilustrativo, pagamentos e selo de verificação |
+| **James Silva** | Back-end e banco de dados | API: Supabase, papéis e RLS, moderação, JWT, migrations, comunidade. Login e cadastro no front |
+| **Kaio Gabriel** | Back-end e banco de dados | API: proteção de rotas (AuthGuard e RolesGuard). Front: tela de vitrine e página do comércio |
+| **Demetrius Moura** | Motor de IA | Protótipo de extração de anúncios (prompt, validação, leitor de WhatsApp). Ainda não integrado |
+| **João Vitor** | Motor de IA | Extração de dados de imagem usando IA (front BKO) |
+| **Thawana** | Front-end | Front BKO (Next.js): autenticação, denúncias, filtros, endpoints de administração, 16 commits |
+| **Suedson** | Front-end | Telas de perfil, publicação, meus anúncios, comércio e moderação (front BKO) |
+| **Luan** | Front-end | A confirmar |
 
 📋 O que cada pessoa fez e onde está o trabalho (front, API e Figma): [docs/CONTRIBUICOES.md](docs/CONTRIBUICOES.md). Linha do tempo do app: [docs/HISTORICO.md](docs/HISTORICO.md).
 
